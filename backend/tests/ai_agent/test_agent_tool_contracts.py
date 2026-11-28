@@ -669,6 +669,21 @@ async def test_all_doctor_read_and_mutating_tools(db, monkeypatch):
         await tools_b["get_patient_info"].ainvoke({"patient_id": "pat_a"})
     assert exc_unauth.value.status_code == 403
 
+    # A document-scoped consent grant never widens to whole-patient record reads.
+    await db.execute(tables["MedicalAccessGrant"].insert().values(
+        id="grant_b_a", patientId="pat_a", doctorId="doc_b", documentId="doc_med_a_1",
+        grantedByUserId="u_pat_a", scope={"documents": ["doc_med_a_1"]}, consentSource="test",
+        policyVersion=1, effectiveAt=utcnow(), createdAt=utcnow(), updatedAt=utcnow(),
+    ))
+    for name, args in (("get_patient_info", {"patient_id": "pat_a"}),
+                       ("get_patient_appointment_history", {"patient_id": "pat_a"}),
+                       ("list_patient_medical_documents", {"patient_id": "pat_a"})):
+        with pytest.raises(HTTPException) as exc_grant:
+            await tools_b[name].ainvoke(args)
+        assert exc_grant.value.status_code == 403
+    grants = tables["MedicalAccessGrant"]
+    await db.execute(grants.delete().where(grants.c.id == "grant_b_a"))
+
     # Direct mutating tool blocked without HITL
     with pytest.raises(RuntimeError, match="human approval"):
         await tools["apply_leave"].ainvoke(

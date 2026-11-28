@@ -3,7 +3,7 @@
 from typing import Any
 
 from fastapi import HTTPException
-from sqlalchemy import or_, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.features.documents.schemas import DocumentFilters
@@ -32,25 +32,12 @@ async def _authorize_patient(
     doctor_id: str,
     patient_id: str,
 ) -> None:
-    """Verify eligible appointment OR active MedicalAccessGrant."""
+    """Require an eligible CONFIRMED or COMPLETED appointment for patient-record reads.
 
-    grants = tables.get("MedicalAccessGrant")
-    if grants is not None:
-        from app.infrastructure.database import utcnow
-
-        now = utcnow()
-        grant = (
-            await db.execute(
-                select(grants.c.id).where(
-                    grants.c.doctorId == doctor_id,
-                    grants.c.patientId == patient_id,
-                    grants.c.revokedAt.is_(None),
-                    or_(grants.c.expiresAt.is_(None), grants.c.expiresAt > now),
-                ).limit(1)
-            )
-        ).first()
-        if grant is not None:
-            return
+    This matches the REST document routes and the SQL filter in clinical retrieval.
+    ``MedicalAccessGrant`` rows are document-scoped consent records, so they never
+    authorize whole-patient reads such as profile, history or document listings.
+    """
 
     await require_doctor_record_access(db, actor, patient_id)
 
