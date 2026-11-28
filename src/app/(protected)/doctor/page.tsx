@@ -80,17 +80,13 @@ export default function DoctorDashboard() {
   return (
     <div className="space-y-8 animate-fade-in">
       {/* Hero */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
+      <div>
         <Card className="border shadow-sm hover:shadow-md transition-shadow">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <p className="text-sm text-muted-foreground font-medium">Welcome back</p>
-                <h1 className="text-2xl md:text-3xl font-bold leading-tight mt-1 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text">
+                <h1 className="text-2xl md:text-3xl font-bold leading-tight mt-1 text-foreground">
                   {user?.name || "Doctor"}
                 </h1>
                 <p className="text-sm text-muted-foreground mt-1">Manage your day, patients, and earnings in one place.</p>
@@ -98,48 +94,40 @@ export default function DoctorDashboard() {
               <div className="flex flex-wrap gap-3">
                 <Button asChild variant="outline" size="sm" className="group">
                   <Link href="/doctor/schedule">
-                    <CalendarDays className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" /> View Schedule
+                    <CalendarDays className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" aria-hidden="true" /> View Schedule
                   </Link>
                 </Button>
                 <Button asChild size="sm" className="group">
                   <Link href="/doctor/appointments">
-                    <PlusCircle className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" /> Create Slot
+                    <PlusCircle className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" aria-hidden="true" /> Create Slot
                   </Link>
                 </Button>
               </div>
             </div>
           </CardContent>
         </Card>
-      </motion.div>
+      </div>
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {stats.map((card, index) => (
-          <motion.div
-            key={card.label}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1, duration: 0.4 }}
-          >
-            <Card className="border shadow-sm hover:shadow-md transition-all hover:scale-[1.02] cursor-pointer">
+        {stats.map((card) => (
+          <div key={card.label}>
+            <Card className="border shadow-sm">
               <CardContent className="p-5 flex items-start gap-3">
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  className={`p-2.5 rounded-lg ${card.bgColor} ${card.textColor}`}
-                >
-                  <card.icon className="w-5 h-5" />
-                </motion.div>
+                <div className={`p-2.5 rounded-lg ${card.bgColor} ${card.textColor}`}>
+                  <card.icon className="w-5 h-5" aria-hidden="true" />
+                </div>
                 <div className="flex-1">
                   <p className="text-xs uppercase tracking-wide text-muted-foreground font-medium">{card.label}</p>
                   {loading ? (
                     <Skeleton className="h-8 w-20 mt-1" />
                   ) : (
-                    <p className="text-2xl font-bold mt-1 text-foreground">{card.value}</p>
+                    <p className="text-2xl font-bold mt-1 text-foreground tabular-nums">{card.value}</p>
                   )}
                 </div>
               </CardContent>
             </Card>
-          </motion.div>
+          </div>
         ))}
       </div>
 

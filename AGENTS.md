@@ -4,8 +4,8 @@
 
 - Next.js in the root is the frontend. It proxies `/api/*` using `next.config.ts` and `BACKEND_URL`.
 - `backend/` is the single Python FastAPI + Socket.IO service. Do not add another Node socket server or Next.js API business logic.
-- Medical chatbot and Search Sphere integrations are retired. Patients upload/manage medical documents; doctors need an eligible appointment to access them. Human doctor–patient messaging remains supported.
-- Read `commands.md`, `.env.example`, package manifests, `backend/uv.lock`, `pnpm-lock.yaml`, and relevant implementation/tests before changing code.
+- Patients manage private medical documents. Doctor access requires an eligible appointment. Hosted AI serves public clinic navigation under the free-tier data boundary in docs/architecture/ai-agent-hardening.md. Human doctor–patient messaging remains supported.
+- Read `docs/archive/commands.md`, `.env.example`, package manifests, `backend/uv.lock`, `pnpm-lock.yaml`, and relevant implementation/tests before changing code.
 - Existing database mappings are `backend/app/infrastructure/schema.json` and `backend/app/infrastructure/database.py`; `prisma/` preserves historical schema/migration tooling. Never manually edit generated Prisma output.
 
 ## Package managers and commands
@@ -31,10 +31,10 @@
 - Preserve frontend request/response contracts when migrating routes. Keep `backend/tests/route_contracts.json` and meaningful security/transaction tests aligned.
 - Check authorization, validation, state transitions, concurrency, provider ambiguity, atomic database writes and error handling.
 - Run backend lint/tests and frontend type checks/lint/tests/build after meaningful changes. Add PostgreSQL-specific tests for locking/concurrency; SQLite alone cannot validate PostgreSQL guarantees.
-- Update `commands.md`, `.env.example`, README and `docs/backend-migration.md` when conventions change. Remove temporary reports/artifacts.
+- Update `docs/archive/commands.md`, `.env.example`, README and `docs/backend-migration.md` when conventions change. Remove temporary reports/artifacts.
 
 ## Hosting constraints
 
 - Use free instances only, always. Use only the dedicated Supabase project `yrrcjcddrmkercetjfhl` for the migrated database and object storage; retain Neon as the read-only rollback source. Do not provision paid Render plans, persistent disks, or Render cron jobs.
 - Render production documents must use the private Supabase medical bucket; never its ephemeral filesystem or a public medical bucket. Avatars use the separate public avatar bucket.
-- `.codex/config.toml`, `.vscode/mcp.json`, `.agents/mcp_config.json`, and `.mcp.json` configure Render and Supabase MCP servers for all AI agents. Render MCP is globally available at `https://mcp.render.com/mcp`. Supabase is server-scoped to `atsicusbhiujthlshszg`. Restrict actions to Quick-Clinic resources.
+- `.codex/config.toml`, `.vscode/mcp.json`, `.agents/mcp_config.json`, and `.mcp.json` configure Render and Supabase MCP servers for all AI agents. Render MCP is globally available at `https://mcp.render.com/mcp`. Use OAuth or supply `RENDER_API_KEY` through the client environment. Supabase is server-scoped to `atsicusbhiujthlshszg`. Restrict actions to Quick-Clinic resources.

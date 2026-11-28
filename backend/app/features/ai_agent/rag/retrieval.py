@@ -4,15 +4,16 @@ import asyncio
 from typing import Any
 
 from fastapi import HTTPException
-from search_sphere_rag import CohereRerankProvider, HybridRagEngine
+from search_sphere_rag import HybridRagEngine
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from app.core.config import get_settings
 from app.features.doctors.agent_patient_queries import _authorize_patient, _resolve_doctor
 from app.features.documents.embeddings import get_embedding_provider
 from app.infrastructure.database import new_id, tables, utcnow
 
+from ..security.principal import PrincipalContext
+from ..security.retrieval_guard import filter_chunks
 from .adapters import QuickClinicLexicalRetriever, QuickClinicVectorRetriever
 
 
@@ -48,12 +49,8 @@ async def resolve_authorized_patient_scope(
 
 
 def get_reranker_provider():
-    settings = get_settings()
-    return (
-        CohereRerankProvider(api_key=settings.cohere_api_key)
-        if settings.cohere_api_key
-        else None
-    )
+    # Retrieved medical records are never sent to a free-tier reranker.
+    return None
 
 
 async def retrieve_authorized_chunks(
@@ -73,13 +70,14 @@ async def retrieve_authorized_chunks(
         db, actor=actor, patient_id=patient_id
     )
 
+    principal = PrincipalContext(str(actor["id"]), str(actor["role"]), frozenset({resolved_patient_id}))
     embedding_provider = get_embedding_provider()
     reranker = get_reranker_provider()
 
     db_lock = asyncio.Lock()
     engine = HybridRagEngine(
-        vector_retriever=QuickClinicVectorRetriever(db, lock=db_lock),
-        lexical_retriever=QuickClinicLexicalRetriever(db, lock=db_lock),
+        vector_retriever=QuickClinicVectorRetriever(db, principal=principal, lock=db_lock),
+        lexical_retriever=QuickClinicLexicalRetriever(db, principal=principal, lock=db_lock),
         embedding_provider=embedding_provider,
         reranker=reranker,
         default_top_k=top_k,
@@ -121,6 +119,7 @@ async def retrieve_authorized_chunks(
             }
         )
 
+    selected = await filter_chunks(db, selected)
     run_id = None
     if turn_id is not None:
         runs_t = tables["AgentRetrievalRun"]

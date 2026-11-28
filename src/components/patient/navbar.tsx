@@ -31,16 +31,17 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
     };
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white border-b border-gray-200 shadow-xs">
+        <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 bg-background/95 backdrop-blur-sm border-b border-border shadow-xs text-foreground">
             {/* Left Section - Menu Toggle & Logo & Brand */}
             <div className="flex items-center gap-2 sm:gap-6">
                 {/* Menu Toggle Button */}
                 <button
+                    type="button"
                     onClick={() => setSidebarOpen(!isSidebarOpen)}
-                    className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="p-1.5 sm:p-2 hover:bg-accent rounded-lg transition-colors"
                     aria-label="Toggle sidebar"
                 >
-                    <Menu className="w-5 h-5 text-gray-600" />
+                    <Menu className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                 </button>
                 <div className="flex items-center gap-2">
                     <Logo />
@@ -50,31 +51,31 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
                 <div className="hidden lg:flex items-center gap-4 xl:gap-6">
                     <Link
                         href="/patient"
-                        className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
                     >
                         Dashboard
                     </Link>
                     <Link
                         href="/patient/appointments"
-                        className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
                     >
                         Appointments
                     </Link>
                     <Link
                         href="/patient/findDoctors"
-                        className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
                     >
                         Find Doctors
                     </Link>
                     <Link
                         href="/patient/chat"
-                        className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors"
+                        className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
                     >
                         Chat
                     </Link>
                     <Link
                         href="/patient/assistant"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-sm font-semibold text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
                     >
                         <AiPetIcon size="xs" />
                         <span>AI Assistant</span>
@@ -88,7 +89,7 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
                 <Link
                     href="/patient/assistant"
                     aria-label="Ask AI Assistant"
-                    className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                    className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
                 >
                     <AiPetIcon size="xs" />
                     <span className="hidden sm:inline">Ask AI</span>
@@ -98,14 +99,14 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
                 <NotificationMenu />
                 
                 {/* Profile Section */}
-                <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-gray-200">
-                    <Link href="/patient/profile" className="flex items-center gap-2 hover:bg-gray-100 p-1 sm:px-2 sm:py-1 rounded-lg transition-colors">
+                <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-border">
+                    <Link href="/patient/profile" className="flex items-center gap-2 hover:bg-accent p-1 sm:px-2 sm:py-1 rounded-lg transition-colors">
                         <Avatar
                             src={user?.profileImageUrl}
                             name={user?.name || "User"}
                             size="sm"
                         />
-                        <span className="text-sm font-medium text-gray-700 hidden xl:block max-w-[120px] truncate">
+                        <span className="text-sm font-medium text-foreground hidden xl:block max-w-[120px] truncate">
                             {user?.name || "Patient"}
                         </span>
                     </Link>
@@ -113,11 +114,13 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
 
                 {/* Logout */}
                 <button
+                    type="button"
                     onClick={handleLogout}
-                    className="p-1.5 sm:p-2 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors"
+                    className="p-1.5 sm:p-2 hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors"
                     title="Logout"
+                    aria-label="Logout"
                 >
-                    <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <LogOut className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
                 </button>
             </div>
         </nav>

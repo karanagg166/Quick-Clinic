@@ -26,6 +26,7 @@ export function SendOtpForm({
     try {
       const response = await fetch(sendOtpUrl, {
         method: "POST",
+        credentials: "include",
       });
 
       const data = await response.json();

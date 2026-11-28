@@ -11,6 +11,6 @@ Patients upload and manage private medical documents. Doctors access records thr
 - **Medical Document RAG**: Uses `search-sphere-ingest` locally in Quick-Clinic's backend (`backend/app/features/documents/`) to extract/chunk into Quick-Clinic's own PostgreSQL + `pgvector` (`MedicalDocumentChunk`, `MedicalChunkEmbedding`) with per-query appointment authorization and immediate cleanup on document deletion/revocation.
 - **LLM & Embeddings**: Gemini (`GOOGLE_API_KEY`) with Groq/Cohere fallbacks and `gemini-embedding-001` (384-dim) / deterministic hash fallback.
 
-Start with [commands.md](commands.md). See [backend migration and deployment](docs/backend-migration.md) for configuration, data preservation, historical document imports and rollback.
+Start with [commands.md](docs/archive/commands.md). See [AI Agent hardening](docs/architecture/ai-agent-hardening.md) for free-tier configuration, data handling, and evals. See [backend migration and deployment](docs/backend-migration.md) for configuration, data preservation, historical document imports and rollback.
 
 See [testing](docs/testing.md) for the feature coverage matrix, isolated backend/browser suites, security and performance checks, and read-only live deployment probes. Python tooling uses uv; frontend tooling uses pnpm.

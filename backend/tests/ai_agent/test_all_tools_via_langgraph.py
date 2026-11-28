@@ -897,8 +897,10 @@ async def test_multi_doc_rag_processing_document_and_persistent_memory_summary(d
         checkpointer=cp,
     )
     last_seen_sys = [m for m in model._seen_messages[-1] if isinstance(m, SystemMessage)]
-    assert any("Conversation summary:" in str(m.content) for m in last_seen_sys)
-    assert len([m for m in last_seen_sys if m.id == "qc_memory_summary"]) == 1
+    assert len(last_seen_sys) == 1 and last_seen_sys[0].id == "qc_system_prompt"
+    summaries = [m for m in model._seen_messages[-1] if m.id == "qc_memory_summary"]
+    assert len(summaries) == 1 and summaries[0].type == "human"
+    assert str(summaries[0].content).startswith("<untrusted_conversation_summary>")
 
     # 4. Expired approval -> 410 and duplicate approval -> 409
     model_exp = _LangGraphScriptedModel(

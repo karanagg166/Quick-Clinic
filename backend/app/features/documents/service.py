@@ -7,9 +7,10 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import delete, func, insert, or_, select, update
+from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import new_id, tables
 from .schemas import DocumentFilters, DocumentRename, DocumentType, DocumentUpload
-from .storage import MAX_ACCOUNT_BYTES, MAX_ACCOUNT_DOCUMENTS, document_metadata, safe_filename, validate_file
+from .storage import MAX_ACCOUNT_BYTES, MAX_ACCOUNT_DOCUMENTS, document_metadata, safe_filename
 from . import files
 from .cleanup import invalidate_document_evidence
 from .ingestion_jobs import enqueue_ingestion_job
@@ -113,11 +114,13 @@ async def list_patient_documents(database, actor, filters):
 async def upload_patient_document(
     database, actor, metadata: DocumentUpload, data, filename, mime_type, idempotency_key
 ):
-    mime = await run_in_threadpool(validate_file, data, mime_type)
+    fingerprint_hash = hashlib.sha256(data)
+    data, mime, removed_actions = await run_in_threadpool(files.prepare_upload, data, mime_type)
     # Patient lock serializes quota checks and idempotency across all backend instances.
     patient = await get_patient_owner(database, actor, lock=True)
     fingerprint_data = metadata.model_dump_json().encode()
-    fingerprint = hashlib.sha256(data + fingerprint_data).hexdigest()
+    fingerprint_hash.update(fingerprint_data)
+    fingerprint = fingerprint_hash.hexdigest()
     identifier = new_id()
     if idempotency_key:
         if not re.fullmatch(r"[A-Za-z0-9_-]{8,128}", idempotency_key):
@@ -167,8 +170,18 @@ async def upload_patient_document(
             .mappings()
             .one()
         )
+        await invalidate_private_answers(database, user_ids=(actor["id"],))
         await enqueue_ingestion_job(database, document_id=identifier)
         await record_access(database, actor, identifier, "MEDICAL_DOCUMENT_UPLOAD")
+        if removed_actions:
+            from app.infrastructure.audit import record_audit_event
+
+            await record_audit_event(
+                database,
+                actor["id"],
+                "MEDICAL_DOCUMENT_PDF_SANITIZED",
+                {"documentId": identifier, "removedActionCount": removed_actions},
+            )
         await database.commit()
     except BaseException:
         try:
@@ -220,6 +233,7 @@ async def delete_patient_document(database, actor, document_id, *, commit: bool 
     # Delete the private object first; preserve metadata if the provider fails.
     await files.remove_file(document["storagePath"])
     await database.execute(delete(documents).where(documents.c.id == document_id))
+    await invalidate_private_answers(database, user_ids=(actor["id"],))
     await record_access(database, actor, document_id, "MEDICAL_DOCUMENT_DELETE")
     if commit:
         await database.commit()

@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import pytest
 from sqlalchemy import insert, select, update
 
+from app.core.clock import today_clinic
 from app.core.security import issue_token
 from app.infrastructure.database import new_id, tables
 
@@ -39,13 +40,18 @@ async def test_weekly_schedule_upsert_is_one_record_and_generation_is_idempotent
         )
         assert response.status_code == 201
     assert len((await db.execute(select(tables["Schedule"]))).all()) == 1
-    first = await client.get(root + "/slots?date=2035-01-01")
-    second = await client.get(root + "/slots?date=2035-01-01")
+    today = today_clinic()
+    monday = today + timedelta(days=((7 - today.weekday()) % 7 or 7))
+    tuesday = monday + timedelta(days=1)
+    first = await client.get(root + f"/slots?date={monday.isoformat()}")
+    second = await client.get(root + f"/slots?date={monday.isoformat()}")
     assert first.status_code == 201 and second.status_code == 200
     assert [row["id"] for row in first.json()["slots"]] == [row["id"] for row in second.json()["slots"]]
     assert len(second.json()["slots"]) == 2  # partial final 5 minutes cannot form a slot
-    assert second.json()["slots"][0]["startTime"].startswith("2035-01-01T03:30")
-    assert (await client.get(root + "/slots?date=2035-01-02")).json()["slots"] == []
+    assert second.json()["slots"][0]["startTime"].startswith(f"{monday.isoformat()}T03:30")
+    assert (await client.get(root + f"/slots?date={tuesday.isoformat()}")).json()["slots"] == []
+    out_of_horizon = await client.get(root + "/slots?date=2035-01-01")
+    assert out_of_horizon.status_code == 200 and out_of_horizon.json()["slots"] == []
 
 
 async def test_missing_schedule_and_doctor_are_not_found(client, seed_user):

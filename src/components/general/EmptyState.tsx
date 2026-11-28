@@ -33,9 +33,9 @@ export default function EmptyState({
       <Card className="border-dashed border-2 bg-transparent">
         <CardContent className="flex flex-col items-center justify-center p-8 text-center">
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            initial={{ scale: 0.94, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ delay: 0.1, duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
             className="mb-4 p-4 rounded-full bg-muted/50"
           >
             <Icon className="w-12 h-12 text-muted-foreground" />

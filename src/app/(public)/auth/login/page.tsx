@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { useUserStore } from "@/store/userStore";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,20 +17,20 @@ const ParticlesBackground = dynamic(
   { ssr: false }
 );
 
-
-
-
+const IS_DEV = process.env.NODE_ENV !== "production";
 
 export default function Home() {
   const router = useRouter();
   const setUser = useUserStore((state) => state.setUser);
-  const [email, setEmail] = useState("patient@gmail.com");
-  const [password, setPassword] = useState("karan166");
+  const [email, setEmail] = useState(IS_DEV ? "patient@gmail.com" : "");
+  const [password, setPassword] = useState(IS_DEV ? "karan166" : "");
   const [showPassword, setShowPassword] = useState(false);
 
   const handleRoleSelect = (roleEmail: string) => {
     setEmail(roleEmail);
-    setPassword("karan166");
+    if (IS_DEV) {
+      setPassword("karan166");
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -76,26 +76,16 @@ export default function Home() {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10 overflow-hidden">
+    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10 overflow-hidden">
       <ParticlesBackground />
       
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative z-10 w-full max-w-md"
-      >
+      <div className="relative z-10 w-full max-w-md">
         <Card className="border shadow-lg backdrop-blur-sm bg-card/95">
           <CardHeader className="text-center space-y-2">
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring" }}
-              className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2"
-            >
-              <LogIn className="w-6 h-6 text-primary" />
-            </motion.div>
-            <CardTitle className="text-3xl font-bold tracking-tight">Welcome Back</CardTitle>
+            <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+              <LogIn className="w-6 h-6 text-primary" aria-hidden="true" />
+            </div>
+            <h1 className="text-3xl font-bold tracking-tight leading-none">Welcome Back</h1>
             <CardDescription className="text-base">
               Select your role or enter credentials to sign in
             </CardDescription>
@@ -106,50 +96,45 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => handleRoleSelect("patient@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-all ${
+                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
                   email === "patient@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm scale-[1.02]"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
                 }`}
               >
-                <span className="text-base">🩺</span>
+                <span className="text-base" aria-hidden="true">🩺</span>
                 <span>Patient</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleRoleSelect("doctor@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-all ${
+                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
                   email === "doctor@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm scale-[1.02]"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
                 }`}
               >
-                <span className="text-base">👨‍⚕️</span>
+                <span className="text-base" aria-hidden="true">👨‍⚕️</span>
                 <span>Doctor</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleRoleSelect("admin@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-all ${
+                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
                   email === "admin@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm scale-[1.02]"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground hover:bg-background/60"
                 }`}
               >
-                <span className="text-base">🛡️</span>
+                <span className="text-base" aria-hidden="true">🛡️</span>
                 <span>Admin</span>
               </button>
             </div>
 
             <form onSubmit={handleLogin} className="flex flex-col gap-5">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.3 }}
-                className="flex flex-col gap-2"
-              >
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="email" className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" />
+                  <Mail className="w-4 h-4" aria-hidden="true" />
                   Email
                 </Label>
                 <Input
@@ -159,18 +144,13 @@ export default function Home() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="transition-all focus:scale-[1.02]"
+                  className="transition-[border-color,box-shadow] duration-150"
                 />
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 }}
-                className="flex flex-col gap-2"
-              >
+              <div className="flex flex-col gap-2">
                 <Label htmlFor="password" className="flex items-center gap-2">
-                  <Lock className="w-4 h-4" />
+                  <Lock className="w-4 h-4" aria-hidden="true" />
                   Password
                 </Label>
                 <div className="relative">
@@ -181,49 +161,39 @@ export default function Home() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pr-10 transition-all focus:scale-[1.02]"
+                    className="pr-11 transition-[border-color,box-shadow] duration-150"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                   </button>
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-              >
+              <div>
                 <Button type="submit" size="lg" className="w-full mt-2 group">
-                  <LogIn className="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform" />
+                  <LogIn className="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
                   Login
                 </Button>
-              </motion.div>
+              </div>
             </form>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="text-center mt-5 text-sm text-muted-foreground"
-            >
+            <p className="text-center mt-5 text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-              <Button
-                variant="link"
-                className="p-0 h-auto font-semibold"
-                onClick={() => router.push("/auth/signup")}
+              <Link
+                href="/auth/signup"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
               >
                 Sign up
-              </Button>
-            </motion.p>
+              </Link>
+            </p>
           </CardContent>
         </Card>
-      </motion.div>
-    </div>
+      </div>
+    </main>
   );
 }

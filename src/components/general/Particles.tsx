@@ -10,15 +10,39 @@ export default function ParticlesBackground() {
   const [init, setInit] = useState(false);
 
   useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
     let mounted = true;
-    initParticlesEngine(async (engine: Engine) => {
-      await loadSlim(engine);
-    }).then(() => {
-      if (mounted) setInit(true);
-    });
+    let idleHandle: number | undefined;
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+
+    const startParticles = () => {
+      initParticlesEngine(async (engine: Engine) => {
+        await loadSlim(engine);
+      }).then(() => {
+        if (mounted) setInit(true);
+      });
+    };
+
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      idleHandle = window.requestIdleCallback(startParticles, { timeout: 2000 });
+    } else {
+      timeoutHandle = setTimeout(startParticles, 1500);
+    }
 
     return () => {
       mounted = false;
+      if (idleHandle !== undefined && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleHandle);
+      }
+      if (timeoutHandle !== undefined) {
+        clearTimeout(timeoutHandle);
+      }
     };
   }, []);
 
@@ -41,7 +65,7 @@ export default function ParticlesBackground() {
             value: "transparent",
           },
         },
-        fpsLimit: 120,
+        fpsLimit: 30,
         interactivity: {
           events: {
             onClick: {
@@ -88,7 +112,7 @@ export default function ParticlesBackground() {
             density: {
               enable: true,
             },
-            value: 50,
+            value: 28,
           },
           opacity: {
             value: 0.3,

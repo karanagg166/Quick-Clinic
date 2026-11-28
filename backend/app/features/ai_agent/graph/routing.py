@@ -9,7 +9,7 @@ from app.features.ai_agent.tools.patient_mutations import (
 
 from .state import AgentState
 
-MAX_TOOL_CALLS_PER_TURN = 3
+MAX_TOOL_CALLS_PER_TURN = 6
 
 READ_ONLY_DOCTOR_TOOLS = frozenset({
     "get_my_consultation_slots",

@@ -15,6 +15,7 @@ interface UserState {
   setUser: (user: UserDetail, patientId?: string, doctorId?: string) => void;
   setPatientId: (patientId: string | null) => void;
   setDoctorId: (doctorId: string | null) => void;
+  setHasHydrated: (hydrated: boolean) => void;
   logout: () => void;
   updateUser: (updates: Partial<UserDetail>) => void;
   setLoading: (loading: boolean) => void;
@@ -44,6 +45,9 @@ export const useUserStore = create<
       setDoctorId: (doctorId: string | null) =>
         set({ doctorId }),
 
+      setHasHydrated: (hydrated: boolean) =>
+        set({ hasHydrated: hydrated }),
+
       logout: () =>
         set({
           user: null,
@@ -63,9 +67,7 @@ export const useUserStore = create<
       name: 'user-store',
       version: 1,
       onRehydrateStorage: () => (state) => {
-        if (state) {
-          state.hasHydrated = true;
-        }
+        state?.setHasHydrated(true);
       },
       migrate: (persistedState: any, _version: number) => {
         if (!persistedState?.user) return persistedState;

@@ -64,18 +64,19 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white border-b border-gray-200 shadow-xs">
+    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 bg-background/95 backdrop-blur-sm border-b border-border shadow-xs text-foreground">
 
       {/* LEFT SECTION — Logo + Sidebar Toggle + Nav Links */}
       <div className="flex items-center gap-2 sm:gap-6">
 
         {/* Menu Button */}
         <button
+          type="button"
           onClick={() => setSidebarOpen(!isSidebarOpen)}
-          className="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          className="p-1.5 sm:p-2 hover:bg-accent rounded-lg transition-colors"
           aria-label="Toggle sidebar"
         >
-          <Menu className="w-5 h-5 text-gray-600" />
+          <Menu className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
         </button>
 
         {/* Logo */}
@@ -86,49 +87,49 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
 
           <Link
             href="/doctor"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <CalendarDays className="w-4 h-4" /> Dashboard
+            <CalendarDays className="w-4 h-4" aria-hidden="true" /> Dashboard
           </Link>
 
           <Link
             href="/doctor/today"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <Clock className="w-4 h-4" /> Today
+            <Clock className="w-4 h-4" aria-hidden="true" /> Today
           </Link>
 
           <Link
             href="/doctor/schedule"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <ClipboardList className="w-4 h-4" /> Schedule
+            <ClipboardList className="w-4 h-4" aria-hidden="true" /> Schedule
           </Link>
 
           <Link
             href="/doctor/appointments"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <CalendarDays className="w-4 h-4" /> Appointments
+            <CalendarDays className="w-4 h-4" aria-hidden="true" /> Appointments
           </Link>
 
           <Link
             href="/doctor/findPatients"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <Users className="w-4 h-4" /> Patients
+            <Users className="w-4 h-4" aria-hidden="true" /> Patients
           </Link>
 
           <Link
             href="/doctor/chat"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <MessageCircle className="w-4 h-4" /> Chat
+            <MessageCircle className="w-4 h-4" aria-hidden="true" /> Chat
           </Link>
 
           <Link
             href="/doctor/assistant"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-sm font-semibold text-emerald-800 hover:bg-emerald-100/80 hover:border-emerald-300 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
           >
             <AiPetIcon size="xs" />
             <span>AI Copilot</span>
@@ -136,9 +137,9 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
 
           <Link
             href="/doctor/earnings"
-            className="text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors flex items-center gap-1"
+            className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors flex items-center gap-1"
           >
-            <Wallet className="w-4 h-4" /> Earnings
+            <Wallet className="w-4 h-4" aria-hidden="true" /> Earnings
           </Link>
 
         </div>
@@ -151,7 +152,7 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
         <Link
           href="/doctor/assistant"
           aria-label="Ask AI Copilot"
-          className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
+          className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
         >
           <AiPetIcon size="xs" />
           <span className="hidden sm:inline">Ask AI</span>
@@ -160,9 +161,9 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
         {/* Balance Display */}
         {doctorId && (
           <Link href="/doctor/earnings">
-            <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-green-50 hover:bg-green-100 rounded-lg transition-colors border border-green-200">
-              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-green-700" />
-              <span className="text-xs sm:text-sm font-semibold text-green-700">
+            <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-500/10 hover:bg-emerald-500/15 rounded-lg transition-colors border border-emerald-500/25">
+              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
+              <span className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 {loadingBalance ? (
                   '...'
                 ) : (
@@ -176,17 +177,17 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
         <NotificationMenu />
 
         {/* Profile */}
-        <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-gray-200">
+        <div className="flex items-center gap-2 pl-1 sm:pl-2 border-l border-border">
           <Link
             href="/doctor/profile"
-            className="flex items-center gap-2 hover:bg-gray-100 p-1 sm:px-2 sm:py-1 rounded-lg transition-colors"
+            className="flex items-center gap-2 hover:bg-accent p-1 sm:px-2 sm:py-1 rounded-lg transition-colors"
           >
             <Avatar
               src={user?.profileImageUrl}
               name={user?.name || "Doctor"}
               size="sm"
             />
-            <span className="text-sm font-medium text-gray-700 hidden xl:block max-w-[120px] truncate">
+            <span className="text-sm font-medium text-foreground hidden xl:block max-w-[120px] truncate">
               {user?.name || "Dr. John"}
             </span>
           </Link>
@@ -194,11 +195,13 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
 
         {/* Logout */}
         <button
+          type="button"
           onClick={handleLogout}
-          className="p-1.5 sm:p-2 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors"
+          className="p-1.5 sm:p-2 hover:bg-destructive/10 hover:text-destructive rounded-lg transition-colors"
           title="Logout"
+          aria-label="Logout"
         >
-          <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
+          <LogOut className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
         </button>
 
       </div>

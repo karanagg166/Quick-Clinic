@@ -91,6 +91,22 @@ async def daily_slots(db, doctor_id, day, generate=True):
                         )
                         generated = True
             rows = (await db.execute(stmt)).mappings().all()
+    slot_ids = [row["id"] for row in rows]
+    appt_by_slot: dict[str, dict] = {}
+    if slot_ids:
+        appt_rows = (
+            await db.execute(
+                select(appointments_table)
+                .where(
+                    appointments_table.c.slotId.in_(slot_ids),
+                    appointments_table.c.status != "CANCELLED",
+                )
+                .order_by(appointments_table.c.bookedAt.desc())
+            )
+        ).mappings()
+        for appt in appt_rows:
+            appt_by_slot.setdefault(appt["slotId"], appt)
+
     result = []
     for row in rows:
         status = row["status"]
@@ -101,20 +117,7 @@ async def daily_slots(db, doctor_id, day, generate=True):
                 not expires_at and held_at and held_at <= now - timedelta(minutes=10)
             ):
                 status = "AVAILABLE"
-        appt = (
-            (
-                await db.execute(
-                    select(appointments_table)
-                    .where(
-                        appointments_table.c.slotId == row["id"], appointments_table.c.status != "CANCELLED"
-                    )
-                    .order_by(appointments_table.c.bookedAt.desc())
-                    .limit(1)
-                )
-            )
-            .mappings()
-            .first()
-        )
+        appt = appt_by_slot.get(row["id"])
         if appt:
             status = "BOOKED" if appt["status"] in ("PENDING", "CONFIRMED") else "UNAVAILABLE"
         elif status == "AVAILABLE" and aware(row["startTime"]) < now:

@@ -34,7 +34,8 @@ jobs:
         with:
           version: "0.13.7"
       - run: uv sync --locked
-      - run: uv run ruff check app tests
+      - run: uv run ruff check app tests scripts alembic
+      - run: uv run python -m tests.ai_agent.evals.runner --mode offline
       - run: uv run pytest --cov=app --cov-report=term-missing --cov-report=xml:/tmp/quick-clinic-coverage.xml --cov-report=json:/tmp/quick-clinic-coverage.json --junitxml=/tmp/quick-clinic-backend-tests.xml
       - uses: actions/upload-artifact@v4
         if: always()
@@ -44,6 +45,17 @@ jobs:
             /tmp/quick-clinic-coverage.xml
             /tmp/quick-clinic-coverage.json
             /tmp/quick-clinic-backend-tests.xml
+            /tmp/quick-clinic-ai-evals.json
+            /tmp/quick-clinic-ai-evals.md
+  backend-production-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Render production image
+        run: docker build --target production --tag quick-clinic-backend:ci --file backend/Dockerfile backend
+      - name: Start the production image against disposable PostgreSQL
+        run: bash backend/scripts/deployment/smoke_image.sh quick-clinic-backend:ci
   frontend:
     runs-on: ubuntu-latest
     steps:
