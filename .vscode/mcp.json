@@ -8,7 +8,7 @@
       "type": "sse",
       "url": "https://mcp.render.com/mcp",
       "headers": {
-        "Authorization": "Bearer rnd_UasnjrgRoqdjNbsOH4j91OIIHH2L"
+        "Authorization": "Bearer ${env:RENDER_API_KEY}"
       }
     }
   }

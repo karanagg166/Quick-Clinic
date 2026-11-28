@@ -17,6 +17,8 @@ from app.features.ai_agent.security.approvals import (
     ApprovalVerifier,
 )
 
+from ..models.providers import FreeCloud
+from .guardrail_nodes import CacheLookup, CacheSave, input_guardrail_node, output_guardrail_node, semantic_route_node
 from .nodes import create_agent_node, create_tool_node
 from .routing import (
     MAX_TOOL_CALLS_PER_TURN,
@@ -40,6 +42,9 @@ def build_workflow(
     approval_request_factory: ApprovalRequestFactory | None = None,
     approval_verifier: ApprovalVerifier | None = None,
     approved_tool_executor: ApprovedToolExecutor | None = None,
+    cloud: FreeCloud | None = None,
+    cache_lookup: CacheLookup | None = None,
+    cache_save: CacheSave | None = None,
 ):
     """Build an authenticated, role-scoped agent graph."""
 
@@ -64,11 +69,26 @@ def build_workflow(
             )
 
     workflow = StateGraph(AgentState)
+    workflow.add_node("input_guardrail", input_guardrail_node(cloud))
+    workflow.add_node("semantic_route", semantic_route_node(cloud, cache_lookup))
     workflow.add_node("agent", create_agent_node(model, registered_tools))
-    workflow.add_edge(START, "agent")
+    workflow.add_node("output_guardrail", output_guardrail_node(cache_save))
+    workflow.add_edge(START, "input_guardrail")
+    workflow.add_conditional_edges(
+        "input_guardrail",
+        lambda state: state["input_guardrail"]["action"] == "reject",
+        {True: "output_guardrail", False: "semantic_route"},
+    )
+    workflow.add_conditional_edges(
+        "semantic_route",
+        lambda state: (state["semantic_route"]["domain_route"] == "out_of_domain_reject"
+                       or state.get("cache_status") in {"exact_hit", "semantic_hit"}),
+        {True: "output_guardrail", False: "agent"},
+    )
+    workflow.add_edge("output_guardrail", END)
 
     if not registered_tools:
-        workflow.add_edge("agent", END)
+        workflow.add_edge("agent", "output_guardrail")
         return workflow.compile(checkpointer=checkpointer)
 
     workflow.add_node("tools", create_tool_node(registered_tools))
@@ -81,13 +101,13 @@ def build_workflow(
         last = state["messages"][-1]
         if not isinstance(last, AIMessage) or not last.tool_calls:
             return "end"
-        if tool_calls_used(state) >= MAX_TOOL_CALLS_PER_TURN:
+        if tool_calls_used(state) >= MAX_TOOL_CALLS_PER_TURN or state.get("step_count", 0) >= 4:
             return "limit"
         for call in last.tool_calls:
             if call.get("name") not in registered_names:
                 return "blocked"
         if any(call.get("name") in approval_required for call in last.tool_calls):
-            if len(last.tool_calls) != 1:
+            if len(last.tool_calls) != 1 or state.get("input_guardrail", {}).get("degraded"):
                 return "blocked"
             return "approval"
         return "tools"
@@ -96,7 +116,7 @@ def build_workflow(
         "tools": "tools",
         "limit": "tool_limit",
         "blocked": "blocked_tool",
-        "end": END,
+        "end": "output_guardrail",
     }
 
     if approval_required:
@@ -140,10 +160,17 @@ def build_workflow(
                 call = state["messages"][-1].tool_calls[0]
                 result = await approved_tool_executor(call)
                 content = result if isinstance(result, str) else json.dumps(result, default=str)
+                succeeded = isinstance(result, dict) and result.get("ok") is True
+                references = [
+                    str(value) for key, value in result.items()
+                    if key.lower().endswith(("id", "reference")) and isinstance(value, str)
+                ] if succeeded else []
                 return {
                     "messages": [
                         ToolMessage(
                             content=content,
+                            status="success" if succeeded else "error",
+                            artifact={"ok": succeeded, "references": references},
                             tool_call_id=str(call.get("id") or ""),
                             name=str(call.get("name") or ""),
                         )
@@ -154,19 +181,19 @@ def build_workflow(
             workflow.add_conditional_edges(
                 "approval",
                 route_after_approval,
-                {"execute": "approved_tool", "rejected": END},
+                {"execute": "approved_tool", "rejected": "output_guardrail"},
             )
             workflow.add_edge("approved_tool", "agent")
         else:
             workflow.add_conditional_edges(
                 "approval",
                 route_after_approval,
-                {"execute": "tools", "rejected": END},
+                {"execute": "tools", "rejected": "output_guardrail"},
             )
         routes["approval"] = "approval"
 
     workflow.add_conditional_edges("agent", route_after_agent, routes)
     workflow.add_edge("tools", "agent")
-    workflow.add_edge("tool_limit", END)
-    workflow.add_edge("blocked_tool", END)
+    workflow.add_edge("tool_limit", "output_guardrail")
+    workflow.add_edge("blocked_tool", "output_guardrail")
     return workflow.compile(checkpointer=checkpointer)

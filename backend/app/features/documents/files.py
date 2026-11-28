@@ -5,7 +5,16 @@ from fastapi import HTTPException
 from fastapi.responses import FileResponse, Response
 from app.core.config import get_settings
 from . import supabase_storage
-from .storage import MAX_FILE_BYTES, storage_path
+from .pdf_security import sanitize_pdf
+from .storage import MAX_FILE_BYTES, storage_path, validate_file
+
+
+def prepare_upload(data: bytes, reported_type: str) -> tuple[bytes, str, int]:
+    removed = 0
+    if reported_type.strip().lower() == "application/pdf":
+        data, removed = sanitize_pdf(data)
+    mime = validate_file(data, reported_type)
+    return data, mime, removed
 
 
 def upload_key(patient_id: str, document_id: str, fingerprint: str) -> str:

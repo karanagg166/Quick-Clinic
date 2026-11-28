@@ -108,6 +108,25 @@ export function reconcileMessages(prev: Message[], incoming: Message[]): Message
   );
 }
 
+function sanitizeChatLinkUrl(raw: string): { href: string; isInternal: boolean } | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^\/(?!\/)/.test(trimmed)) {
+    return { href: trimmed, isInternal: true };
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return { href: parsed.href, isInternal: false };
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 function renderFormattedMessage(text: string, isMe: boolean, currentRole?: string) {
   const pattern = /\[([^\]]+)\]\(([^)]+)\)|(https?:\/\/[^\s]+)|(\/(?:patient|doctor)\/[a-zA-Z0-9\-_/]+)/g;
 
@@ -122,8 +141,14 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
 
     if (match[1] && match[2]) {
       const label = match[1];
-      let url = match[2];
-      const isInternal = url.startsWith('/');
+      const safe = sanitizeChatLinkUrl(match[2]);
+      if (!safe) {
+        elements.push(label);
+        lastIndex = pattern.lastIndex;
+        continue;
+      }
+      let url = safe.href;
+      const isInternal = safe.isInternal;
 
       if (currentRole === 'DOCTOR' && url.startsWith('/patient/appointments/')) {
         url = url.replace('/patient/appointments/', '/doctor/appointments/');
@@ -948,9 +973,9 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
             <div className="bg-muted text-foreground px-4 py-2 rounded-2xl rounded-bl-xs shadow-xs">
               <p className="text-xs text-muted-foreground mb-1">{typingUser} is typing...</p>
               <div className="flex gap-1">
-                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce" />
-                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:0.2s]" />
-                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-bounce [animation-delay:0.4s]" />
+                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-pulse motion-reduce:animate-none" />
+                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-pulse [animation-delay:0.2s] motion-reduce:animate-none" />
+                <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-pulse [animation-delay:0.4s] motion-reduce:animate-none" />
               </div>
             </div>
           </div>
@@ -979,6 +1004,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
             type="submit"
             disabled={sending || !inputValue.trim()}
             size="icon"
+            aria-label="Send message"
             className="rounded-xl shrink-0"
           >
             {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

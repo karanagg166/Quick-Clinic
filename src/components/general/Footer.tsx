@@ -12,22 +12,22 @@ export default function Footer() {
 
   const socialLinks = [
     {
-      icon: <FaGithub size={20} />,
+      icon: <FaGithub size={20} aria-hidden="true" />,
       href: "https://github.com/karanagg166",
       label: "GitHub",
     },
     {
-      icon: <FaLinkedin size={20} color="#0A66C2" />,
+      icon: <FaLinkedin size={20} color="#0A66C2" aria-hidden="true" />,
       href: "https://www.linkedin.com/in/karan-aggarwal-a13427276/",
       label: "LinkedIn",
     },
     {
-      icon: <FaInstagram size={20} color="#E1306C" />,
+      icon: <FaInstagram size={20} color="#E1306C" aria-hidden="true" />,
       href: "https://www.instagram.com/karanagg_166/",
       label: "Instagram",
     },
     {
-      icon: <FaTwitter size={20} />,
+      icon: <FaTwitter size={20} aria-hidden="true" />,
       href: "https://x.com/Karanaggrawal1",
       label: "X (Twitter)",
     },
@@ -82,8 +82,9 @@ export default function Footer() {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200"
+                  className="text-muted-foreground hover:text-primary transition-[color,transform] duration-150 ease-out [@media(hover:hover)]:hover:scale-110"
                   title={social.label}
+                  aria-label={social.label}
                 >
                   {social.icon}
                 </a>
@@ -91,7 +92,7 @@ export default function Footer() {
             </div>
             <p className="text-sm text-muted-foreground">
               <a href="mailto:aggarwalkaran241@gmail.com" className="hover:text-primary flex items-center gap-2">
-                <Mail size={16} /> aggarwalkaran241@gmail.com
+                <Mail size={16} aria-hidden="true" /> aggarwalkaran241@gmail.com
               </a>
             </p>
           </div>

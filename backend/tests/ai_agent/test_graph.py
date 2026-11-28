@@ -110,7 +110,7 @@ async def test_doctor_agent_chat_receives_dynamic_ist_prompt_and_resolves_today(
     """End-to-end Doctor Agent chat receives current IST prompt and resolves 'today' accurately."""
     from datetime import date
     from langchain_core.language_models.chat_models import BaseChatModel
-    from langchain_core.messages import AIMessage, SystemMessage
+    from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
     from langchain_core.outputs import ChatGeneration, ChatResult
     from pydantic import PrivateAttr
 
@@ -119,6 +119,7 @@ async def test_doctor_agent_chat_receives_dynamic_ist_prompt_and_resolves_today(
 
     captured_system_prompts: list[str] = []
     queried_days: list[date] = []
+    clock_context: list[str] = []
 
     class CapturingDoctorModel(BaseChatModel):
         _responses: list[AIMessage] = PrivateAttr()
@@ -139,6 +140,8 @@ async def test_doctor_agent_chat_receives_dynamic_ist_prompt_and_resolves_today(
             for msg in messages:
                 if isinstance(msg, SystemMessage):
                     captured_system_prompts.append(msg.content)
+                if isinstance(msg, HumanMessage) and str(msg.content).startswith("<clinic_clock>"):
+                    clock_context.append(str(msg.content))
             response = self._responses[self._index]
             self._index += 1
             return ChatResult(generations=[ChatGeneration(message=response)])
@@ -188,7 +191,8 @@ async def test_doctor_agent_chat_receives_dynamic_ist_prompt_and_resolves_today(
     assert "2026-11-15" in answer
     assert queried_days == [date(2026, 11, 15)]
     assert captured_system_prompts
-    prompt_text = captured_system_prompts[0]
+    assert "Current clinic datetime" not in captured_system_prompts[0]
+    prompt_text = clock_context[0]
     assert "Authoritative clinic timezone: Asia/Kolkata" in prompt_text
     assert "Current clinic datetime: 2026-11-15T00:00:00+05:30" in prompt_text
     assert "Current clinic date: 2026-11-15" in prompt_text

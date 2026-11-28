@@ -99,3 +99,51 @@ def get_fallback_model(
     if len(models) == 1:
         return models[0]
     return BindableFallbackChatModel(models, loaded_names)
+
+
+class PublicClinicModel:
+    """Use free-tier generation for approved public questions without any tool or history data."""
+
+    model = "quick-clinic-public-faq"
+
+    def __init__(self, cloud: Any, *, provider: str = "google"):
+        self.cloud = cloud
+        self.provider = provider
+
+    def bind_tools(self, tools: Sequence[Any], **kwargs: Any) -> "PublicClinicModel":
+        return self
+
+    async def ainvoke(self, messages: Any, *, tier: str = "easy", **kwargs: Any) -> Any:
+        from langchain_core.messages import AIMessage, HumanMessage
+
+        from ..security.egress import HANDOFF, public_query
+        from .budget import CloudUnavailable
+        from .providers import tier_models
+
+        last = messages[-1]
+        query = public_query(last.content) if isinstance(last, HumanMessage) and isinstance(last.content, str) else None
+        if query is None:
+            return AIMessage(content=HANDOFF)
+        policy = (
+            "Provide public Quick-Clinic navigation help only. Patients use the dashboard to browse doctors, "
+            "manage appointments and upload documents. Do not infer clinic policies, prices or contact details. "
+            "Refer clinical questions to a clinician. Do not claim any action has been taken."
+        )
+        models = tier_models(self.cloud.settings, tier)
+        if self.provider == "groq":
+            models = tuple(sorted(models, key=lambda item: item[0] != "groq"))
+        for provider, model in dict.fromkeys(models):
+            try:
+                answer = await self.cloud.generate(provider, model, policy, query)
+                return AIMessage(
+                    content=answer.text,
+                    response_metadata={"provider": provider, "model": model},
+                    usage_metadata={
+                        "input_tokens": answer.input_tokens, "output_tokens": answer.output_tokens,
+                        "total_tokens": answer.input_tokens + answer.output_tokens,
+                        "input_token_details": {"cache_read": answer.cached_tokens},
+                    },
+                )
+            except CloudUnavailable:
+                continue
+        return AIMessage(content=HANDOFF)

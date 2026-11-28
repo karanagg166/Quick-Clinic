@@ -2,8 +2,7 @@
 
 import { useUserStore } from "@/store/userStore";
 import { useRouter } from "next/navigation";
-import { useMemo } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import AdminNavbar from "@/components/admin/AdminNavbar";
@@ -14,18 +13,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const router = useRouter();
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-    const isAuthorized = useMemo(() => {
-        if (!hasHydrated) return false;
+    useEffect(() => {
+        if (!hasHydrated) return;
         if (!user) {
-            router.push("/auth/login");
-            return false;
+            router.replace("/auth/login");
+        } else if (user.role !== "ADMIN") {
+            router.replace("/unauthorized");
         }
-        if (user.role !== "ADMIN") {
-            router.push("/unauthorized");
-            return false;
-        }
-        return true;
     }, [user, hasHydrated, router]);
+
+    const isAuthorized = Boolean(hasHydrated && user && user.role === "ADMIN");
 
     if (!hasHydrated || !isAuthorized) {
         return (

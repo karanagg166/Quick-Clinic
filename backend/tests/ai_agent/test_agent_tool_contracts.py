@@ -7,7 +7,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi import HTTPException
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from sqlalchemy import select
 
@@ -818,7 +818,7 @@ async def test_hitl_execution_failure_recorded_recoverable_and_no_double_exec(db
         approved_tool_executor=executor,
     )
     paused = await graph.ainvoke(
-        {"messages": [], "next_agent": "patient"},
+        {"messages": [HumanMessage(content="Book an appointment in this slot")], "next_agent": "patient"},
         config={"configurable": {"thread_id": thread["id"]}, "recursion_limit": 16},
     )
     approval_id = paused["__interrupt__"][0].value["approval_id"]
@@ -826,6 +826,13 @@ async def test_hitl_execution_failure_recorded_recoverable_and_no_double_exec(db
     # Wrong user cannot decide
     with pytest.raises(HTTPException):
         await decide_approval(db, actor=pat_b, thread_id=thread["id"], approval_id=approval_id, decision="APPROVED")
+
+    with pytest.raises(HTTPException, match="parameters changed") as tampered:
+        await executor({
+            "name": "propose_appointment_booking", "id": "call_fail_book",
+            "args": {"doctor_id": "doc_a", "slot_id": "different-slot", "reason": "Retry"},
+        })
+    assert tampered.value.status_code == 409
 
     # Resume with slot already BOOKED -> records FAILED cleanly & finishes turn
     resumed = await decide_and_resume_approval(

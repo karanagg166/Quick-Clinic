@@ -1,8 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { useUserStore } from "@/store/userStore";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -17,12 +16,15 @@ import {
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
-import ParticlesBackground from "@/components/general/Particles";
 import Footer from "@/components/general/Footer";
 import Logo from "@/components/general/Logo";
 
+const ParticlesBackground = dynamic(
+  () => import("@/components/general/Particles"),
+  { ssr: false }
+);
+
 export default function Home() {
-  const router = useRouter();
   const { user, hasHydrated } = useUserStore();
 
   const dashboardHref =
@@ -31,18 +33,6 @@ export default function Home() {
       : user?.role === "ADMIN"
       ? "/admin"
       : "/patient";
-
-  const handleSignup = () => {
-    router.push("/auth/signup");
-  };
-
-  const handleLogin = () => {
-    router.push("/auth/login");
-  };
-
-  const handleDashboard = () => {
-    router.push(dashboardHref);
-  };
 
   const features = [
     {
@@ -100,7 +90,7 @@ export default function Home() {
       <ParticlesBackground />
 
       {/* Top Navigation */}
-      <header className="relative z-20 border-b bg-background/80 backdrop-blur-md sticky top-0">
+      <header className="sticky top-0 z-20 border-b bg-background/80 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Logo />
@@ -116,31 +106,37 @@ export default function Home() {
 
             {hasHydrated && user ? (
               <Button
-                onClick={handleDashboard}
+                asChild
                 size="sm"
                 className="bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
               >
-                <LayoutDashboard className="w-4 h-4 mr-1.5" />
-                Dashboard
+                <Link href={dashboardHref}>
+                  <LayoutDashboard className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                  Dashboard
+                </Link>
               </Button>
             ) : (
               <>
                 <Button
-                  onClick={handleLogin}
+                  asChild
                   variant="ghost"
                   size="sm"
                   className="text-sm"
                 >
-                  <LogIn className="w-4 h-4 mr-1.5" />
-                  Sign In
+                  <Link href="/auth/login">
+                    <LogIn className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    Sign In
+                  </Link>
                 </Button>
                 <Button
-                  onClick={handleSignup}
+                  asChild
                   size="sm"
                   className="bg-primary text-primary-foreground shadow-sm"
                 >
-                  <UserPlus className="w-4 h-4 mr-1.5" />
-                  Get Started
+                  <Link href="/auth/signup">
+                    <UserPlus className="w-4 h-4 mr-1.5" aria-hidden="true" />
+                    Get Started
+                  </Link>
                 </Button>
               </>
             )}
@@ -151,20 +147,15 @@ export default function Home() {
       {/* Hero Section */}
       <main className="relative z-10 flex-1">
         <section className="px-4 py-16 sm:py-20 lg:py-24 max-w-5xl mx-auto text-center space-y-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4"
-          >
+          <div className="space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border bg-muted/60 text-xs font-semibold text-primary mb-2">
-              <Stethoscope className="w-3.5 h-3.5" />
+              <Stethoscope className="w-3.5 h-3.5" aria-hidden="true" />
               Comprehensive Digital Healthcare Platform
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-balance">
               Modern Healthcare,{" "}
-              <span className="bg-gradient-to-r from-blue-600 via-emerald-600 to-indigo-600 bg-clip-text text-transparent">
+              <span className="text-emerald-700 dark:text-emerald-400">
                 Connected Care
               </span>
             </h1>
@@ -173,87 +164,83 @@ export default function Home() {
               Discover verified doctors, book and manage consultations, access clinical documents,
               and communicate seamlessly through secure role-based portals.
             </p>
-          </motion.div>
+          </div>
 
           {/* Action Card / Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2"
-          >
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             {hasHydrated && user ? (
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                 <Button
-                  onClick={handleDashboard}
+                  asChild
                   size="lg"
                   className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white shadow-md group px-6"
                 >
-                  <LayoutDashboard className="w-4 h-4 mr-2" />
-                  Go to {user.role === "DOCTOR" ? "Doctor" : user.role === "ADMIN" ? "Admin" : "Patient"} Dashboard
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                  <Link href={dashboardHref}>
+                    <LayoutDashboard className="w-4 h-4 mr-2" aria-hidden="true" />
+                    Go to {user.role === "DOCTOR" ? "Doctor" : user.role === "ADMIN" ? "Admin" : "Patient"} Dashboard
+                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                  </Link>
                 </Button>
                 <Button
-                  onClick={handleLogin}
+                  asChild
                   variant="outline"
                   size="lg"
                   className="w-full sm:w-auto text-muted-foreground hover:text-foreground"
                 >
-                  Switch Account
+                  <Link href="/auth/login">Switch Account</Link>
                 </Button>
               </div>
             ) : (
               <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
                 <Button
-                  onClick={handleSignup}
+                  asChild
                   size="lg"
                   className="w-full sm:w-auto px-8 shadow-md group"
                 >
-                  <UserPlus className="w-4 h-4 mr-2" />
-                  Get Started
-                  <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                  <Link href="/auth/signup">
+                    <UserPlus className="w-4 h-4 mr-2" aria-hidden="true" />
+                    Get Started
+                    <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
+                  </Link>
                 </Button>
                 <Button
-                  onClick={handleLogin}
+                  asChild
                   variant="outline"
                   size="lg"
                   className="w-full sm:w-auto px-8"
                 >
-                  <LogIn className="w-4 h-4 mr-2" />
-                  Sign In
+                  <Link href="/auth/login">
+                    <LogIn className="w-4 h-4 mr-2" aria-hidden="true" />
+                    Sign In
+                  </Link>
                 </Button>
               </div>
             )}
-          </motion.div>
+          </div>
         </section>
 
         {/* Platform Capabilities Section */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
           <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-balance">
               Designed for Patients, Doctors, and Administrators
             </h2>
-            <p className="text-sm sm:text-base text-muted-foreground">
+            <p className="text-sm sm:text-base text-muted-foreground text-pretty max-w-xl mx-auto">
               Everything needed to manage medical consultations and clinic operations in one unified environment.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => {
+            {features.map((feature) => {
               const Icon = feature.icon;
               return (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 * i, duration: 0.4 }}
-                >
-                  <Card className="h-full border bg-card/90 backdrop-blur-sm hover:shadow-md transition-all hover:scale-[1.01]">
-                    <CardHeader className="space-y-3 pb-3">
-                      <div className={`w-12 h-12 rounded-xl ${feature.bg} ${feature.color} flex items-center justify-center`}>
-                        <Icon className="w-6 h-6" />
+                <div key={feature.title}>
+                  <Card className="h-full border bg-card/90 backdrop-blur-sm transition-shadow duration-200 hover:shadow-md">
+                    <CardHeader className="flex flex-row items-center gap-3 space-y-0 pb-3">
+                      <div className={`w-9 h-9 rounded-lg shrink-0 ${feature.bg} ${feature.color} flex items-center justify-center`}>
+                        <Icon className="w-5 h-5" aria-hidden="true" />
                       </div>
-                      <CardTitle className="text-lg font-semibold">{feature.title}</CardTitle>
+                      <CardTitle className="text-lg font-semibold leading-snug">{feature.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <CardDescription className="text-sm leading-relaxed text-muted-foreground">
@@ -261,7 +248,7 @@ export default function Home() {
                       </CardDescription>
                     </CardContent>
                   </Card>
-                </motion.div>
+                </div>
               );
             })}
           </div>

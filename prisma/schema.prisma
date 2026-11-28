@@ -1460,3 +1460,31 @@ model AgentApproval {
   @@index([status, executionStatus])
   @@index([executionStatus, executionLeaseExpiresAt])
 }
+
+model AiSemanticCache {
+  id               String                    @id @db.Uuid
+  scope            String
+  user_id          String?
+  user_role        String
+  query_text       String
+  query_embedding  Unsupported("vector(768)")
+  response_payload Json
+  prompt_version   String
+  corpus_version   String
+  hit_count        Int                       @default(0)
+  created_at       DateTime                  @default(now()) @db.Timestamp(3)
+  expires_at       DateTime                  @db.Timestamp(3)
+
+  @@index([scope, user_role, user_id, prompt_version, corpus_version, expires_at], map: "ai_semantic_cache_partition_idx")
+  @@map("ai_semantic_cache")
+}
+
+model AiChunkScan {
+  chunk_hash           String
+  prompt_guard_version String
+  verdict              Boolean
+  score                Float
+
+  @@id([chunk_hash, prompt_guard_version])
+  @@map("ai_chunk_scan")
+}

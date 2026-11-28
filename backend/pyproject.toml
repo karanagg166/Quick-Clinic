@@ -29,6 +29,7 @@ dependencies = [
   "alembic>=1.14,<2",
   "search-sphere-ingest",
   "search-sphere-rag",
+  "pikepdf>=10,<11",
 ]
 [dependency-groups]
 dev = [

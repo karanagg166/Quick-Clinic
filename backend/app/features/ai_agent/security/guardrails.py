@@ -3,45 +3,26 @@
 
 from typing import Any
 
-from fastapi import HTTPException, status
+from fastapi import HTTPException
+
+from app.core.config import get_settings
+
+from .input_guard import clean_message
 
 
-MAX_MESSAGE_LENGTH = 6000
 MAX_TOOL_RESULT_LENGTH = 16000
 
 
 def validate_user_message(message: str) -> str:
-    """Validate user input before passing it to the LLM."""
+    """Reject oversized and empty requests before opening a conversation."""
 
     if not isinstance(message, str):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Message must be a string",
-        )
-
-    message = message.strip()
-
+        raise HTTPException(status_code=400, detail="Message must be a string")
+    if len(message) > get_settings().ai_input_max_chars:
+        raise HTTPException(status_code=413, detail="Message exceeds the allowed length")
+    message = clean_message(message)
     if not message:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Message cannot be empty",
-        )
-
-    if len(message) > MAX_MESSAGE_LENGTH:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail="Message exceeds the allowed length",
-        )
-
-    if any(
-        ord(char) < 32 and char not in "\n\r\t"
-        for char in message
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Message contains invalid control characters",
-        )
-
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
     return message
 
 

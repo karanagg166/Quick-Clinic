@@ -50,12 +50,18 @@ Vercel project `quick-clinic` remains the frontend. Set `BACKEND_URL` and `NEXT_
 
 The project-scoped MCP configuration is `.codex/config.toml`, under `render-quick-clinic`. Login with `codex mcp login render-quick-clinic` from this directory; OAuth credentials remain in Codex's credential store. This server name and configuration are project-specific, but account permissions are determined by Render; a server alias does not restrict a credential to one service. Only manage Quick-Clinic resources using this connection.
 
-`.github/workflows/keep-alive.yml` probes the backend every five minutes, offset from the hour. Set repository variables `QUICK_CLINIC_BACKEND_URL` and `KEEPALIVE_UNTIL` (an explicit UTC timestamp no more than 30 days ahead), then dispatch it once. After expiry, requests stop automatically. This is a best-effort health monitor: GitHub schedules can be delayed and Render's free service can restart or be suspended. No 24/7 guarantee is made. Render's 750 free instance hours are shared across the workspace; keep other services' usage in mind. See [Render free-tier limits](https://render.com/docs/free) and [GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The GitHub Actions health monitor uses the public Render origin. Set `QUICK_CLINIC_BACKEND_URL` and optionally `KEEPALIVE_UNTIL` to limit requests to a bounded UTC window. GitHub schedules can be delayed and Render's free service can restart or spin down. [Render free-tier limits](https://render.com/docs/free) · [GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
-The cron file must be on the repository's default branch for scheduled runs. Existing authenticated reconciliation and appointment-expiry cron endpoints continue to run independently. A health probe never performs payments, modifies clinical data, or creates database tables.
+Payment reconciliation waits for process and database readiness on Render before issuing one authenticated POST. It uses `PRODUCTION_BACKEND_URL` and `CRON_SECRET` from GitHub Actions secrets. An ambiguous response leaves recovery to the next scheduled run and the backend's persisted leases. Vercel continues to schedule appointment expiry.
+
+CI builds the Render production Docker target and starts it with disposable PostgreSQL. Render's Blueprint waits for CI and uses `/api/ready` to verify database connectivity. After Vercel reports a successful production deployment, GitHub Actions checks Render readiness, frontend proxy routing, public login, and unauthenticated access controls. The same post-deploy checks are available through manual workflow dispatch. [Render deployment checks](https://render.com/docs/deploys)
 
 The expanded verification strategy, feature matrix, isolated PostgreSQL/browser setup and read-only deployment checks are documented in [testing](testing.md). CI enforces an aggregate 80% branch-aware backend coverage gate and preserves test reports.
 
+
+## AI guardrail cache
+
+The additive `20261128120000_ai_guardrail_cache` schema is tracked in Prisma, Supabase, and Alembic. Its deployment and free-tier boundaries are in [AI Agent hardening](architecture/ai-agent-hardening.md).
 
 ## Supabase migration and cleanup
 

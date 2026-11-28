@@ -94,7 +94,7 @@ def test_keep_alive_main_fails_on_404_and_recovers_from_cold_start(monkeypatch):
         calls.append(url)
         return 404, {"x-render-routing": "no-server"}, None
 
-    monkeypatch.setattr(monitor, "_fetch_json", fail_404)
+    monkeypatch.setattr(monitor, "fetch_json", fail_404)
     assert monitor.main() == 1
     assert len(calls) == 1  # Does not retry 404 deployment unavailable
 
@@ -109,7 +109,7 @@ def test_keep_alive_main_fails_on_404_and_recovers_from_cold_start(monkeypatch):
         calls.append(url)
         return responses.pop(0)
 
-    monkeypatch.setattr(monitor, "_fetch_json", cold_start_then_ready)
+    monkeypatch.setattr(monitor, "fetch_json", cold_start_then_ready)
     assert monitor.main() == 0
     assert len(calls) == 3
 
@@ -130,6 +130,6 @@ def test_keep_alive_main_recovers_after_extended_render_cold_boot(monkeypatch):
         calls.append(url)
         return responses.pop(0)
 
-    monkeypatch.setattr(monitor, "_fetch_json", slow_wake)
+    monkeypatch.setattr(monitor, "fetch_json", slow_wake)
     assert monitor.main() == 0
     assert len(calls) == 7

@@ -1,9 +1,9 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
 import { useUserStore } from "@/store";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,23 +13,25 @@ import { showToast } from "@/lib/toast";
 import type { UserDetail } from "@/types/common";
 import type { SignupFormData } from "@/types/auth";
 
+const IS_DEV = process.env.NODE_ENV !== "production";
+
 export function SignupForm() {
     const router = useRouter();
     const setUser = useUserStore((state) => state.setUser);
     const [loading, setLoading] = useState(false);
 
     const [formData, setFormData] = useState<SignupFormData>({
-        name: "Patient User",
-        email: "patient@gmail.com",
-        phoneNo: "9876543210",
-        age: "25",
-        address: "Connaught Place",
-        city: "New Delhi",
-        state: "Delhi",
-        pinCode: "110001",
+        name: IS_DEV ? "Patient User" : "",
+        email: IS_DEV ? "patient@gmail.com" : "",
+        phoneNo: IS_DEV ? "9876543210" : "",
+        age: IS_DEV ? "25" : "",
+        address: IS_DEV ? "Connaught Place" : "",
+        city: IS_DEV ? "New Delhi" : "",
+        state: IS_DEV ? "Delhi" : "",
+        pinCode: IS_DEV ? "110001" : "",
         gender: "MALE",
-        password: "karan166",
-        confirmPassword: "karan166",
+        password: IS_DEV ? "karan166" : "",
+        confirmPassword: IS_DEV ? "karan166" : "",
         role: "PATIENT",
     });
 
@@ -38,14 +40,18 @@ export function SignupForm() {
 
     const handleChange = (field: keyof SignupFormData, value: string) => {
         if (field === "role") {
-            const roleEmail = value === "PATIENT" ? "patient@gmail.com" : value === "DOCTOR" ? "doctor@gmail.com" : "admin@gmail.com";
-            setFormData((prev) => ({
-                ...prev,
-                role: value as any,
-                email: (prev.email === "patient@gmail.com" || prev.email === "doctor@gmail.com" || prev.email === "admin@gmail.com" || prev.email === "doc@gmail.com") ? roleEmail : prev.email,
-                password: prev.password || "karan166",
-                confirmPassword: prev.confirmPassword || "karan166",
-            }));
+            if (IS_DEV) {
+                const roleEmail = value === "PATIENT" ? "patient@gmail.com" : value === "DOCTOR" ? "doctor@gmail.com" : "admin@gmail.com";
+                setFormData((prev) => ({
+                    ...prev,
+                    role: value as any,
+                    email: (prev.email === "patient@gmail.com" || prev.email === "doctor@gmail.com" || prev.email === "admin@gmail.com" || prev.email === "doc@gmail.com") ? roleEmail : prev.email,
+                    password: prev.password || "karan166",
+                    confirmPassword: prev.confirmPassword || "karan166",
+                }));
+            } else {
+                setFormData((prev) => ({ ...prev, role: value as any }));
+            }
             return;
         }
         setFormData((prev) => ({ ...prev, [field]: value }));
@@ -152,26 +158,16 @@ export function SignupForm() {
     return (
         <Card className="border shadow-lg backdrop-blur-sm bg-card/95">
             <CardHeader className="text-center space-y-2">
-                <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ delay: 0.2, type: "spring" }}
-                    className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2"
-                >
-                    <UserPlus className="w-8 h-8 text-primary" />
-                </motion.div>
-                <CardTitle className="text-3xl font-bold tracking-tight">Create Your Account</CardTitle>
+                <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                    <UserPlus className="w-8 h-8 text-primary" aria-hidden="true" />
+                </div>
+                <h1 className="text-3xl font-bold tracking-tight leading-none">Create Your Account</h1>
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSignup} className="flex flex-col gap-4" aria-label="signup form">
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="name" className="flex items-center gap-2">
-                            <User className="w-4 h-4" />
+                            <User className="w-4 h-4" aria-hidden="true" />
                             Full Name
                         </Label>
                         <Input
@@ -181,9 +177,8 @@ export function SignupForm() {
                             value={formData.name}
                             onChange={(e) => handleChange("name", e.target.value)}
                             required
-                            className="transition-all focus:scale-[1.01]"
                         />
-                    </motion.div>
+                    </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="age">Age</Label>
@@ -198,14 +193,9 @@ export function SignupForm() {
                         />
                     </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="address" className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4" />
+                            <MapPin className="w-4 h-4" aria-hidden="true" />
                             Full Address
                         </Label>
                         <Input
@@ -215,16 +205,10 @@ export function SignupForm() {
                             value={formData.address}
                             onChange={(e) => handleChange("address", e.target.value)}
                             required
-                            className="transition-all focus:scale-[1.01]"
                         />
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.55 }}
-                        className="grid grid-cols-2 gap-4"
-                    >
+                    <div className="grid grid-cols-2 gap-4">
                         <div className="flex flex-col gap-2">
                             <Label htmlFor="city">City</Label>
                             <Input
@@ -234,7 +218,6 @@ export function SignupForm() {
                                 value={formData.city}
                                 onChange={(e) => handleChange("city", e.target.value)}
                                 required
-                                className="transition-all focus:scale-[1.01]"
                             />
                         </div>
                         <div className="flex flex-col gap-2">
@@ -246,10 +229,9 @@ export function SignupForm() {
                                 value={formData.state}
                                 onChange={(e) => handleChange("state", e.target.value)}
                                 required
-                                className="transition-all focus:scale-[1.01]"
                             />
                         </div>
-                    </motion.div>
+                    </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="gender">Gender</Label>
@@ -265,14 +247,9 @@ export function SignupForm() {
                         </Select>
                     </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.4 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="email" className="flex items-center gap-2">
-                            <Mail className="w-4 h-4" />
+                            <Mail className="w-4 h-4" aria-hidden="true" />
                             Email
                         </Label>
                         <Input
@@ -282,18 +259,12 @@ export function SignupForm() {
                             value={formData.email}
                             onChange={(e) => handleChange("email", e.target.value)}
                             required
-                            className="transition-all focus:scale-[1.01]"
                         />
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.45 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="phone" className="flex items-center gap-2">
-                            <Phone className="w-4 h-4" />
+                            <Phone className="w-4 h-4" aria-hidden="true" />
                             Mobile Number
                         </Label>
                         <Input
@@ -303,9 +274,8 @@ export function SignupForm() {
                             value={formData.phoneNo}
                             onChange={(e) => handleChange("phoneNo", e.target.value)}
                             required
-                            className="transition-all focus:scale-[1.01]"
                         />
-                    </motion.div>
+                    </div>
 
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="pinCode">Pincode</Label>
@@ -359,14 +329,9 @@ export function SignupForm() {
                         </div>
                     </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.6 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="password" className="flex items-center gap-2">
-                            <Lock className="w-4 h-4" />
+                            <Lock className="w-4 h-4" aria-hidden="true" />
                             Password
                         </Label>
                         <div className="relative">
@@ -377,27 +342,22 @@ export function SignupForm() {
                                 value={formData.password}
                                 onChange={(e) => handleChange("password", e.target.value)}
                                 required
-                                className="pr-10 transition-all focus:scale-[1.01]"
+                                className="pr-11"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                             >
-                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                             </button>
                         </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.65 }}
-                        className="flex flex-col gap-2"
-                    >
+                    <div className="flex flex-col gap-2">
                         <Label htmlFor="confirmPassword" className="flex items-center gap-2">
-                            <Lock className="w-4 h-4" />
+                            <Lock className="w-4 h-4" aria-hidden="true" />
                             Confirm Password
                         </Label>
                         <div className="relative">
@@ -408,24 +368,20 @@ export function SignupForm() {
                                 value={formData.confirmPassword}
                                 onChange={(e) => handleChange("confirmPassword", e.target.value)}
                                 required
-                                className="pr-10 transition-all focus:scale-[1.01]"
+                                className="pr-11"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                                className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                                 aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                             >
-                                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
                             </button>
                         </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.7 }}
-                    >
+                    <div>
                         <Button
                             type="submit"
                             size="lg"
@@ -436,23 +392,22 @@ export function SignupForm() {
                                 "Creating..."
                             ) : (
                                 <>
-                                    <UserPlus className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" />
+                                    <UserPlus className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" aria-hidden="true" />
                                     Create Account
                                 </>
                             )}
                         </Button>
-                    </motion.div>
+                    </div>
                 </form>
 
                 <p className="text-center mt-5 text-sm text-muted-foreground">
                     Already have an account?{" "}
-                    <Button
-                        variant="link"
-                        className="p-0 h-auto"
-                        onClick={() => router.push("/auth/login")}
+                    <Link
+                        href="/auth/login"
+                        className="font-semibold text-primary underline-offset-4 hover:underline"
                     >
                         Login
-                    </Button>
+                    </Link>
                 </p>
             </CardContent>
         </Card>

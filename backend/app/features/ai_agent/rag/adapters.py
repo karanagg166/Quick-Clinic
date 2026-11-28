@@ -12,6 +12,32 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.infrastructure.database import tables
 
+from ..security.principal import PrincipalContext
+
+
+def _authorized_sql(principal: PrincipalContext) -> str:
+    if principal.role == "PATIENT":
+        return ('EXISTS (SELECT 1 FROM "Patient" p WHERE p."id" = d."patientId" '
+                'AND p."userId" = :principal_user_id)')
+    return ('EXISTS (SELECT 1 FROM "Appointment" a JOIN "Doctor" dr ON dr."id" = a."doctorId" '
+            'WHERE a."patientId" = d."patientId" AND dr."userId" = :principal_user_id '
+            '''AND a."status" IN ('CONFIRMED', 'COMPLETED'))''')
+
+
+def _authorized_expression(principal: PrincipalContext):
+    docs = tables["MedicalDocument"]
+    if principal.role == "PATIENT":
+        patients = tables["Patient"]
+        return select(patients.c.id).where(
+            patients.c.id == docs.c.patientId, patients.c.userId == principal.user_id,
+        ).exists()
+    appointments, doctors = tables["Appointment"], tables["Doctor"]
+    return select(appointments.c.id).join(doctors, doctors.c.id == appointments.c.doctorId).where(
+        appointments.c.patientId == docs.c.patientId, doctors.c.userId == principal.user_id,
+        appointments.c.status.in_(("CONFIRMED", "COMPLETED")),
+    ).exists()
+
+
 
 def _tokenize(value: str) -> set[str]:
     return {tok for tok in re.findall(r"[a-z0-9]+", value.casefold()) if len(tok) > 1}
@@ -57,8 +83,9 @@ def _row_to_candidate(row: Mapping[str, Any], *, score: float, rank: int) -> Ret
 class QuickClinicVectorRetriever:
     """Authorized pgvector dense retriever scoped in SQL before ranking."""
 
-    def __init__(self, db: AsyncConnection, *, lock: asyncio.Lock | None = None) -> None:
+    def __init__(self, db: AsyncConnection, *, principal: PrincipalContext, lock: asyncio.Lock | None = None) -> None:
         self.db = db
+        self.principal = principal
         self._lock = lock or asyncio.Lock()
 
     async def search_dense(
@@ -70,6 +97,7 @@ class QuickClinicVectorRetriever:
         limit: int,
     ) -> list[RetrievalCandidate]:
         patient_id = str(scope["patient_id"])
+        self.principal.require_patient(patient_id)
         document_ids = [str(d) for d in (scope.get("document_ids") or []) if str(d).strip()]
         document_type = scope.get("document_type")
 
@@ -77,6 +105,7 @@ class QuickClinicVectorRetriever:
             qvec_literal = "[" + ",".join(f"{float(v):.8f}" for v in query_vector) + "]"
             clauses = [
                 'd."patientId" = :patient_id',
+                _authorized_sql(self.principal),
                 'v."isPublished" = TRUE',
                 'v."revokedAt" IS NULL',
                 'e."status" = \'COMPLETED\'',
@@ -94,6 +123,7 @@ class QuickClinicVectorRetriever:
                 "qvec": qvec_literal,
                 "limit": limit,
             }
+            params["principal_user_id"] = self.principal.user_id
             if document_ids:
                 clauses.append('d."id" = ANY(:doc_ids)')
                 params["doc_ids"] = document_ids
@@ -151,6 +181,7 @@ class QuickClinicVectorRetriever:
             )
             .where(
                 docs_t.c.patientId == patient_id,
+                _authorized_expression(self.principal),
                 versions_t.c.isPublished.is_(True),
                 versions_t.c.revokedAt.is_(None),
                 emb_t.c.status == "COMPLETED",
@@ -179,8 +210,9 @@ class QuickClinicVectorRetriever:
 class QuickClinicLexicalRetriever:
     """Authorized PostgreSQL tsvector / SQLite token lexical retriever."""
 
-    def __init__(self, db: AsyncConnection, *, lock: asyncio.Lock | None = None) -> None:
+    def __init__(self, db: AsyncConnection, *, principal: PrincipalContext, lock: asyncio.Lock | None = None) -> None:
         self.db = db
+        self.principal = principal
         self._lock = lock or asyncio.Lock()
 
     async def search_lexical(
@@ -191,17 +223,20 @@ class QuickClinicLexicalRetriever:
         limit: int,
     ) -> list[RetrievalCandidate]:
         patient_id = str(scope["patient_id"])
+        self.principal.require_patient(patient_id)
         document_ids = [str(d) for d in (scope.get("document_ids") or []) if str(d).strip()]
         document_type = scope.get("document_type")
 
         if self.db.dialect.name == "postgresql":
             clauses = [
                 'd."patientId" = :patient_id',
+                _authorized_sql(self.principal),
                 'v."isPublished" = TRUE',
                 'v."revokedAt" IS NULL',
                 "to_tsvector('english', c.\"content\") @@ plainto_tsquery('english', :query)",
             ]
             params: dict[str, Any] = {"patient_id": patient_id, "query": query, "limit": limit}
+            params["principal_user_id"] = self.principal.user_id
             if document_ids:
                 clauses.append('d."id" = ANY(:doc_ids)')
                 params["doc_ids"] = document_ids
@@ -257,6 +292,7 @@ class QuickClinicLexicalRetriever:
             )
             .where(
                 docs_t.c.patientId == patient_id,
+                _authorized_expression(self.principal),
                 versions_t.c.isPublished.is_(True),
                 versions_t.c.revokedAt.is_(None),
             )

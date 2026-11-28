@@ -66,6 +66,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
 
   const statusRef = useRef<BackendStatus>("checking");
   const retryCountRef = useRef<number>(0);
+  const lastCheckedRef = useRef<number | null>(null);
 
   const setStatus = useCallback((next: BackendStatus) => {
     statusRef.current = next;
@@ -127,7 +128,9 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
     setElapsedSeconds(0);
     setRetryCount(0);
     setErrorMessage(null);
-    setLastChecked(Date.now());
+    const now = Date.now();
+    lastCheckedRef.current = now;
+    setLastChecked(now);
     setStatus("ready");
   }, [clearTimers, stopElapsedTracking, setStatus, setRetryCount]);
 
@@ -329,7 +332,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        const isStale = !lastChecked || (Date.now() - lastChecked > AVAILABILITY_CONFIG.STALE_THRESHOLD_MS);
+        const isStale = !lastCheckedRef.current || (Date.now() - lastCheckedRef.current > AVAILABILITY_CONFIG.STALE_THRESHOLD_MS);
         if (isStale) {
           // Tab became visible after inactivity: force a fresh verification
           checkAvailability(true);
@@ -357,7 +360,7 @@ export function BackendAvailabilityProvider({ children }: { children: ReactNode 
         abortControllerRef.current.abort();
       }
     };
-  }, [checkAvailability, clearTimers, lastChecked, retry]);
+  }, [checkAvailability, clearTimers, retry]);
 
   const value = useMemo<BackendAvailabilityContextType>(
     () => ({

@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -42,7 +43,46 @@ class Settings(BaseSettings):
 
     # AI & Model Providers
     google_api_key: str = ""
+    gemini_api_key: str = ""
     groq_api_key: str = ""
+    ai_free_tier_confirmed: bool = False
+    ai_prompt_guard_model: str = "meta-llama/llama-prompt-guard-2-86m"
+    ai_prompt_guard_fallback: str = "meta-llama/llama-prompt-guard-2-22m"
+    ai_safeguard_model: str = "openai/gpt-oss-safeguard-20b"
+    ai_embedding_model: str = "gemini-embedding-001"
+    ai_easy_model: str = "gemini-3.5-flash-lite"
+    ai_easy_fallback: str = "gemini-3.1-flash-lite"
+    ai_medium_model: str = "gemini-3.8-flash"
+    ai_medium_fallback: str = "gemini-3.6-flash"
+    ai_groq_easy_model: str = "openai/gpt-oss-20b"
+    ai_complex_model: str = "openai/gpt-oss-120b"
+    ai_judge_model: str = "gemini-3.5-flash-lite"
+    ai_guard_timeout: float = Field(3.5, gt=0, le=20)
+    ai_embedding_timeout: float = Field(5, gt=0, le=30)
+    ai_generation_timeout: float = Field(20, gt=0, le=60)
+    ai_breaker_failures: int = Field(3, ge=1)
+    ai_breaker_seconds: float = Field(30, gt=0)
+    ai_prompt_guard_limits: tuple[int, int, int, int] = (30, 14400, 15000, 500000)
+    ai_safeguard_limits: tuple[int, int, int, int] = (3, 1000, 2000, 200000)
+    ai_groq_chat_limits: tuple[int, int, int, int] = (30, 1000, 8000, 200000)
+    ai_gemini_limits: tuple[int, int, int, int] = (5, 20, 20000, 200000)
+    ai_input_max_chars: int = Field(4000, ge=1, le=6000)
+    ai_input_max_turns: int = Field(6, ge=1, le=10)
+    ai_safety_escalation_floor: float = Field(0.55, ge=0, le=1)
+    ai_injection_threshold: float = Field(0.85, ge=0, le=1)
+    ai_route_embeddings_path: Path = Path(__file__).resolve().parents[1] / "features/ai_agent/routing/route_embeddings.json"
+    ai_domain_lower: float = Field(0.45, ge=0, le=1)
+    ai_domain_upper: float = Field(0.68, ge=0, le=1)
+    ai_cache_global_threshold: float = Field(0.93, ge=0, le=1)
+    ai_cache_private_threshold: float = Field(0.94, ge=0, le=1)
+    ai_cache_global_ttl: int = Field(86400, ge=1)
+    ai_cache_private_ttl: int = Field(3600, ge=1)
+    ai_online_eval_sample: float = Field(0.05, ge=0, le=0.1)
+
+    @property
+    def gemini_key(self) -> str:
+        return self.gemini_api_key or self.google_api_key
+
     cohere_api_key: str = ""
 
     # LangChain & LangSmith

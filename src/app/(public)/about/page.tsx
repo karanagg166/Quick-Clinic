@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   SiNextdotjs,
   SiTypescript,
@@ -24,7 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background p-6 md:p-10">
+    <main className="min-h-screen bg-background p-6 md:p-10">
 
       {/* PAGE HEADER */}
       <div className="max-w-4xl mx-auto mb-12">
@@ -43,7 +44,7 @@ export default function AboutPage() {
       {/* CONTRIBUTORS SECTION */}
       <ContributorsSection />
 
-    </div>
+    </main>
   );
 }
 
@@ -60,15 +61,15 @@ function TechStackSection() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
 
-        <TechCard icon={<SiNextdotjs size={40} />} name="Next.js" />
-        <TechCard icon={<SiTypescript size={40} color="#3178C6" />} name="TypeScript" />
-        <TechCard icon={<SiTailwindcss size={40} color="#38BDF8" />} name="Tailwind CSS" />
-        <TechCard icon={<SiPrisma size={40} />} name="Prisma ORM" />
-        <TechCard icon={<SiPostgresql size={40} color="#336791" />} name="PostgreSQL" />
+        <TechCard icon={<SiNextdotjs size={40} aria-hidden="true" />} name="Next.js" />
+        <TechCard icon={<SiTypescript size={40} color="#3178C6" aria-hidden="true" />} name="TypeScript" />
+        <TechCard icon={<SiTailwindcss size={40} color="#38BDF8" aria-hidden="true" />} name="Tailwind CSS" />
+        <TechCard icon={<SiPrisma size={40} aria-hidden="true" />} name="Prisma ORM" />
+        <TechCard icon={<SiPostgresql size={40} color="#336791" aria-hidden="true" />} name="PostgreSQL" />
 
-        <TechCard icon={<SiSocketdotio size={40} />} name="Socket.IO" />
-        <TechCard icon={<SiNodedotjs size={40} color="#3C873A" />} name="Node.js" />
-        <TechCard icon={<SiDocker size={40} color="#0db7ed" />} name="Docker" />
+        <TechCard icon={<SiSocketdotio size={40} aria-hidden="true" />} name="Socket.IO" />
+        <TechCard icon={<SiNodedotjs size={40} color="#3C873A" aria-hidden="true" />} name="Node.js" />
+        <TechCard icon={<SiDocker size={40} color="#0db7ed" aria-hidden="true" />} name="Docker" />
 
       </div>
     </section>
@@ -155,8 +156,13 @@ function ContributorCard({
     <Card className="hover:shadow-md transition-shadow border overflow-hidden">
       {image && (
         <div className="w-full h-64 bg-muted relative">
-          {/* Placeholder for image - user needs to add image to public/images/karan.jpg */}
-          <img src={image} alt={name} className="w-full h-full object-contain" onError={(e) => (e.currentTarget.style.display = 'none')} />
+          <Image
+            src={image}
+            alt={name}
+            fill
+            sizes="(max-width: 768px) 100vw, 448px"
+            className="object-contain"
+          />
         </div>
       )}
       <CardHeader>
@@ -165,19 +171,19 @@ function ContributorCard({
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-muted-foreground mb-3 text-sm font-medium text-primary">{role}</p>
+        <p className="mb-3 text-sm font-medium text-primary">{role}</p>
         <p className="text-muted-foreground text-sm mb-6">{bio}</p>
         <div className="flex flex-wrap gap-3 text-lg">
-          {isValidUrl(github) && <a href={github} target="_blank" rel="noopener noreferrer" title="GitHub"><SiGithub /></a>}
-          {isValidUrl(linkedin) && <a href={linkedin} target="_blank" rel="noopener noreferrer" title="LinkedIn"><FaLinkedin color="#0A66C2" /></a>}
-          {isValidUrl(instagram) && <a href={instagram} target="_blank" rel="noopener noreferrer" title="Instagram"><SiInstagram color="#E1306C" /></a>}
-          {isValidUrl(x) && <a href={x} target="_blank" rel="noopener noreferrer" title="X (Twitter)"><SiX /></a>}
-          {isValidUrl(portfolio) && <a href={portfolio} target="_blank" rel="noopener noreferrer" title="Portfolio"><Globe /></a>}
-          {isValidUrl(mail) && <a href={`mailto:${mail}`} title="Email"><Mail /></a>}
-          {isValidUrl(leetcode) && <a href={leetcode} target="_blank" rel="noopener noreferrer" title="LeetCode"><SiLeetcode color="#FFA116" /></a>}
-          {isValidUrl(codeforces) && <a href={codeforces} target="_blank" rel="noopener noreferrer" title="CodeForces"><SiCodeforces color="#1F8ACB" /></a>}
-          {isValidUrl(codechef) && <a href={codechef} target="_blank" rel="noopener noreferrer" title="CodeChef"><SiCodechef color="#5B4638" /></a>}
-          {isValidUrl(geeksforgeeks) && <a href={geeksforgeeks} target="_blank" rel="noopener noreferrer" title="GeeksForGeeks"><SiGeeksforgeeks color="#2F8D46" /></a>}
+          {isValidUrl(github) && <a href={github} target="_blank" rel="noopener noreferrer" title="GitHub" aria-label="GitHub"><SiGithub aria-hidden="true" /></a>}
+          {isValidUrl(linkedin) && <a href={linkedin} target="_blank" rel="noopener noreferrer" title="LinkedIn" aria-label="LinkedIn"><FaLinkedin color="#0A66C2" aria-hidden="true" /></a>}
+          {isValidUrl(instagram) && <a href={instagram} target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram"><SiInstagram color="#E1306C" aria-hidden="true" /></a>}
+          {isValidUrl(x) && <a href={x} target="_blank" rel="noopener noreferrer" title="X (Twitter)" aria-label="X (Twitter)"><SiX aria-hidden="true" /></a>}
+          {isValidUrl(portfolio) && <a href={portfolio} target="_blank" rel="noopener noreferrer" title="Portfolio" aria-label="Portfolio"><Globe aria-hidden="true" /></a>}
+          {isValidUrl(mail) && <a href={`mailto:${mail}`} title="Email" aria-label="Email"><Mail aria-hidden="true" /></a>}
+          {isValidUrl(leetcode) && <a href={leetcode} target="_blank" rel="noopener noreferrer" title="LeetCode" aria-label="LeetCode"><SiLeetcode color="#FFA116" aria-hidden="true" /></a>}
+          {isValidUrl(codeforces) && <a href={codeforces} target="_blank" rel="noopener noreferrer" title="CodeForces" aria-label="CodeForces"><SiCodeforces color="#1F8ACB" aria-hidden="true" /></a>}
+          {isValidUrl(codechef) && <a href={codechef} target="_blank" rel="noopener noreferrer" title="CodeChef" aria-label="CodeChef"><SiCodechef color="#5B4638" aria-hidden="true" /></a>}
+          {isValidUrl(geeksforgeeks) && <a href={geeksforgeeks} target="_blank" rel="noopener noreferrer" title="GeeksForGeeks" aria-label="GeeksForGeeks"><SiGeeksforgeeks color="#2F8D46" aria-hidden="true" /></a>}
         </div>
       </CardContent>
     </Card>
