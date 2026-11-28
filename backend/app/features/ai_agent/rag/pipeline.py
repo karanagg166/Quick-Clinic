@@ -222,9 +222,9 @@ async def answer_medical_question(
     configured_providers = [
         name
         for name, key in (
-            ("google", settings.google_api_key),
-            ("groq", settings.groq_api_key),
-            ("cohere", settings.cohere_api_key),
+            # GEMINI_API_KEY with the legacy GOOGLE_API_KEY alias.
+            ("google", getattr(settings, "gemini_key", "") or getattr(settings, "google_api_key", "")),
+            ("groq", getattr(settings, "groq_api_key", "")),
         )
         if key
     ]
