@@ -9,7 +9,7 @@ Patients upload and manage private medical documents. Doctors access records thr
 - **Orchestration**: FastAPI + LangGraph (`backend/app/features/ai_agent/`) with durable PostgreSQL checkpoints (`AgentThread`, `AgentTurn`, `AgentMessage`, `AgentApproval`, `AgentRetrievalRun`, `AgentMessageCitation`).
 - **Doctor Tools**: Read-only profile, schedule, slots, appointments, leaves, earnings, authorized patient lists/documents, and clinical RAG queries; mutating tools (leaves, schedule/slots, profile, appointment status, patient messages) require explicit 60-second HITL approval via `/api/ai-agent/approvals/{approval_id}/decision`.
 - **Medical Document RAG**: Uses `search-sphere-ingest` locally in Quick-Clinic's backend (`backend/app/features/documents/`) to extract/chunk into Quick-Clinic's own PostgreSQL + `pgvector` (`MedicalDocumentChunk`, `MedicalChunkEmbedding`) with per-query appointment authorization and immediate cleanup on document deletion/revocation.
-- **LLM & Embeddings**: Gemini (`GOOGLE_API_KEY`) with Groq/Cohere fallbacks and `gemini-embedding-001` (384-dim) / deterministic hash fallback.
+- **LLM & Embeddings**: Free-tier Gemini (`GEMINI_API_KEY`, legacy alias `GOOGLE_API_KEY`) and Groq answer allowlisted public navigation questions only; clinical documents use the local lexical index. See the hardening doc for guardrails and evals.
 
 Start with [commands.md](docs/archive/commands.md). See [AI Agent hardening](docs/architecture/ai-agent-hardening.md) for free-tier configuration, data handling, and evals. See [backend migration and deployment](docs/backend-migration.md) for configuration, data preservation, historical document imports and rollback.
 
