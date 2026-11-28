@@ -13,11 +13,32 @@ from app.infrastructure.database import tables
 
 from ..interfaces import InjectionClassifier
 from ..models.budget import CloudUnavailable
-from .injection_guard import classify_injection, deterministic_risk
+from .injection_guard import SIGNATURE_VERSION, classify_injection, deterministic_risk
 from .pii import scan_pii
 
 logger = logging.getLogger(__name__)
 table = tables["ai_chunk_scan"]
+
+
+async def assess_chunk(
+    content: str, *, classifier: InjectionClassifier | None = None, require_cloud: bool = False,
+) -> tuple[bool, float, bool]:
+    """Return (allowed, risk score, cacheable) for one retrieved chunk without persistence.
+
+    Unavailable classifiers fail closed and are not cacheable, so a later scan retries.
+    """
+    if deterministic_risk(content):
+        return False, 1.0, True
+    if classifier is not None:
+        try:
+            score = await classify_injection(scan_pii(content).redacted_text, classifier)
+        except CloudUnavailable:
+            return False, 0.0, False
+        return score < get_settings().ai_injection_threshold, score, True
+    if require_cloud:
+        return False, 0.0, False
+    # Local evidence snippets never become instructions or free-tier input.
+    return True, 0.0, True
 
 
 async def scan_chunk(
@@ -26,7 +47,12 @@ async def scan_chunk(
 ) -> tuple[bool, float]:
     settings = get_settings()
     digest = hashlib.sha256(content.encode()).hexdigest()
-    version = f"{classifier.version if classifier is not None else 'deterministic-v1'}:{settings.ai_injection_threshold}"
+    # Cached verdicts are keyed by signature set, classifier and threshold, so a
+    # tightened rule set rescans chunks that an older rule set allowed.
+    version = (
+        f"{classifier.version if classifier is not None else 'deterministic'}:"
+        f"{SIGNATURE_VERSION}:{settings.ai_injection_threshold}"
+    )
     stmt = select(table.c.verdict, table.c.score).where(
         table.c.chunk_hash == digest, table.c.prompt_guard_version == version,
     )
@@ -38,20 +64,9 @@ async def scan_chunk(
     except SQLAlchemyError:
         pass
 
-    masked = scan_pii(content).redacted_text
-    if deterministic_risk(content):
-        verdict, score = False, 1.0
-    elif classifier is not None:
-        try:
-            score = await classify_injection(masked, classifier)
-            verdict = score < settings.ai_injection_threshold
-        except CloudUnavailable:
-            return False, 0.0
-    elif require_cloud:
-        return False, 0.0
-    else:
-        # Local evidence snippets never become instructions or free-tier input.
-        verdict, score = True, 0.0
+    verdict, score, cacheable = await assess_chunk(content, classifier=classifier, require_cloud=require_cloud)
+    if not cacheable:
+        return verdict, score
 
     try:
         async with db.begin_nested():

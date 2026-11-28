@@ -82,11 +82,17 @@ def isolated_runtime(monkeypatch, tmp_path, request):
         "document_storage_backend": "local",
         "frontend_url": "http://localhost:3000",
         "backend_public_url": "http://localhost:4000",
+        # Graph tests drive dozens of scripted turns per actor; the limiter has its own tests.
+        "ai_user_turns_per_minute": 120,
+        "ai_user_turns_per_day": 10000,
     }.items():
         monkeypatch.setattr(settings, field, value)
     from app.core.middleware import _rate_windows
 
     _rate_windows.clear()
+    from app.features.ai_agent.security.rate_limit import reset_turn_limits
+
+    reset_turn_limits()
     # Mock transports and loopback sockets work; accidental paid/provider traffic
     # fails immediately. The disposable PostgreSQL hostname is the sole exception.
     allowed = set()

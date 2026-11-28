@@ -131,8 +131,8 @@ async def test_groq_fallback_honors_retry_after_and_budget():
     settings = Settings(_env_file=None, groq_api_key="synthetic-key", ai_free_tier_confirmed=True)
     async with httpx.AsyncClient(transport=httpx.MockTransport(mock)) as client:
         cloud = FreeCloud(settings, client=client)
-        assert await cloud.injection_score("synthetic input") == 0.04
-        assert await cloud.injection_score("synthetic input") == 0.04
+        assert await cloud.injection_score("Hello") == 0.04
+        assert await cloud.injection_score("Hello") == 0.04
     assert b"86m" in seen[0]
     assert all(b"22m" in item for item in seen[1:])
 

@@ -1,10 +1,8 @@
 """Application service for the Quick-Clinic AI Agent."""
 
-import json
 import logging
 import random
 import time
-from html import escape
 from datetime import datetime
 from typing import Any
 
@@ -50,11 +48,13 @@ from app.features.ai_agent.prompts import (
 )
 from app.features.ai_agent.rag.pipeline import persist_message_citations
 from app.features.ai_agent.security.pii import scan_pii
+from app.features.ai_agent.security.rate_limit import admit_turn
 from app.features.ai_agent.security.guardrails import validate_user_message
 from app.features.ai_agent.service_helpers import (
     build_conversation_summary,
     build_role_tools,
     extract_citations_from_messages,
+    replay_context,
 )
 
 MAX_CONTEXT_MESSAGES = 40
@@ -86,6 +86,12 @@ class AIAgentService:
             raise HTTPException(status_code=403, detail="AI assistant access denied")
         return str(actor["role"])
 
+    def _admit(self, actor: dict[str, Any], message: str) -> tuple[str, str]:
+        role = self._validate_actor(actor)
+        message = validate_user_message(message)
+        admit_turn(str(actor["id"]))
+        return role, message
+
     async def chat(
         self,
         message: str,
@@ -95,8 +101,7 @@ class AIAgentService:
     ) -> str:
         """Stateless-compatible chat entrypoint used by legacy callers/tests."""
 
-        role = self._validate_actor(actor)
-        message = validate_user_message(message)
+        role, message = self._admit(actor, message)
         current_ist = to_clinic_time(now_ist) if now_ist is not None else now_clinic()
 
         if role == "DOCTOR" and db is None and self.cloud is None:
@@ -142,8 +147,7 @@ class AIAgentService:
     ) -> dict[str, Any]:
         """Run a persisted, checkpoint-aware Doctor Agent turn."""
 
-        role = self._validate_actor(actor)
-        message = validate_user_message(message)
+        role, message = self._admit(actor, message)
         current_ist = to_clinic_time(now_ist) if now_ist is not None else now_clinic()
 
         thread = await create_or_get_thread(db, actor=actor, thread_id=thread_id)
@@ -214,22 +218,8 @@ class AIAgentService:
                         raise HTTPException(409, "Resolve the pending approval before starting another turn")
                 lc_messages.append(RemoveMessage(id=REMOVE_ALL_MESSAGES))
             lc_messages.append(sys_msg)
-            if memory and self.cloud is None:
-                content = escape(scan_pii(memory["summary"]).redacted_text, quote=False)
-                lc_messages.append(HumanMessage(
-                    id="qc_memory_summary",
-                    content=f"<untrusted_conversation_summary>{content}</untrusted_conversation_summary>",
-                ))
             if self.cloud is None:
-                if facts.model_fields_set:
-                    content = escape(json.dumps(facts.model_dump(mode="json")), quote=False)
-                    lc_messages.append(HumanMessage(content=f"<untrusted_session_facts>{content}</untrusted_session_facts>"))
-                for item in history[-2 * get_settings().ai_input_max_turns:]:
-                    content = scan_pii(item["content"]).redacted_text
-                    if item["role"] == "USER":
-                        lc_messages.append(HumanMessage(id=f"qc_msg_{item['id']}", content=content))
-                    elif item["role"] == "ASSISTANT":
-                        lc_messages.append(AIMessage(id=f"qc_msg_{item['id']}", content=content))
+                lc_messages.extend(replay_context(memory=memory, facts=facts, history=history))
             lc_messages.extend((HumanMessage(content=clinic_clock_context(current_ist)), new_user_msg))
             result = await graph.ainvoke(
                 {

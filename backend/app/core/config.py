@@ -78,10 +78,13 @@ class Settings(BaseSettings):
     ai_cache_global_ttl: int = Field(86400, ge=1)
     ai_cache_private_ttl: int = Field(3600, ge=1)
     ai_online_eval_sample: float = Field(0.05, ge=0, le=0.1)
+    ai_user_turns_per_minute: int = Field(12, ge=1, le=120)
+    ai_user_turns_per_day: int = Field(300, ge=1, le=10000)
 
     @property
     def gemini_key(self) -> str:
-        return self.gemini_api_key or self.google_api_key
+        """GEMINI_API_KEY, falling back to the legacy GOOGLE_API_KEY name."""
+        return (self.gemini_api_key or self.google_api_key).strip()
 
     cohere_api_key: str = ""
 
