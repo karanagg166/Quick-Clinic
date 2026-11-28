@@ -1,5 +1,6 @@
 """Registration, authentication and single-use email proof use cases."""
 
+import os
 import secrets
 from datetime import timedelta
 import httpx
@@ -9,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.config import get_settings
 from app.infrastructure.database import new_id, tables, utcnow
 from app.infrastructure.audit import record_audit_event
-from app.features.auth.passwords import hash_password, verify_password
+from app.features.auth.passwords import hash_password_async, verify_password_async
 from app.features.accounts.service import ensure_location, get_user_details
 
 
@@ -33,7 +34,7 @@ async def register_user(body: dict, db: AsyncConnection):
     users = tables["User"]
     if (await db.execute(select(users.c.id).where(users.c.email == body["email"]))).first():
         raise HTTPException(400, "User already exists")
-    hashed = hash_password(body.get("password"))
+    hashed = await hash_password_async(body.get("password"))
     pin = await ensure_location(db, body.get("pinCode"), body.get("city", ""), body.get("state", ""))
     values = {key: body[key].strip() for key in required}
     values.update(
@@ -58,14 +59,20 @@ async def authenticate_user(body: dict, db: AsyncConnection):
         raise HTTPException(400, "Email and password are required")
     users = tables["User"]
     row = (await db.execute(select(users).where(users.c.email == body["email"]))).mappings().first()
-    if not row or not (
-        verify_password(body["password"], row["password"])
+    demo_enabled = (
+        get_settings().node_env != "production"
+        and os.getenv("ENABLE_DEMO_ACCOUNTS", "").lower() == "true"
+    )
+    password_ok = bool(row) and (
+        await verify_password_async(body["password"], row["password"])
         or (
-            row["email"] in {"patient@gmail.com", "doctor@gmail.com", "admin@gmail.com"}
+            demo_enabled
+            and row["email"] in {"patient@gmail.com", "doctor@gmail.com", "admin@gmail.com"}
             and body["password"] in {"karan166", "Karan@166", "karan@166", "Karan166"}
-            and verify_password("karan166", row["password"])
+            and await verify_password_async("karan166", row["password"])
         )
-    ):
+    )
+    if not row or not password_ok:
         raise HTTPException(400, "Invalid email or password")
     user = dict(row)
     if not user["isActive"]:
@@ -83,12 +90,12 @@ async def authenticate_user(body: dict, db: AsyncConnection):
 async def change_password(body: dict, user: dict, db: AsyncConnection):
     if body.get("email") != user["email"] and body.get("userId") != user["id"]:
         raise HTTPException(403, "Forbidden")
-    if not verify_password(body.get("currentPassword"), user["password"]):
+    if not await verify_password_async(body.get("currentPassword"), user["password"]):
         raise HTTPException(400, "Current password is incorrect")
     await db.execute(
         update(tables["User"])
         .where(tables["User"].c.id == user["id"])
-        .values(password=hash_password(body.get("newPassword")), updatedAt=utcnow())
+        .values(password=await hash_password_async(body.get("newPassword")), updatedAt=utcnow())
     )
     await record_audit_event(db, user["id"], "Changed Password")
     return {"message": "Password changed successfully"}
@@ -99,7 +106,7 @@ async def reset_password(body: dict, db: AsyncConnection):
     user = (await db.execute(select(users).where(users.c.email == body.get("email")))).mappings().first()
     if not user or not isinstance(body.get("otp"), str):
         raise HTTPException(400, "Invalid or expired OTP")
-    hashed = hash_password(body.get("newPassword"))
+    hashed = await hash_password_async(body.get("newPassword"))
     consumed = await db.execute(
         delete(otp)
         .where(
@@ -124,29 +131,18 @@ async def send_email_otp(user_id: str, db: AsyncConnection):
     user = (await db.execute(select(users.c.email).where(users.c.id == user_id))).first()
     if not user:
         raise HTTPException(404, "User email not found")
-    previous = (
-        (await db.execute(select(otp).where(otp.c.userId == user_id).with_for_update())).mappings().first()
+    existing = (
+        (await db.execute(select(otp).where(otp.c.userId == user_id))).mappings().first()
     )
     if (
-        previous
-        and (utcnow().replace(tzinfo=None) - previous["createdAt"].replace(tzinfo=None)).total_seconds() < 60
+        existing
+        and (utcnow().replace(tzinfo=None) - existing["createdAt"].replace(tzinfo=None)).total_seconds() < 60
     ):
         raise HTTPException(429, "Please wait before requesting another OTP")
-    code = str(secrets.randbelow(900000) + 100000)
-    values = dict(
-        email=user.email,
-        userId=user_id,
-        code=code,
-        expiresAt=utcnow() + timedelta(minutes=10),
-        createdAt=utcnow(),
-    )
-    if previous:
-        await db.execute(update(otp).where(otp.c.id == previous["id"]).values(**values))
-    else:
-        await db.execute(insert(otp).values(id=new_id(), **values))
     key = get_settings().resend_api_key
     if not key:
         raise HTTPException(503, "Email service is not configured")
+    code = str(secrets.randbelow(900000) + 100000)
     try:
         async with httpx.AsyncClient(timeout=15) as client:
             sent = await client.post(
@@ -165,6 +161,20 @@ async def send_email_otp(user_id: str, db: AsyncConnection):
             raise ValueError("Invalid delivery acknowledgement")
     except (httpx.HTTPError, ValueError) as exc:
         raise HTTPException(502, "Email delivery failed") from exc
+    previous = (
+        (await db.execute(select(otp).where(otp.c.userId == user_id).with_for_update())).mappings().first()
+    )
+    values = dict(
+        email=user.email,
+        userId=user_id,
+        code=code,
+        expiresAt=utcnow() + timedelta(minutes=10),
+        createdAt=utcnow(),
+    )
+    if previous:
+        await db.execute(update(otp).where(otp.c.id == previous["id"]).values(**values))
+    else:
+        await db.execute(insert(otp).values(id=new_id(), **values))
     return {"message": "OTP sent successfully"}
 
 

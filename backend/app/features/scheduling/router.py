@@ -1,6 +1,8 @@
 """Scheduling HTTP boundary; business rules live in the scheduling service."""
 
+from datetime import timedelta
 from fastapi import APIRouter, Depends, Request, Response
+from app.core.clock import today_clinic
 from app.infrastructure.database import get_db
 from app.core.security import current_user
 from . import service
@@ -20,7 +22,10 @@ async def save_schedule(doctorId: str, request: Request, user=Depends(current_us
 
 @router.get("/doctors/{doctorId}/slots")
 async def list_slots(doctorId: str, date: str, response: Response, db=Depends(get_db)):
-    (slots, generated) = await service.daily_slots(db, doctorId, service.parse_date(date))
+    parsed_day = service.parse_date(date)
+    today = today_clinic()
+    within_horizon = (today - timedelta(days=1)) <= parsed_day <= (today + timedelta(days=60))
+    (slots, generated) = await service.daily_slots(db, doctorId, parsed_day, generate=within_horizon)
     response.status_code = 201 if generated else 200
     return {"slots": slots}
 

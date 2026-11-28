@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from html import unescape
 from datetime import timedelta
 from typing import Any
 
@@ -246,8 +247,8 @@ async def test_multi_tool_sequential_execution_and_tool_error_handling(db, monke
     assert "Cardiologist" in res["message"]["content"]
     tool_msgs = [m for m in multi_model._seen_messages[-1] if m.__class__.__name__ == "ToolMessage"]
     assert len(tool_msgs) == 2
-    assert json.loads(tool_msgs[0].content)["specialty"] == "CARDIOLOGIST"
-    assert json.loads(tool_msgs[1].content)["balance_rupees"] == 30
+    assert json.loads(unescape(tool_msgs[0].content).removeprefix("<untrusted_tool_result>").removesuffix("</untrusted_tool_result>"))["specialty"] == "CARDIOLOGIST"
+    assert json.loads(unescape(tool_msgs[1].content).removeprefix("<untrusted_tool_result>").removesuffix("</untrusted_tool_result>"))["balance_rupees"] == 30
 
     # 2. Second turn reuses checkpoint without duplicating SystemMessage
     multi_model._responses.append(AIMessage(content="Follow-up answered."))
@@ -404,7 +405,8 @@ async def test_delete_document_hitl_approval_nested_tx_and_rag_gemini_blocks(db,
         rag_doc = await answer_medical_question(
             db, actor=doc_actor, patient_id="pat_fc", question="What was the serum ferritin?"
         )
-        assert rag_doc["answer"] == "Your serum ferritin is 88 ng/mL [1]."
+        assert rag_doc["answer"].startswith("Your serum ferritin is 88 ng/mL [1].")
+        assert "Review these findings with your clinician" in rag_doc["answer"]
         assert rag_doc["generationMode"] == "llm"
         assert rag_doc["provider"] == "groq"
         assert rag_doc["citations"][0]["href"] == "/doctor/patients/pat_fc/medical-documents"

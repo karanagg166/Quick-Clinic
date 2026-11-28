@@ -7,7 +7,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi import HTTPException
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from sqlalchemy import select
 
@@ -669,6 +669,21 @@ async def test_all_doctor_read_and_mutating_tools(db, monkeypatch):
         await tools_b["get_patient_info"].ainvoke({"patient_id": "pat_a"})
     assert exc_unauth.value.status_code == 403
 
+    # A document-scoped consent grant never widens to whole-patient record reads.
+    await db.execute(tables["MedicalAccessGrant"].insert().values(
+        id="grant_b_a", patientId="pat_a", doctorId="doc_b", documentId="doc_med_a_1",
+        grantedByUserId="u_pat_a", scope={"documents": ["doc_med_a_1"]}, consentSource="test",
+        policyVersion=1, effectiveAt=utcnow(), createdAt=utcnow(), updatedAt=utcnow(),
+    ))
+    for name, args in (("get_patient_info", {"patient_id": "pat_a"}),
+                       ("get_patient_appointment_history", {"patient_id": "pat_a"}),
+                       ("list_patient_medical_documents", {"patient_id": "pat_a"})):
+        with pytest.raises(HTTPException) as exc_grant:
+            await tools_b[name].ainvoke(args)
+        assert exc_grant.value.status_code == 403
+    grants = tables["MedicalAccessGrant"]
+    await db.execute(grants.delete().where(grants.c.id == "grant_b_a"))
+
     # Direct mutating tool blocked without HITL
     with pytest.raises(RuntimeError, match="human approval"):
         await tools["apply_leave"].ainvoke(
@@ -818,7 +833,7 @@ async def test_hitl_execution_failure_recorded_recoverable_and_no_double_exec(db
         approved_tool_executor=executor,
     )
     paused = await graph.ainvoke(
-        {"messages": [], "next_agent": "patient"},
+        {"messages": [HumanMessage(content="Book an appointment in this slot")], "next_agent": "patient"},
         config={"configurable": {"thread_id": thread["id"]}, "recursion_limit": 16},
     )
     approval_id = paused["__interrupt__"][0].value["approval_id"]
@@ -826,6 +841,13 @@ async def test_hitl_execution_failure_recorded_recoverable_and_no_double_exec(db
     # Wrong user cannot decide
     with pytest.raises(HTTPException):
         await decide_approval(db, actor=pat_b, thread_id=thread["id"], approval_id=approval_id, decision="APPROVED")
+
+    with pytest.raises(HTTPException, match="parameters changed") as tampered:
+        await executor({
+            "name": "propose_appointment_booking", "id": "call_fail_book",
+            "args": {"doctor_id": "doc_a", "slot_id": "different-slot", "reason": "Retry"},
+        })
+    assert tampered.value.status_code == 409
 
     # Resume with slot already BOOKED -> records FAILED cleanly & finishes turn
     resumed = await decide_and_resume_approval(

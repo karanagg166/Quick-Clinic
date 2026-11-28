@@ -7211,6 +7211,164 @@
           "executionLeaseExpiresAt"
         ]
       ]
+    },
+    "ai_semantic_cache": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "Uuid",
+          "nullable": false,
+          "primary": true,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "scope",
+          "type": "Text",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "user_id",
+          "type": "Text",
+          "nullable": true,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "user_role",
+          "type": "Text",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "query_text",
+          "type": "Text",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "query_embedding",
+          "type": "Vector(768)",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "response_payload",
+          "type": "JsonB",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "prompt_version",
+          "type": "Text",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "corpus_version",
+          "type": "Text",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "hit_count",
+          "type": "Int",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false,
+          "default": 0
+        },
+        {
+          "name": "created_at",
+          "type": "Timestamp3",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false,
+          "default": "__now__"
+        },
+        {
+          "name": "expires_at",
+          "type": "Timestamp3",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        }
+      ],
+      "unique": [],
+      "indexes": []
+    },
+    "ai_chunk_scan": {
+      "fields": [
+        {
+          "name": "chunk_hash",
+          "type": "Text",
+          "nullable": false,
+          "primary": true,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "prompt_guard_version",
+          "type": "Text",
+          "nullable": false,
+          "primary": true,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "verdict",
+          "type": "Boolean",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        },
+        {
+          "name": "score",
+          "type": "Float",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "updated": false,
+          "date": false
+        }
+      ],
+      "unique": [],
+      "indexes": []
     }
   }
 }

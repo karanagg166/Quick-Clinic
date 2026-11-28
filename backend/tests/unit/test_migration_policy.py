@@ -209,3 +209,62 @@ def test_quarantine_disables_only_proven_demo_identities_preserved_for_clinical_
         ]
     }
     assert quarantine_user_ids(plan, snapshot) == ["demo"]
+
+
+def test_ai_guardrail_cache_artifacts_cannot_drift():
+    import json
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    backend = root / "backend"
+    migration = "20261128120000_ai_guardrail_cache"
+    sql = (root / f"prisma/migrations/{migration}/migration.sql").read_text()
+    assert (root / f"supabase/migrations/{migration}.sql").read_text() == sql
+    revision = backend / "alembic/versions/0003_ai_guardrail_cache.py"
+    assert revision.with_suffix(".sql").read_text() == sql
+    assert "Path(__file__).with_suffix(" in revision.read_text()
+    models = json.loads((backend / "app/infrastructure/schema.json").read_text())["models"]
+    prisma = (root / "prisma/schema.prisma").read_text()
+    for table, model in (("ai_semantic_cache", "AiSemanticCache"), ("ai_chunk_scan", "AiChunkScan")):
+        sql_table = re.search(rf"CREATE TABLE {table} \((.*?)\n\);", sql, re.S)[1]
+        prisma_model = re.search(rf"model {model} {{(.*?)\n}}", prisma, re.S)[1]
+        assert f'@@map("{table}")' in prisma_model
+        sql_fields = dict(re.findall(r"^    ([a-z_]+) (uuid|text|vector\(768\)|jsonb|integer|timestamp\(3\)|boolean|double precision)", sql_table, re.M))
+        prisma_fields = dict(re.findall(r"^\s+([a-z_]+)\s+(String\??|Unsupported\(\"vector\(768\)\"\)|Json|Int|DateTime|Boolean|Float)", prisma_model, re.M))
+        mapping_fields = {field["name"]: field["type"] for field in models[table]["fields"]}
+        assert sql_fields.keys() == prisma_fields.keys() == mapping_fields.keys()
+        types = {
+            "Uuid": ("uuid", "String"), "Text": ("text", "String"), "Int": ("integer", "Int"),
+            "Vector(768)": ("vector(768)", 'Unsupported("vector(768)")'), "JsonB": ("jsonb", "Json"),
+            "Timestamp3": ("timestamp(3)", "DateTime"), "Boolean": ("boolean", "Boolean"),
+            "Float": ("double precision", "Float"),
+        }
+        for field, kind in mapping_fields.items():
+            assert (sql_fields[field], prisma_fields[field].removesuffix("?")) == types[kind]
+        nullable = {field["name"] for field in models[table]["fields"] if field["nullable"]}
+        assert nullable == {field for field, kind in prisma_fields.items() if kind.endswith("?")}
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" in sql
+    assert "USING hnsw (query_embedding vector_cosine_ops)" in sql
+
+
+def test_mcp_configs_reference_environment_without_literals():
+    import json
+    import re
+    import tomllib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[3]
+    issues = []
+    for name in (".agents/mcp_config.json", ".codex/config.toml", ".mcp.json", ".vscode/mcp.json"):
+        raw = (root / name).read_text()
+        if name.endswith(".toml"):
+            tomllib.loads(raw)
+        else:
+            json.loads(raw)
+        if re.search(r'/Users/|/home/|[A-Za-z]:\\\\', raw):
+            issues.append((name, "machine-specific path"))
+        for authorization in re.findall(r'"Authorization"\s*:\s*"([^"]*)"', raw, re.I):
+            if not re.fullmatch(r"Bearer \$\{(?:env:)?[A-Z_]+\}", authorization):
+                issues.append((name, "literal credential"))
+    assert issues == []

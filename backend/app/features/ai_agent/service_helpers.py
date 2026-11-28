@@ -2,11 +2,16 @@
 
 import json
 from datetime import date
+from html import escape
 from typing import Any
 
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, ToolMessage
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from app.core.config import get_settings
+from app.features.ai_agent.graph.session_facts import AgentSessionFacts
+from app.features.ai_agent.security.injection_guard import neutralize_injection
+from app.features.ai_agent.security.pii import scan_pii
 from app.features.ai_agent.tools.doctor import build_doctor_tools
 from app.features.ai_agent.tools.patient import build_patient_tools
 
@@ -74,3 +79,35 @@ def build_conversation_summary(
         + " | ".join(user_topics[-4:])
         + f". Latest outcome: {latest_assistant.strip().replace(chr(10), ' ')[:140]}.{doc_note}"
     )[:900]
+
+
+def untrusted_text(value: Any) -> str:
+    """Mask identifiers and neutralize embedded instructions in replayed data."""
+    return neutralize_injection(scan_pii(str(value or "")).redacted_text)[0]
+
+
+def replay_context(
+    *, memory: dict[str, Any] | None, facts: AgentSessionFacts, history: list[dict[str, Any]],
+) -> list[BaseMessage]:
+    """Rebuild prior context as fenced, masked, neutralized data for a local-model turn.
+
+    Earlier user turns were persisted before guarding, including rejected injection
+    attempts, so nothing from storage is replayed verbatim.
+    """
+    messages: list[BaseMessage] = []
+    if memory:
+        content = escape(untrusted_text(memory["summary"]), quote=False)
+        messages.append(HumanMessage(
+            id="qc_memory_summary",
+            content=f"<untrusted_conversation_summary>{content}</untrusted_conversation_summary>",
+        ))
+    if facts.model_fields_set:
+        content = escape(json.dumps(facts.model_dump(mode="json")), quote=False)
+        messages.append(HumanMessage(content=f"<untrusted_session_facts>{content}</untrusted_session_facts>"))
+    for item in history[-2 * get_settings().ai_input_max_turns:]:
+        content = untrusted_text(item["content"])
+        if item["role"] == "USER":
+            messages.append(HumanMessage(id=f"qc_msg_{item['id']}", content=content))
+        elif item["role"] == "ASSISTANT":
+            messages.append(AIMessage(id=f"qc_msg_{item['id']}", content=content))
+    return messages

@@ -9,6 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+DEFAULT_BACKEND_ORIGIN = "https://quick-clinic-api-u91s.onrender.com"
+
 STATE_HEALTHY = "Healthy"
 STATE_WAKING_UP = "Waking up"
 STATE_UNHEALTHY = "Unhealthy"
@@ -58,8 +60,10 @@ def ready_url(base_url: str) -> str:
     return _validate_origin(base_url) + "/api/ready"
 
 
-def _fetch_json(url: str, timeout: int = 30) -> tuple[int | None, dict[str, str], dict | None]:
-    request = Request(url, headers={"User-Agent": "QuickClinic-HealthMonitor/1.0"})
+def fetch_json(
+    url: str, timeout: float, *, method: str = "GET", headers: dict[str, str] | None = None,
+) -> tuple[int | None, dict[str, str], dict | None]:
+    request = Request(url, headers={"User-Agent": "QuickClinic-Deployment/1.0", **(headers or {})}, method=method)
     try:
         with build_opener(NoRedirects).open(request, timeout=timeout) as response:
             headers = {k.lower(): v for k, v in response.headers.items()}
@@ -73,7 +77,7 @@ def _fetch_json(url: str, timeout: int = 30) -> tuple[int | None, dict[str, str]
         except Exception:
             payload = None
         return exc.code, headers, payload if isinstance(payload, dict) else None
-    except (URLError, TimeoutError, ValueError):
+    except (URLError, OSError, ValueError):
         return None, {}, None
 
 
@@ -117,35 +121,49 @@ def classify_probe(
     return STATE_UNHEALTHY
 
 
-def main() -> int:
-    base_url = os.environ.get("QUICK_CLINIC_BACKEND_URL", "https://quick-clinic-api.onrender.com")
-    deadline = os.environ.get("KEEPALIVE_UNTIL", "always")
-    if not base_url:
-        print("Keep-alive inactive: configure backend URL.")
-        return 0
-    if not active_window(deadline):
-        print("The keep-alive window has ended. No requests sent.")
-        return 0
-    h_url = health_url(base_url)
-    r_url = ready_url(base_url)
-    # Render free-tier containers can take ~60-90s to cold-boot from sleep.
-    max_attempts = 8
+def wait_for_backend(base_url: str, *, max_elapsed: float = 240, max_attempts: int = 8) -> str:
+    """Wait for process liveness and database readiness within the same budget."""
+    h_url, r_url = health_url(base_url), ready_url(base_url)
+    deadline = time.monotonic() + max_elapsed
     for attempt in range(1, max_attempts + 1):
-        h_status, h_headers, h_body = _fetch_json(h_url, timeout=30)
-        if h_status == 200:
-            r_status, _, r_body = _fetch_json(r_url, timeout=15)
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        h_status, h_headers, h_body = fetch_json(h_url, timeout=min(20, remaining))
+        remaining = deadline - time.monotonic()
+        if h_status == 200 and remaining > 0:
+            r_status, _, r_body = fetch_json(r_url, timeout=min(15, remaining))
         else:
             r_status, r_body = None, None
         state = classify_probe(h_status, h_headers, h_body, r_status, r_body)
-        print(f"[attempt {attempt}/{max_attempts}] state={state} health={h_status} ready={r_status}")
-        if state == STATE_HEALTHY:
-            print("Quick-Clinic backend and database are Healthy.")
+        print(f"[attempt {attempt}/{max_attempts}] state={state} health={h_status} ready={r_status}", flush=True)
+        if state != STATE_WAKING_UP:
+            return state
+        remaining = deadline - time.monotonic()
+        if attempt == max_attempts or remaining <= 0:
+            break
+        time.sleep(min(10.0, remaining))
+    return STATE_WAKING_UP
+
+
+def main() -> int:
+    base_url = os.environ.get("QUICK_CLINIC_BACKEND_URL", DEFAULT_BACKEND_ORIGIN)
+    deadline = os.environ.get("KEEPALIVE_UNTIL", "always")
+    if not base_url:
+        print("Keep-alive inactive: configure backend URL.", flush=True)
+        return 0
+    try:
+        if not active_window(deadline):
+            print("The keep-alive window has ended. No requests sent.", flush=True)
             return 0
-        if state == STATE_WAKING_UP and attempt < max_attempts:
-            time.sleep(15)
-            continue
-        print(f"::error::Quick-Clinic backend probe failed with state: {state}")
+        state = wait_for_backend(base_url)
+    except ValueError:
+        print("::error::Configure a valid Render HTTPS origin and keep-alive deadline.", flush=True)
         return 1
+    if state == STATE_HEALTHY:
+        print("Quick-Clinic backend and database are Healthy.", flush=True)
+        return 0
+    print(f"::error::Quick-Clinic backend probe failed with state: {state}", flush=True)
     return 1
 
 

@@ -8,6 +8,7 @@ from fastapi.encoders import jsonable_encoder
 from sqlalchemy import and_, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 
+from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import new_id, tables, utcnow
 
 HOLD_TTL = timedelta(minutes=10)
@@ -305,6 +306,7 @@ async def confirm_hold(db, *, slot_id, doctor_id, patient_id, token, payment_met
         updatedAt=now,
     )
     await db.execute(insert(appointment_table).values(**result))
+    await invalidate_private_answers(db, patient_id=patient_id, doctor_id=doctor_id)
     await persist_side_effects(db, result)
     return result
 
