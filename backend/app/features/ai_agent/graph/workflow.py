@@ -107,7 +107,10 @@ def build_workflow(
             if call.get("name") not in registered_names:
                 return "blocked"
         if any(call.get("name") in approval_required for call in last.tool_calls):
-            if len(last.tool_calls) != 1 or state.get("input_guardrail", {}).get("degraded"):
+            if (
+                len(last.tool_calls) != 1 or state.get("input_guardrail", {}).get("degraded")
+                or not str(last.tool_calls[0].get("id") or "").strip()
+            ):
                 return "blocked"
             return "approval"
         return "tools"
@@ -128,6 +131,9 @@ def build_workflow(
             call = last.tool_calls[0]
             if call["name"] not in approval_required:
                 raise PermissionError("Tool is not approval-gated")
+            if not str(call.get("id") or "").strip():
+                # Approvals, idempotency keys and execution claims are bound to the call id.
+                raise PermissionError("Approval-gated tool calls require a tool call id")
             request = await approval_request_factory(call)
             if request.action != call["name"]:
                 raise PermissionError("Approval action mismatch")

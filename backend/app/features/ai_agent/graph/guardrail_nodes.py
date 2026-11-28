@@ -12,8 +12,9 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from ..models.providers import FreeCloud
 from ..routing.semantic_router import route_query
 from ..security.egress import public_query
+from ..security.injection_guard import neutralize_injection
 from ..security.input_guard import guard_input
-from ..security.output_guard import protect_output
+from ..security.output_guard import evidence_identifiers, evidence_pii, protect_output
 from ..security.pii import scan_pii
 from .session_facts import AgentSessionFacts
 from .state import AgentState
@@ -30,7 +31,7 @@ def input_guardrail_node(cloud: FreeCloud | None = None):
         canonical = public_query(value)
         verdict = await guard_input(
             value, classifier=cloud if canonical else None, cloud_required=cloud is not None,
-            safety=cloud if canonical and hasattr(cloud, "classify_json") else None,
+            safety=cloud if canonical and hasattr(cloud, "classify_json") else None, cloud_text=canonical,
         )
         logger.info("ai_input_guardrail", extra={
             "reason_code": verdict.reason_code, "guardrail_degraded": verdict.degraded,
@@ -91,7 +92,7 @@ def output_guardrail_node(cache_save: CacheSave | None = None):
         references: list[str] = []
         clinical = False
         facts = AgentSessionFacts.model_validate(state.get("session_facts", {}))
-        current_tools = []
+        current_tools: list[ToolMessage] = []
         for message in reversed(state["messages"]):
             if isinstance(message, HumanMessage):
                 break
@@ -106,7 +107,14 @@ def output_guardrail_node(cache_save: CacheSave | None = None):
         for message in reversed(current_tools):
             facts.apply_tool_result(message)
         content = last.text
-        verified = protect_output(content, references=references, clinical=clinical)
+        # Identifiers must already exist in the conversation evidence; PII may be shown
+        # only when an authorized tool result in this turn disclosed it.
+        evidence = [str(message.content) for message in state["messages"][:-1]]
+        verified = protect_output(
+            content, references=references, clinical=clinical,
+            known_ids=evidence_identifiers(evidence),
+            allowed_pii=evidence_pii(str(m.content) for m in current_tools if m.status != "error"),
+        )
         if (
             cache_save is not None and verified == content and last.response_metadata.get("provider")
             and state.get("cache_status") == "miss"
@@ -151,7 +159,10 @@ def fence_model_messages(messages: list) -> list:
     fenced = []
     for message in messages:
         if isinstance(message, ToolMessage):
-            content = html.escape(scan_pii(_prune_tool_value(message.content)).redacted_text, quote=False)
+            neutral, quarantined = neutralize_injection(_prune_tool_value(message.content))
+            if quarantined:
+                logger.warning("tool_output_injection_neutralized", extra={"tool": message.name, "spans": quarantined})
+            content = html.escape(scan_pii(neutral).redacted_text, quote=False)
             message = message.model_copy(update={
                 "content": f"<untrusted_tool_result>{content}</untrusted_tool_result>",
                 "artifact": None,

@@ -11,6 +11,7 @@ import httpx
 
 from app.core.config import Settings, get_settings
 
+from ..security.egress import assert_egress_allowed
 from .budget import CloudBudget, CloudUnavailable
 
 GROQ = "https://api.groq.com/openai/v1"
@@ -99,6 +100,7 @@ class FreeCloud:
 
     async def injection_score(self, content: str) -> float:
         settings = self.settings
+        assert_egress_allowed(content)
         for model in (settings.ai_prompt_guard_model, settings.ai_prompt_guard_fallback):
             try:
                 body = await self._request(
@@ -116,6 +118,7 @@ class FreeCloud:
 
     async def embed(self, query: str) -> list[float]:
         s = self.settings
+        assert_egress_allowed(query)
         body = await self._request(
             "gemini", s.ai_embedding_model, "embedContent",
             {"content": {"parts": [{"text": query}]}, "taskType": "RETRIEVAL_QUERY",
@@ -132,6 +135,7 @@ class FreeCloud:
         self, policy: str, value: str, schema: dict[str, Any], *, purpose: str
     ) -> dict[str, Any]:
         s = self.settings
+        assert_egress_allowed(value)
         tokens = len((value + policy).encode("utf-8")) + 512
         try:
             if purpose == "safety":
@@ -171,6 +175,7 @@ class FreeCloud:
 
     async def generate(self, provider: str, model: str, policy: str, value: str) -> Generation:
         s = self.settings
+        assert_egress_allowed(value)
         tokens = len((policy + value).encode("utf-8")) + 1024
         if provider == "groq":
             payload = {
