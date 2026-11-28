@@ -35,7 +35,11 @@ jobs:
           version: "0.13.7"
       - run: uv sync --locked
       - run: uv run ruff check app tests scripts alembic
-      - run: uv run python -m tests.ai_agent.evals.runner --mode offline
+      - name: Offline AI evals (regression gates)
+        run: uv run python -m tests.ai_agent.evals.runner --mode offline
+      - name: Publish AI eval scorecard
+        if: always()
+        run: cat /tmp/quick-clinic-ai-evals.md >> "$GITHUB_STEP_SUMMARY" || true
       - run: uv run pytest --cov=app --cov-report=term-missing --cov-report=xml:/tmp/quick-clinic-coverage.xml --cov-report=json:/tmp/quick-clinic-coverage.json --junitxml=/tmp/quick-clinic-backend-tests.xml
       - uses: actions/upload-artifact@v4
         if: always()
