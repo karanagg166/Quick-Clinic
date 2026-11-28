@@ -7,11 +7,26 @@ from pathlib import Path
 from fastapi import HTTPException
 from PIL import Image
 from pypdf import PdfReader
+from pypdf.errors import PyPdfError
 from app.core.config import get_settings
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_ACCOUNT_BYTES = 100 * 1024 * 1024
 MAX_ACCOUNT_DOCUMENTS = 100
+
+
+class InvalidPdf(ValueError):
+    """PDF structure failed validation."""
+
+
+def read_pdf_structure(data: bytes) -> PdfReader:
+    try:
+        reader = PdfReader(io.BytesIO(data), strict=True)
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= 200:
+            raise InvalidPdf("Invalid PDF page count or encryption")
+        return reader
+    except (PyPdfError, KeyError, TypeError, ValueError, RecursionError):
+        raise InvalidPdf("Invalid PDF structure") from None
 
 
 def validate_file(data: bytes, reported_type: str) -> str:
@@ -21,9 +36,7 @@ def validate_file(data: bytes, reported_type: str) -> str:
     if data.startswith(b"%PDF-"):
         mime = "application/pdf"
         try:
-            reader = PdfReader(io.BytesIO(data), strict=True)
-            if reader.is_encrypted or not 1 <= len(reader.pages) <= 200:
-                raise ValueError("Invalid PDF")
+            reader = read_pdf_structure(data)
             # Medical uploads have no need for executable PDF actions or attachments.
             root = reader.trailer["/Root"]
             if any(key in root for key in ("/OpenAction", "/AA")):

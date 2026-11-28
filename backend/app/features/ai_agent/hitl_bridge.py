@@ -1,5 +1,6 @@
 """Bridge between LangGraph HITL interrupts, AgentApproval DB, and domain executors."""
 
+import hmac
 import json
 from datetime import timezone
 from typing import Any
@@ -13,6 +14,7 @@ from app.features.ai_agent.persistence.approvals import (
     create_or_get_approval,
     verify_approved,
 )
+from app.features.ai_agent.persistence.approval_helpers import payload_hash
 from app.features.ai_agent.persistence.telemetry import record_tool_call
 from app.features.ai_agent.security.approvals import ApprovalRequest
 from app.features.ai_agent.tools.doctor_executor import execute_approved_doctor_action
@@ -154,6 +156,15 @@ def build_hitl_callbacks(
         if match is None:
             raise PermissionError("Persisted approval not found for tool call")
 
+        requested_hash = payload_hash(
+            actor_id=str(actor["id"]), thread_id=thread_id, tool_call_id=tool_call_id,
+            action_type=action_type, risk_level=match["riskLevel"],
+            parameters=dict(call.get("args") or {}), title=match["title"], summary=match["summary"],
+            reason=match["reason"], idempotency_key=match["idempotencyKey"],
+        )
+        if not hmac.compare_digest(requested_hash, match["payloadHash"]):
+            raise HTTPException(409, "Approval parameters changed; request a new approval")
+
         claimed = await claim_execution(
             db,
             actor=actor,
@@ -184,11 +195,6 @@ def build_hitl_callbacks(
                 if isinstance(exc, HTTPException)
                 else type(exc).__name__
             )[:64]
-            detail = (
-                exc.detail
-                if isinstance(exc, HTTPException) and isinstance(exc.detail, str)
-                else err_code
-            )
             await complete_execution(
                 db,
                 actor=actor,
@@ -215,7 +221,9 @@ def build_hitl_callbacks(
                 "status": "FAILED",
                 "code": "EXECUTION_FAILED",
                 "errorCode": err_code,
-                "detail": detail,
+                "ok": False,
+                "message": "The approved action could not be completed.",
+                "next_action": "Refresh the clinic data before trying again.",
             }
 
         await complete_execution(
@@ -239,6 +247,6 @@ def build_hitl_callbacks(
             approval_id=claimed["id"],
             result_json=payload,
         )
-        return {"status": "COMPLETED", "code": code, **payload}
+        return {**payload, "status": "COMPLETED", "code": code, "ok": True}
 
     return approval_request_factory, approval_verifier, approved_tool_executor

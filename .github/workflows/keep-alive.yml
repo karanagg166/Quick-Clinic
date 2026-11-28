@@ -13,11 +13,12 @@ concurrency:
 jobs:
   ping:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Probe Render backend health and readiness
         env:
+          PYTHONUNBUFFERED: "1"
           QUICK_CLINIC_BACKEND_URL: ${{ vars.QUICK_CLINIC_BACKEND_URL || 'https://quick-clinic-api-u91s.onrender.com' }}
           KEEPALIVE_UNTIL: ${{ vars.KEEPALIVE_UNTIL || 'always' }}
         run: python3 backend/scripts/deployment/keep_alive.py

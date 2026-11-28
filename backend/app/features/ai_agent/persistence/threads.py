@@ -260,3 +260,15 @@ async def list_thread_messages(
         )
     ).mappings().all()
     return [dict(r) for r in rows]
+
+
+async def record_turn_guardrails(
+    db: AsyncConnection, *, turn_id: str, guard: dict[str, Any], route: dict[str, Any], cache_status: str,
+) -> None:
+    """Persist low-cardinality policy decisions without prompt text."""
+    turns = tables["AgentTurn"]
+    decisions = {key: guard[key] for key in ("action", "reason_code", "has_pii", "degraded", "risk_score") if key in guard}
+    await db.execute(update(turns).where(turns.c.id == turn_id).values(
+        queryRoute=route.get("domain_route"),
+        classification={**decisions, **route, "cache_status": cache_status},
+    ))

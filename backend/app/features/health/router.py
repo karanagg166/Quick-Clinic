@@ -2,7 +2,7 @@
 
 import asyncio
 import os
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from app.core.clock import get_request_clock
@@ -10,6 +10,12 @@ from app.core.config import get_settings
 from app.infrastructure.database import engine
 
 router = APIRouter(tags=["health"])
+
+
+@router.head("/health", include_in_schema=False)
+@router.head("/api/health", include_in_schema=False)
+async def liveness_head():
+    return Response(status_code=200)
 
 
 @router.get("/health")

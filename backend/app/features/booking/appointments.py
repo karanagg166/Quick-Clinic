@@ -12,6 +12,7 @@ from app.core.clock import (
     parse_date,
     parse_datetime,
 )
+from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import tables, utcnow
 from app.features.payments.refunds import enqueue_refund
 from .service import CLEAR_HOLD, TRANSITIONS, fetch_record, appointment_detail, persist_side_effects
@@ -184,6 +185,7 @@ async def change_status(db, appointment, status):
         .where(appointment_table.c.id == appointment["id"], appointment_table.c.status == current_status)
         .values(status=status, updatedAt=now)
     )
+    await invalidate_private_answers(db, patient_id=appointment["patientId"], doctor_id=appointment["doctorId"])
     slot_status = {
         "CANCELLED": "AVAILABLE",
         "EXPIRED": "AVAILABLE",

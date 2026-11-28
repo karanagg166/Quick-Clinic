@@ -41,7 +41,7 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
             "bg-slate-950/95 text-white backdrop-blur-md",
             "border border-emerald-400/40 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.45)]",
             "hover:border-cyan-300/70 hover:shadow-[0_14px_36px_-4px_rgba(34,211,238,0.55)]",
-            "hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 cursor-pointer"
+            "[@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.97] transition-[transform,border-color,box-shadow] duration-200 ease-out cursor-pointer"
           )}
         >
           <span className="relative flex items-center justify-center">
@@ -50,7 +50,7 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
               aria-hidden="true"
               className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950"
             >
-              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping opacity-75" />
+              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping motion-reduce:animate-none opacity-75" />
             </span>
           </span>
 

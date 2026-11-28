@@ -1,19 +1,41 @@
 name: Quick-Clinic Deployment Health
 on:
   workflow_dispatch:
+  deployment_status:
+
+permissions:
+  contents: read
+
 jobs:
   health:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production' &&
+       github.event.deployment.creator.login == 'vercel[bot]')
     runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      QC_LIVE_FRONTEND_URL: ${{ secrets.PRODUCTION_APP_URL }}
+      QC_LIVE_BACKEND_URL: ${{ secrets.PRODUCTION_BACKEND_URL }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'deployment_status' && github.event.repository.default_branch || github.ref }}
       - uses: astral-sh/setup-uv@v6
         with:
           version: "0.13.7"
       - run: uv sync --locked --project backend
-      - name: Read-only deployment smoke and access-control probes
+      - name: Verify backend readiness
         env:
-          QC_LIVE_FRONTEND_URL: ${{ secrets.PRODUCTION_APP_URL }}
-          QC_LIVE_BACKEND_URL: ${{ secrets.PRODUCTION_BACKEND_URL }}
+          QUICK_CLINIC_BACKEND_URL: ${{ secrets.PRODUCTION_BACKEND_URL }}
+        run: |
+          if [ -z "$QUICK_CLINIC_BACKEND_URL" ]; then
+            echo "::error::PRODUCTION_BACKEND_URL is required for deployment smoke checks."
+            exit 1
+          fi
+          KEEPALIVE_UNTIL=always python3 backend/scripts/deployment/keep_alive.py
+      - name: Read-only deployment smoke and access-control probes
         run: uv run --directory backend pytest tests/live --run-live --junitxml=/tmp/quick-clinic-live-tests.xml
       - uses: actions/upload-artifact@v4
         if: always()

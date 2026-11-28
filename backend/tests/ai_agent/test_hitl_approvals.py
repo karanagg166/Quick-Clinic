@@ -4,7 +4,7 @@ from datetime import timedelta
 
 import pytest
 from fastapi import HTTPException
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 from sqlalchemy import update
@@ -216,7 +216,7 @@ async def test_langgraph_interrupt_and_resume_executes_leave(db):
     )
     cfg = {"configurable": {"thread_id": thread["id"]}, "recursion_limit": 16}
 
-    paused = await graph.ainvoke({"messages": [], "next_agent": "doctor"}, config=cfg)
+    paused = await graph.ainvoke({"messages": [HumanMessage(content="Apply for leave")], "next_agent": "doctor"}, config=cfg)
     assert "__interrupt__" in paused
     approval_id = paused["__interrupt__"][0].value["approval_id"]
 

@@ -18,7 +18,7 @@ The **Doctor AI Agent** (`backend/app/features/ai_agent/`) runs on LangGraph wit
 - **60-second HITL Approvals**: All mutating doctor tools (`APPLY_LEAVE`, `UPDATE_LEAVE`, `CANCEL_LEAVE`, `UPDATE_SCHEDULE`, `CREATE_SLOT`, `UPDATE_SLOT`, `REMOVE_SLOT`, `UPDATE_DOCTOR_PROFILE`, `UPDATE_APPOINTMENT`, `SEND_PATIENT_MESSAGE`) pause via `interrupt()`, persist an `AgentApproval` with a 60s TTL, and execute atomically only after authenticated doctor confirmation at `POST /api/ai-agent/approvals/{approval_id}/decision`.
 - **Search Sphere Document Intelligence**: Quick-Clinic consumes `search-sphere-ingest` as a Python library dependency (`backend/pyproject.toml`) to extract, normalize, and chunk uploaded medical documents into Quick-Clinic's own Supabase PostgreSQL + `pgvector` tables (`MedicalDocumentVersion`, `MedicalDocumentPage`, `MedicalDocumentSection`, `MedicalDocumentObject`, `MedicalDocumentChunk`, `MedicalChunkEmbedding`). No patient data is sent to or stored in Search Sphere's application database.
 - **Clinical RAG Authorization**: `backend/app/features/ai_agent/rag/` re-verifies active doctor-patient appointment access on every retrieval and invalidates/deletes evidence immediately on document deletion.
-- **Environment Variables**: `GOOGLE_API_KEY` (primary Gemini chat & 384-dim embeddings), optional `GROQ_API_KEY` / `COHERE_API_KEY` fallbacks, and `LANGGRAPH_DATABASE_URL` (optional dedicated Postgres URL for LangGraph checkpoints).
+- **Environment Variables**: `GEMINI_API_KEY` (legacy alias `GOOGLE_API_KEY`) and `GROQ_API_KEY` for free-tier public navigation only, `AI_FREE_TIER_CONFIRMED`, per-account limits `AI_USER_TURNS_PER_MINUTE` / `AI_USER_TURNS_PER_DAY`, and `LANGGRAPH_DATABASE_URL` (optional dedicated Postgres URL for LangGraph checkpoints). Cohere is no longer used; clinical documents use the local lexical index.
 
 New files use private Supabase object storage in free Render production, or private `DOCUMENT_STORAGE_DIR` storage in local Docker, with 10 MB file, 100 document and 100 MB patient quotas. Files are validated by actual file content, never served as a public static directory, and reauthorized on each download. Storage paths are omitted from API responses. Use persistent storage and include it in backups. A single backend deployment can use its persistent volume; multiple backend replicas require a shared filesystem for medical files, Redis for socket fanout and distributed rate limiting, and sticky routing for Socket.IO polling.
 
@@ -50,12 +50,18 @@ Vercel project `quick-clinic` remains the frontend. Set `BACKEND_URL` and `NEXT_
 
 The project-scoped MCP configuration is `.codex/config.toml`, under `render-quick-clinic`. Login with `codex mcp login render-quick-clinic` from this directory; OAuth credentials remain in Codex's credential store. This server name and configuration are project-specific, but account permissions are determined by Render; a server alias does not restrict a credential to one service. Only manage Quick-Clinic resources using this connection.
 
-`.github/workflows/keep-alive.yml` probes the backend every five minutes, offset from the hour. Set repository variables `QUICK_CLINIC_BACKEND_URL` and `KEEPALIVE_UNTIL` (an explicit UTC timestamp no more than 30 days ahead), then dispatch it once. After expiry, requests stop automatically. This is a best-effort health monitor: GitHub schedules can be delayed and Render's free service can restart or be suspended. No 24/7 guarantee is made. Render's 750 free instance hours are shared across the workspace; keep other services' usage in mind. See [Render free-tier limits](https://render.com/docs/free) and [GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+The GitHub Actions health monitor uses the public Render origin. Set `QUICK_CLINIC_BACKEND_URL` and optionally `KEEPALIVE_UNTIL` to limit requests to a bounded UTC window. GitHub schedules can be delayed and Render's free service can restart or spin down. [Render free-tier limits](https://render.com/docs/free) · [GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 
-The cron file must be on the repository's default branch for scheduled runs. Existing authenticated reconciliation and appointment-expiry cron endpoints continue to run independently. A health probe never performs payments, modifies clinical data, or creates database tables.
+Payment reconciliation waits for process and database readiness on Render before issuing one authenticated POST. It uses `PRODUCTION_BACKEND_URL` and `CRON_SECRET` from GitHub Actions secrets. An ambiguous response leaves recovery to the next scheduled run and the backend's persisted leases. Vercel continues to schedule appointment expiry.
+
+CI builds the Render production Docker target and starts it with disposable PostgreSQL. Render's Blueprint waits for CI and uses `/api/ready` to verify database connectivity. After Vercel reports a successful production deployment, GitHub Actions checks Render readiness, frontend proxy routing, public login, and unauthenticated access controls. The same post-deploy checks are available through manual workflow dispatch. [Render deployment checks](https://render.com/docs/deploys)
 
 The expanded verification strategy, feature matrix, isolated PostgreSQL/browser setup and read-only deployment checks are documented in [testing](testing.md). CI enforces an aggregate 80% branch-aware backend coverage gate and preserves test reports.
 
+
+## AI guardrail cache
+
+The additive `20261128120000_ai_guardrail_cache` schema is tracked in Prisma, Supabase, and Alembic. Its deployment and free-tier boundaries are in [AI Agent hardening](architecture/ai-agent-hardening.md).
 
 ## Supabase migration and cleanup
 

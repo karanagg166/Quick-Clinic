@@ -1,13 +1,18 @@
 """Application service for the Quick-Clinic AI Agent."""
 
+import logging
+import random
 import time
 from datetime import datetime
 from typing import Any
 
 from fastapi import HTTPException
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, RemoveMessage, SystemMessage
+from langgraph.graph.message import REMOVE_ALL_MESSAGES
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncConnection
 
+from app.core.config import get_settings
 from app.core.clock import now_clinic, to_clinic_time
 from app.features.ai_agent.approval_resume import (
     decide_and_resume_approval,
@@ -15,9 +20,11 @@ from app.features.ai_agent.approval_resume import (
     format_approval_payload,
     optional_checkpointer,
 )
+from app.features.ai_agent.cache.turn_cache import build_cache_callbacks
+from app.features.ai_agent.graph.session_facts import latest_session_facts
 from app.features.ai_agent.graph.workflow import build_workflow
 from app.features.ai_agent.hitl_bridge import build_hitl_callbacks
-from app.features.ai_agent.models.fallback import get_fallback_model
+from app.features.ai_agent.models.fallback import PublicClinicModel, get_fallback_model
 from app.features.ai_agent.models.providers import get_model
 from app.features.ai_agent.persistence.approvals import list_thread_approvals
 from app.features.ai_agent.persistence.telemetry import (
@@ -30,22 +37,28 @@ from app.features.ai_agent.persistence.threads import (
     append_turn,
     complete_turn,
     create_or_get_thread,
+    record_turn_guardrails,
     list_thread_messages,
 )
 from app.features.ai_agent.prompts import (
     DOCTOR_SYSTEM_PROMPT,
     PATIENT_SYSTEM_PROMPT,
     build_system_prompt,
+    clinic_clock_context,
 )
 from app.features.ai_agent.rag.pipeline import persist_message_citations
+from app.features.ai_agent.security.pii import scan_pii
+from app.features.ai_agent.security.rate_limit import admit_turn
 from app.features.ai_agent.security.guardrails import validate_user_message
 from app.features.ai_agent.service_helpers import (
     build_conversation_summary,
     build_role_tools,
     extract_citations_from_messages,
+    replay_context,
 )
 
 MAX_CONTEXT_MESSAGES = 40
+logger = logging.getLogger(__name__)
 _format_approval_payload = format_approval_payload
 
 
@@ -54,8 +67,14 @@ class AIAgentService:
 
     def __init__(self, provider: str = "google"):
         self.provider = provider
-        ordered = [provider, "groq", "cohere"]
-        self.model = get_fallback_model(ordered, model_factory=get_model)
+        primary = get_model(provider)
+        self.model = primary if isinstance(primary, PublicClinicModel) else get_fallback_model(
+            [provider, "google", "groq"], model_factory=lambda name: primary if name == provider else get_model(name)
+        )
+        self.cloud = primary.cloud if isinstance(primary, PublicClinicModel) else None
+        self.redis = Redis.from_url(get_settings().redis_url, socket_timeout=0.05) if (
+            self.cloud is not None and get_settings().redis_url
+        ) else None
 
     def _validate_actor(self, actor: dict[str, Any]) -> str:
         if (
@@ -67,6 +86,12 @@ class AIAgentService:
             raise HTTPException(status_code=403, detail="AI assistant access denied")
         return str(actor["role"])
 
+    def _admit(self, actor: dict[str, Any], message: str) -> tuple[str, str]:
+        role = self._validate_actor(actor)
+        message = validate_user_message(message)
+        admit_turn(str(actor["id"]))
+        return role, message
+
     async def chat(
         self,
         message: str,
@@ -76,15 +101,14 @@ class AIAgentService:
     ) -> str:
         """Stateless-compatible chat entrypoint used by legacy callers/tests."""
 
-        role = self._validate_actor(actor)
-        message = validate_user_message(message)
+        role, message = self._admit(actor, message)
         current_ist = to_clinic_time(now_ist) if now_ist is not None else now_clinic()
 
-        if role == "DOCTOR" and db is None:
+        if role == "DOCTOR" and db is None and self.cloud is None:
             raise RuntimeError("Database connection required for Doctor Agent")
         tools = (
             build_role_tools(role=role, db=db, actor=actor, reference_date=current_ist.date())
-            if db is not None
+            if db is not None and self.cloud is None
             else []
         )
         system_prompt = build_system_prompt(
@@ -92,13 +116,16 @@ class AIAgentService:
             current_ist,
         )
 
-        graph = build_workflow(model=self.model, tools=tools, role=role)
+        graph = build_workflow(model=self.model, tools=tools, role=role, cloud=self.cloud)
         result = await graph.ainvoke(
             {
-                "messages": [SystemMessage(content=system_prompt), HumanMessage(content=message)],
+                "messages": [
+                    SystemMessage(content=system_prompt), HumanMessage(content=clinic_clock_context(current_ist)),
+                    HumanMessage(content=message),
+                ],
                 "next_agent": "doctor" if role == "DOCTOR" else "patient",
             },
-            config={"recursion_limit": 16},
+            config={"recursion_limit": 12},
         )
         response = result["messages"][-1]
         if not isinstance(response, AIMessage) or response.tool_calls:
@@ -120,19 +147,20 @@ class AIAgentService:
     ) -> dict[str, Any]:
         """Run a persisted, checkpoint-aware Doctor Agent turn."""
 
-        role = self._validate_actor(actor)
-        message = validate_user_message(message)
+        role, message = self._admit(actor, message)
         current_ist = to_clinic_time(now_ist) if now_ist is not None else now_clinic()
 
         thread = await create_or_get_thread(db, actor=actor, thread_id=thread_id)
         tid = thread["id"]
         history = await list_thread_messages(db, thread_id=tid, limit=MAX_CONTEXT_MESSAGES)
+        facts = latest_session_facts(history)
         memory = await get_latest_valid_memory(
             db, thread_id=tid, permission_revision=thread["permissionRevision"]
         )
 
-        turn = await append_turn(db, thread_id=tid, original_query=message)
-        user_msg_row = await append_message(db, thread_id=tid, turn_id=turn["id"], role="USER", content=message)
+        masked = scan_pii(message).redacted_text
+        turn = await append_turn(db, thread_id=tid, original_query=masked)
+        user_msg_row = await append_message(db, thread_id=tid, turn_id=turn["id"], role="USER", content=masked)
 
         sys_msg = SystemMessage(
             id="qc_system_prompt",
@@ -147,7 +175,7 @@ class AIAgentService:
         async with optional_checkpointer() as cp_from_env:
             active_cp = checkpointer or cp_from_env
             enable_hitl = active_cp is not None
-            tools = build_role_tools(
+            tools = [] if self.cloud is not None else build_role_tools(
                 role=role,
                 db=db,
                 actor=actor,
@@ -156,7 +184,7 @@ class AIAgentService:
                 turn_id=turn["id"],
                 include_mutations=enable_hitl,
             )
-            if enable_hitl:
+            if enable_hitl and self.cloud is None:
                 factory, verifier, executor = build_hitl_callbacks(
                     db, actor=actor, thread_id=tid, turn_id=turn["id"]
                 )
@@ -170,53 +198,61 @@ class AIAgentService:
                     approved_tool_executor=executor,
                 )
             else:
-                graph = build_workflow(model=self.model, tools=tools, role=role, checkpointer=active_cp)
+                lookup, save = build_cache_callbacks(
+                    db, redis=self.redis, role=role, system_prompt=str(sys_msg.content)
+                ) if self.cloud is not None else (None, None)
+                graph = build_workflow(
+                    model=self.model, tools=tools, role=role, checkpointer=active_cp,
+                    cloud=self.cloud, cache_lookup=lookup, cache_save=save,
+                )
 
-            config: dict[str, Any] = {"recursion_limit": 16}
-            has_existing_cp_messages = False
+            config: dict[str, Any] = {"recursion_limit": 12}
+            lc_messages: list[Any] = []
             if active_cp is not None:
                 config["configurable"] = {"thread_id": tid}
-                try:
-                    existing_state = await graph.aget_state(config)
-                    existing_msgs = (existing_state.values or {}).get("messages") if existing_state else None
-                    has_existing_cp_messages = bool(existing_msgs)
-                except Exception:
-                    has_existing_cp_messages = False
-
-            if has_existing_cp_messages:
-                lc_messages: list[Any] = [sys_msg]
-                if memory:
-                    lc_messages.append(
-                        SystemMessage(id="qc_memory_summary", content=f"Conversation summary:\n{memory['summary']}")
-                    )
-                lc_messages.append(new_user_msg)
-            else:
-                lc_messages = [sys_msg]
-                if memory:
-                    lc_messages.append(
-                        SystemMessage(id="qc_memory_summary", content=f"Conversation summary:\n{memory['summary']}")
-                    )
-                for item in history[-MAX_CONTEXT_MESSAGES:]:
-                    if item["role"] == "USER":
-                        lc_messages.append(HumanMessage(id=f"qc_msg_{item['id']}", content=item["content"]))
-                    elif item["role"] == "ASSISTANT":
-                        lc_messages.append(AIMessage(id=f"qc_msg_{item['id']}", content=item["content"]))
-                lc_messages.append(new_user_msg)
-
+                checkpoint_state = await graph.aget_state(config)
+                if checkpoint_state and getattr(checkpoint_state, "next", ()):
+                    pending = await list_thread_approvals(db, actor=actor, thread_id=tid)
+                    if any(row["status"] == "PENDING" and row["expiresAt"] > datetime.now(row["expiresAt"].tzinfo)
+                           for row in pending):
+                        raise HTTPException(409, "Resolve the pending approval before starting another turn")
+                lc_messages.append(RemoveMessage(id=REMOVE_ALL_MESSAGES))
+            lc_messages.append(sys_msg)
+            if self.cloud is None:
+                lc_messages.extend(replay_context(memory=memory, facts=facts, history=history))
+            lc_messages.extend((HumanMessage(content=clinic_clock_context(current_ist)), new_user_msg))
             result = await graph.ainvoke(
-                {"messages": lc_messages, "next_agent": "doctor" if role == "DOCTOR" else "patient"},
+                {
+                    "messages": lc_messages,
+                    "next_agent": "doctor" if role == "DOCTOR" else "patient",
+                    "has_history": bool(history),
+                    "active_hitl": False,
+                    "step_count": 0,
+                    "session_facts": facts.model_dump(mode="json"),
+                },
                 config=config,
             )
 
-        await record_model_call(
-            db,
-            thread_id=tid,
-            turn_id=turn["id"],
-            purpose="answer",
-            provider=self.provider,
-            model=str(getattr(self.model, "model", "gemini")),
-            latency_ms=int((time.monotonic() - started) * 1000),
+        await record_turn_guardrails(
+            db, turn_id=turn["id"], guard=result.get("input_guardrail", {}),
+            route=result.get("semantic_route", {}), cache_status=result.get("cache_status", "bypassed"),
         )
+        final_result = result["messages"][-1]
+        provider = final_result.response_metadata.get("provider")
+        if provider or self.cloud is None:
+            usage = getattr(final_result, "usage_metadata", None) or {}
+            await record_model_call(
+                db,
+                thread_id=tid,
+                turn_id=turn["id"],
+                purpose="answer",
+                provider=provider or self.provider,
+                model=final_result.response_metadata.get("model") or str(getattr(self.model, "model", "gemini")),
+                prompt_tokens=usage.get("input_tokens"),
+                completion_tokens=usage.get("output_tokens"),
+                total_tokens=usage.get("total_tokens"),
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
 
         interrupts = result.get("__interrupt__") if isinstance(result, dict) else None
         if interrupts:
@@ -248,6 +284,15 @@ class AIAgentService:
 
         response = result["messages"][-1]
         answer = extract_ai_text(response) if isinstance(response, AIMessage) else str(response)
+        if random.random() < get_settings().ai_online_eval_sample:
+            logger.info("ai_eval_sample", extra={
+                "guardrail": result.get("input_guardrail", {}).get("reason_code"),
+                "cache_status": result.get("cache_status", "bypassed"),
+                "model_tier": result.get("semantic_route", {}).get("model_tier"),
+                "latency_ms": int((time.monotonic() - started) * 1000),
+                "output_chars": len(answer),
+                "tokens": getattr(response, "usage_metadata", None),
+            })
         citations = extract_citations_from_messages(result.get("messages", []))
         msg_row = await append_message(
             db,
@@ -255,7 +300,7 @@ class AIAgentService:
             turn_id=turn["id"],
             role="ASSISTANT",
             content=answer,
-            metadata={"citations": citations} if citations else None,
+            metadata={"citations": citations, "sessionFacts": result.get("session_facts", {})},
         )
         await persist_message_citations(db, message_id=msg_row["id"], citations=citations)
         await complete_turn(db, turn_id=turn["id"], status="COMPLETED", response_text=answer)
@@ -268,7 +313,7 @@ class AIAgentService:
             await create_memory_snapshot(
                 db,
                 thread_id=tid,
-                summary=build_conversation_summary(history, message, answer, citations),
+                summary=build_conversation_summary(history, masked, answer, citations),
                 covered_message_ids=covered,
                 source_chunk_ids=[c["chunkStableId"] for c in citations if c.get("chunkStableId")],
                 permission_revision=thread["permissionRevision"],

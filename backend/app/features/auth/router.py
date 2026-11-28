@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy.ext.asyncio import AsyncConnection
 
 from app.core.config import get_settings
-from app.core.security import current_user, issue_token
+from app.core.security import current_user, ensure_owner, issue_token
 from app.infrastructure.database import get_db
 
 from . import service
@@ -61,10 +61,19 @@ async def reset_password(payload: PasswordResetRequest, db: AsyncConnection = De
 
 
 @router.post("/user/{userId}/otp/send")
-async def send_otp(userId: str, db: AsyncConnection = Depends(get_db)):
+async def send_otp(
+    userId: str, user: dict = Depends(current_user), db: AsyncConnection = Depends(get_db)
+):
+    ensure_owner(user, userId)
     return await service.send_email_otp(userId, db)
 
 
 @router.post("/user/{userId}/otp/verify")
-async def verify_otp(userId: str, payload: OtpVerificationRequest, db: AsyncConnection = Depends(get_db)):
+async def verify_otp(
+    userId: str,
+    payload: OtpVerificationRequest,
+    user: dict = Depends(current_user),
+    db: AsyncConnection = Depends(get_db),
+):
+    ensure_owner(user, userId)
     return await service.verify_email_otp(userId, payload.model_dump(), db)

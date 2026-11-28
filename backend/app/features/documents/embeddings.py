@@ -5,18 +5,15 @@ import logging
 from typing import Any
 
 from search_sphere_rag import (
-    CohereEmbeddingProvider,
     EmbeddingProvider,
     EmbeddingSpace,
     EmbeddingSpaceMismatchError,
-    GoogleEmbeddingProvider,
     compute_content_sha256,
     validate_vectors,
 )
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 
-from app.core.config import get_settings
 from app.infrastructure.database import new_id, tables, utcnow
 
 logger = logging.getLogger(__name__)
@@ -28,28 +25,9 @@ def get_embedding_provider(
 ) -> EmbeddingProvider | None:
     """Return the configured hosted embedding provider without silent space mixing."""
 
-    settings = get_settings()
-    provider: EmbeddingProvider | None = None
-
-    if settings.cohere_api_key:
-        provider = CohereEmbeddingProvider(
-            api_key=settings.cohere_api_key,
-            model="embed-english-light-v3.0",
-            version="v3.0",
-            dimension=PGVECTOR_DIMENSION,
-        )
-    elif settings.google_api_key:
-        provider = GoogleEmbeddingProvider(
-            api_key=settings.google_api_key,
-            model="gemini-embedding-001",
-            version="v1",
-            dimension=PGVECTOR_DIMENSION,
-        )
-
-    if provider is not None and required_space is not None:
-        provider.space.assert_compatible(required_space)
-
-    return provider
+    # Free-tier providers cannot process real clinical records. Existing vectors
+    # remain stored, while uploads and retrieval use the local lexical index.
+    return None
 
 
 async def embed_texts(texts: list[str]) -> tuple[str, str, list[list[float]]] | None:
@@ -60,7 +38,7 @@ async def embed_texts(texts: list[str]) -> tuple[str, str, list[list[float]]] | 
 
     provider = get_embedding_provider()
     if provider is None:
-        return None
+        return ("local", "lexical", [])
 
     result = await provider.embed_documents(texts)
     vectors = validate_vectors(
@@ -129,6 +107,11 @@ async def index_version_chunks(
         return {"indexed": 0, "status": "RETRYABLE"}
 
     provider_name, model_name, vectors = embedded
+    if (provider_name, model_name) == ("local", "lexical"):
+        await db.execute(update(versions_table).where(
+            versions_table.c.id == version_id
+        ).values(indexStatus="COMPLETED"))
+        return {"indexed": len(rows), "status": "COMPLETED", "provider": "local", "model": "lexical"}
     validate_vectors(vectors, expected_count=len(rows), expected_dimension=PGVECTOR_DIMENSION)
 
     existing_space_row = (

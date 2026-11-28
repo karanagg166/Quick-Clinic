@@ -5,10 +5,10 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    autoDeploy: true
+    autoDeployTrigger: checksPass
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
       - key: NODE_ENV
         value: production

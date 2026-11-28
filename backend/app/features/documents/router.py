@@ -1,5 +1,6 @@
 """HTTP adapters for patient-owned files and authorized doctor read access."""
 
+import logging
 from typing import Annotated, Literal
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Header, HTTPException, Response, UploadFile
 from pydantic import ValidationError
@@ -13,6 +14,8 @@ from .schemas import DocumentFilters, DocumentRename, DocumentUpload
 from .storage import MAX_FILE_BYTES
 from .files import check_managed_file
 
+logger = logging.getLogger(__name__)
+
 
 async def _run_background_ingestion(document_id: str, data: bytes) -> None:
     try:
@@ -22,7 +25,7 @@ async def _run_background_ingestion(document_id: str, data: bytes) -> None:
             async with db_mod.engine.begin() as conn:
                 await process_claimed_job(conn, job, data=data)
     except Exception:
-        pass
+        logger.exception("Background document ingestion failed for %s", document_id)
 
 router = APIRouter(prefix="/api", tags=["medical documents"])
 Database = Annotated[AsyncConnection, Depends(get_db)]

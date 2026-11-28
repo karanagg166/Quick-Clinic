@@ -8,6 +8,7 @@ from uuid import uuid4
 from sqlalchemy import (
     JSON,
     Boolean,
+    CheckConstraint,
     Column,
     Date,
     DateTime,
@@ -17,11 +18,14 @@ from sqlalchemy import (
     Integer,
     MetaData,
     String,
+    Text,
+    Uuid,
     Table,
     UniqueConstraint,
     ForeignKey,
     text,
 )
+from sqlalchemy.dialects import postgresql
 from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
@@ -95,6 +99,10 @@ for name, model in schema["models"].items():
             "Boolean": Boolean,
             "DateTime": Date if field["date"] else DateTime,
             "Json": JSON,
+            "Timestamp3": DateTime().with_variant(postgresql.TIMESTAMP(precision=3), "postgresql"),
+            "JsonB": JSON().with_variant(postgresql.JSONB(), "postgresql"),
+            "Text": Text,
+            "Uuid": Uuid(as_uuid=False),
         }
         datatype = types.get(kind)
         if datatype is None and kind.startswith("Vector(") and kind.endswith(")"):
@@ -130,6 +138,23 @@ for name, model in schema["models"].items():
     table = tables[name] = Table(name, metadata, *columns, *constraints)
     for fields in model["indexes"]:
         Index(f"{name}_{'_'.join(fields)}_idx", *[table.c[f] for f in fields])
+semantic_cache = tables["ai_semantic_cache"]
+semantic_cache.append_constraint(CheckConstraint(
+    "(scope = 'global' AND user_id IS NULL) OR (scope = 'private' AND user_id IS NOT NULL)",
+    name="ai_semantic_cache_scope_check",
+))
+semantic_cache.append_constraint(CheckConstraint(
+    "user_role IN ('patient', 'doctor', 'admin')", name="ai_semantic_cache_role_check",
+))
+Index("ai_semantic_cache_partition_idx", *(
+    semantic_cache.c[name] for name in ("scope", "user_role", "user_id", "prompt_version", "corpus_version", "expires_at")
+))
+Index(
+    "ai_semantic_cache_embedding_hnsw", semantic_cache.c.query_embedding,
+    postgresql_using="hnsw", postgresql_ops={"query_embedding": "vector_cosine_ops"},
+).ddl_if(dialect="postgresql")
+tables["ai_chunk_scan"].append_constraint(CheckConstraint("score BETWEEN 0 AND 1"))
+
 Index(
     "Appointment_active_slot_unique",
     tables["Appointment"].c.slotId,

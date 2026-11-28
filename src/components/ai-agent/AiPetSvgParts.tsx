@@ -62,9 +62,9 @@ export function AiPetExpression({
   if (mood === "thinking") {
     return (
       <g>
-        <circle cx="24" cy="33.5" r="2.6" fill="#34d399" className="animate-pulse" />
-        <circle cx="32" cy="33.5" r="2.9" fill="#22d3ee" className="animate-bounce" />
-        <circle cx="40" cy="33.5" r="2.6" fill="#818cf8" className="animate-pulse" />
+        <circle cx="24" cy="33.5" r="2.6" fill="#34d399" className="animate-pulse motion-reduce:animate-none" />
+        <circle cx="32" cy="33.5" r="2.9" fill="#22d3ee" className="animate-pulse [animation-delay:0.15s] motion-reduce:animate-none" />
+        <circle cx="40" cy="33.5" r="2.6" fill="#818cf8" className="animate-pulse [animation-delay:0.3s] motion-reduce:animate-none" />
         <path
           d="M25 41H39"
           stroke="#22d3ee"

@@ -10,9 +10,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/lib/toast";
 import EarningsChart from "@/components/doctor/EarningsChart";
 import EmptyState from "@/components/general/EmptyState";
-import { Wallet, CreditCard, ArrowDownCircle, History, TrendingUp, CalendarDays } from "lucide-react";
+import { Wallet, CreditCard, ArrowDownCircle } from "lucide-react";
 import EnhancedSkeleton from "@/components/general/EnhancedSkeleton";
-import StatusBadge from "@/components/general/StatusBadge";
+import EarningsSummaryCards from "@/components/features/earnings/earnings-summary-cards";
+import PayoutHistory, { type Withdrawal } from "@/components/features/earnings/payout-history";
+import WithdrawalForm from "@/components/features/earnings/withdrawal-form";
 import {
   addDaysToDateString,
   getClinicDateParts,
@@ -24,23 +26,6 @@ interface BankDetails {
   bankIFSC: string | null;
   bankAccountHolderName: string | null;
   bankName: string | null;
-}
-
-interface Withdrawal {
-  id: string;
-  amount: number;
-  amountInRupees: number;
-  currency: string;
-  status: string;
-  bankAccountNumber: string;
-  bankIFSC: string;
-  bankAccountHolderName: string;
-  bankName: string;
-  razorpayPayoutId: string | null;
-  failureReason: string | null;
-  createdAt: string;
-  updatedAt: string;
-  processedAt: string | null;
 }
 
 import Link from "next/link";
@@ -320,31 +305,7 @@ export default function DoctorEarnings() {
         <p className="text-sm text-muted-foreground">Manage your earnings, balance, and withdrawals</p>
       </div>
 
-      {/* Earnings Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          { label: "Today", value: summaryData.today, icon: <TrendingUp className="w-5 h-5 text-blue-500" /> },
-          { label: "This Week", value: summaryData.week, icon: <CalendarDays className="w-5 h-5 text-green-500" /> },
-          { label: "This Month", value: summaryData.month, icon: <CalendarDays className="w-5 h-5 text-purple-500" /> },
-          { label: "This Year", value: summaryData.year, icon: <CalendarDays className="w-5 h-5 text-orange-500" /> },
-        ].map((stat, i) => (
-          <Card key={i} className="border shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
-                {stat.label}
-              </CardTitle>
-              {stat.icon}
-            </CardHeader>
-            <CardContent>
-              {loadingSummary ? (
-                <Skeleton className="h-8 w-24" />
-              ) : (
-                <div className="text-2xl font-bold">₹{stat.value.toLocaleString()}</div>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />
 
       {/* Balance Card */}
       <Card className="border shadow-sm bg-gradient-to-r from-green-50 to-blue-50">
@@ -501,93 +462,22 @@ export default function DoctorEarnings() {
             </div>
           )}
 
-          {/* Withdrawal Form */}
           {showWithdrawalForm && (
-            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-gray-50">
-              <div>
-                <Label htmlFor="withdrawalAmount">Withdrawal Amount (₹) *</Label>
-                <Input
-                  id="withdrawalAmount"
-                  type="number"
-                  value={withdrawalAmount}
-                  onChange={(e) => setWithdrawalAmount(e.target.value)}
-                  placeholder="Enter amount (minimum ₹100)"
-                  min="100"
-                />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Minimum withdrawal: ₹100
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={handleCreateWithdrawal}
-                  disabled={creatingWithdrawal || !withdrawalAmount || parseFloat(withdrawalAmount) < 100}
-                  className="flex-1"
-                >
-                  {creatingWithdrawal ? 'Processing...' : 'Request Withdrawal'}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowWithdrawalForm(false);
-                    setWithdrawalAmount("");
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
+            <WithdrawalForm
+              withdrawalAmount={withdrawalAmount}
+              creatingWithdrawal={creatingWithdrawal}
+              onAmountChange={setWithdrawalAmount}
+              onSubmit={handleCreateWithdrawal}
+              onCancel={() => {
+                setShowWithdrawalForm(false);
+                setWithdrawalAmount("");
+              }}
+            />
           )}
         </CardContent>
       </Card>
 
-      {/* Withdrawal History */}
-      <Card className="border shadow-sm">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <History className="w-5 h-5" />
-            Withdrawal History
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loadingWithdrawals ? (
-            <Skeleton className="h-32" />
-          ) : withdrawals.length === 0 ? (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              No withdrawal requests yet
-            </p>
-          ) : (
-            <div className="space-y-4">
-              {withdrawals.map((withdrawal) => (
-                <div
-                  key={withdrawal.id}
-                  className="p-4 border rounded-lg flex items-center justify-between"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <p className="font-semibold">₹{withdrawal.amountInRupees.toFixed(2)}</p>
-                      <StatusBadge status={withdrawal.status.toLowerCase()} showIcon={true} />
-                    </div>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(withdrawal.createdAt).toLocaleString()}
-                    </p>
-                    {withdrawal.failureReason && (
-                      <p className="text-xs text-red-600 mt-1">
-                        Reason: {withdrawal.failureReason}
-                      </p>
-                    )}
-                  </div>
-                  {withdrawal.razorpayPayoutId && (
-                    <p className="text-xs text-muted-foreground">
-                      Payout ID: {withdrawal.razorpayPayoutId}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <PayoutHistory withdrawals={withdrawals} loadingWithdrawals={loadingWithdrawals} />
 
       {/* Filters */}
       <Card className="border shadow-sm">

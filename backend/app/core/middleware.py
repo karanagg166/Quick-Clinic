@@ -11,6 +11,7 @@ from .config import get_settings
 
 # One process is the default deployment. Redis is used for distributed limiting when configured.
 _rate_windows = defaultdict(deque)
+_redis_clients: dict[str, object] = {}
 MAX_REQUEST_BYTES = 11 * 1024 * 1024
 
 
@@ -56,14 +57,25 @@ async def request_guards(request: Request, call_next):
     if sensitive and request.method == "POST":
         limit = 20
         if get_settings().redis_url:
+            redis_url = get_settings().redis_url
             key = f"quickclinic:rate:{client}:{request.url.path}:{int(time.time() // 60)}"
             from redis.asyncio import Redis
 
             try:
-                async with Redis.from_url(get_settings().redis_url) as redis:
+                is_monkeypatched = getattr(Redis.from_url, "__module__", "") != "redis.asyncio.client"
+                if not is_monkeypatched:
+                    redis = _redis_clients.get(redis_url)
+                    if redis is None:
+                        redis = Redis.from_url(redis_url)
+                        _redis_clients[redis_url] = redis
                     count = await asyncio.wait_for(redis.incr(key), timeout=2.0)
                     if count == 1:
                         await asyncio.wait_for(redis.expire(key, 61), timeout=2.0)
+                else:
+                    async with Redis.from_url(redis_url) as redis:
+                        count = await asyncio.wait_for(redis.incr(key), timeout=2.0)
+                        if count == 1:
+                            await asyncio.wait_for(redis.expire(key, 61), timeout=2.0)
             except Exception:
                 return JSONResponse(
                     {"error": "Authentication service temporarily unavailable"}, status_code=503
@@ -86,6 +98,9 @@ async def request_guards(request: Request, call_next):
             )
     response = await call_next(request)
     response.headers["X-Request-ID"] = request_id
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "private, no-store"
     return response

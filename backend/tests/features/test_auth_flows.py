@@ -228,13 +228,27 @@ async def test_verification_marks_only_owner_verified_and_consumes_code(client, 
     other = await seed_user(emailVerified=False)
     await otp(db, user)
     assert (
-        await client.post(f"/api/user/{other['id']}/otp/verify", json={"otp": "123456"})
+        await client.post(f"/api/user/{user['id']}/otp/verify", json={"otp": "123456"})
+    ).status_code == 401
+    assert (
+        await client.post(
+            f"/api/user/{user['id']}/otp/verify", headers=auth(other), json={"otp": "123456"}
+        )
+    ).status_code == 403
+    assert (
+        await client.post(
+            f"/api/user/{other['id']}/otp/verify", headers=auth(other), json={"otp": "123456"}
+        )
     ).status_code == 400
     assert (
-        await client.post(f"/api/user/{user['id']}/otp/verify", json={"otp": "123456"})
+        await client.post(
+            f"/api/user/{user['id']}/otp/verify", headers=auth(user), json={"otp": "123456"}
+        )
     ).status_code == 200
     assert (
-        await client.post(f"/api/user/{user['id']}/otp/verify", json={"otp": "123456"})
+        await client.post(
+            f"/api/user/{user['id']}/otp/verify", headers=auth(user), json={"otp": "123456"}
+        )
     ).status_code == 400
     rows = dict((await db.execute(select(tables["User"].c.id, tables["User"].c.emailVerified))).all())
     assert rows[user["id"]] and not rows[other["id"]]
@@ -243,7 +257,9 @@ async def test_verification_marks_only_owner_verified_and_consumes_code(client, 
 async def test_expired_verification_code_cannot_verify_email(client, db, seed_user):
     user = await seed_user(emailVerified=False)
     await otp(db, user, expired=True)
-    response = await client.post(f"/api/user/{user['id']}/otp/verify", json={"otp": "123456"})
+    response = await client.post(
+        f"/api/user/{user['id']}/otp/verify", headers=auth(user), json={"otp": "123456"}
+    )
     assert response.status_code == 400
     assert not (
         await db.execute(select(tables["User"].c.emailVerified).where(tables["User"].c.id == user["id"]))
@@ -253,9 +269,13 @@ async def test_expired_verification_code_cannot_verify_email(client, db, seed_us
 @pytest.mark.parametrize("case,status", [("unknown", 404), ("unconfigured", 503), ("throttled", 429)])
 async def test_otp_send_failure_has_no_partial_token_write(client, db, seed_user, case, status):
     user = await seed_user()
+    actor = await seed_user("ADMIN") if case == "unknown" else user
     if case == "throttled":
         await otp(db, user)
-    response = await client.post(f"/api/user/{'missing' if case == 'unknown' else user['id']}/otp/send")
+    response = await client.post(
+        f"/api/user/{'missing' if case == 'unknown' else user['id']}/otp/send",
+        headers=auth(actor),
+    )
     assert response.status_code == status
     assert (await db.execute(select(func.count()).select_from(tables["Otp"]))).scalar_one() == (
         case == "throttled"
@@ -281,7 +301,7 @@ async def test_otp_delivery_refreshes_old_code_or_rolls_back_provider_failure(
         "AsyncClient",
         lambda **kwargs: original(transport=httpx.MockTransport(deliver), **kwargs),
     )
-    response = await client.post(f"/api/user/{user['id']}/otp/send")
+    response = await client.post(f"/api/user/{user['id']}/otp/send", headers=auth(user))
     assert response.status_code == (200 if provider_status == 200 else 502)
     assert len(requests) == 1 and requests[0].url.host == "api.resend.com"
     stored = (
@@ -314,7 +334,7 @@ async def test_otp_provider_transport_or_invalid_json_returns_sanitized_error_an
         "AsyncClient",
         lambda **kwargs: original(transport=httpx.MockTransport(fail_delivery), **kwargs),
     )
-    response = await client.post(f"/api/user/{user['id']}/otp/send")
+    response = await client.post(f"/api/user/{user['id']}/otp/send", headers=auth(user))
     assert response.status_code == 502
     assert "isolated-provider-secret" not in response.text
     row = (
