@@ -48,6 +48,9 @@ def _luhn(value: str) -> bool:
     return checksum % 10 == 0
 
 
+# A number may end a sentence ("call 9876543210."), but must not continue as a decimal.
+_END = r"(?!\w|\.\w)"
+
 _PATTERNS = (
     ("TOKEN", re.compile(r"(?i)\bBearer[ \t]+[A-Za-z0-9_./+~-]{8,}={0,2}"), None, 0),
     ("TOKEN", re.compile(r"(?<![\w-])(?:sk-[\w-]{12,}|gsk_[\w-]{12,}|AIza[\w-]{20,}|eyJ[\w-]+\.[\w-]+\.[\w-]+)"), None, 0),
@@ -55,9 +58,9 @@ _PATTERNS = (
     ("PAN", re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b", re.I | re.ASCII), None, 0),
     ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b", re.I | re.ASCII), None, 0),
     ("BANK_ACCOUNT", re.compile(r"(?i)\b(?:bank\s+account|account\s*(?:no\.?|number)|a/c)\s*[:#=]?\s*([0-9]{8,18})(?![0-9])"), None, 1),
-    ("CARD", re.compile(r"(?<![\w.])(?:[0-9][ -]?){12,18}[0-9](?![\w.]|[ -][0-9])"), _luhn, 0),
-    ("AADHAAR", re.compile(r"(?<![\w.])[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}(?![\w.])"), _aadhaar, 0),
-    ("PHONE", re.compile(r"(?<![\w.])(?:\+91[ -]?)?[6-9][0-9]{9}(?![\w.])"), None, 0),
+    ("CARD", re.compile(r"(?<![\w.])(?:[0-9][ -]?){12,18}[0-9]" + _END + r"(?![ -][0-9])"), _luhn, 0),
+    ("AADHAAR", re.compile(r"(?<![\w.])[2-9][0-9]{3}[ -]?[0-9]{4}[ -]?[0-9]{4}" + _END), _aadhaar, 0),
+    ("PHONE", re.compile(r"(?<![\w.])(?:\+91[ -]?)?[6-9][0-9]{9}" + _END), None, 0),
 )
 
 

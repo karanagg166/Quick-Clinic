@@ -13,6 +13,7 @@ from app.features.documents.embeddings import get_embedding_provider
 from app.infrastructure.database import new_id, tables, utcnow
 
 from ..security.principal import PrincipalContext
+from ..security.pii import scan_pii
 from ..security.retrieval_guard import filter_chunks
 from .adapters import QuickClinicLexicalRetriever, QuickClinicVectorRetriever
 
@@ -130,7 +131,8 @@ async def retrieve_authorized_chunks(
             runs_t.insert().values(
                 id=run_id,
                 turnId=turn_id,
-                query=query,
+                # Retrieval telemetry keeps the search text without direct identifiers.
+                query=scan_pii(query).redacted_text,
                 strategy=response.strategy,
                 queryFilters=scope,
                 embeddingModel=(

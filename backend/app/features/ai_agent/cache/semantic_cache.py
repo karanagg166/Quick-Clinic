@@ -53,6 +53,8 @@ class SemanticCache:
     ) -> tuple[CacheStatus, dict[str, Any] | None]:
         if not self.can_cache(scope, role, user_id, query) or self.db.dialect.name != "postgresql":
             return "bypassed", None
+        # Rows and Redis aliases are written with masked text, so look them up the same way.
+        query = scan_pii(query).redacted_text
         stmt = select(cache).where(
             cache.c.scope == scope, cache.c.user_role == role, cache.c.user_id == user_id,
             cache.c.prompt_version == prompt, cache.c.corpus_version == corpus,
