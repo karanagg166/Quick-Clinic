@@ -1,6 +1,7 @@
 """Request IDs, private response caching, request limits and auth abuse controls."""
 
 import asyncio
+import logging
 import time
 from collections import defaultdict, deque
 from uuid import uuid4
@@ -8,6 +9,9 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from . import clock
 from .config import get_settings
+from .observability import accepted_request_id, request_id_var
+
+access_log = logging.getLogger("quickclinic.access")
 
 # One process is the default deployment. Redis is used for distributed limiting when configured.
 _rate_windows = defaultdict(deque)
@@ -16,7 +20,32 @@ MAX_REQUEST_BYTES = 11 * 1024 * 1024
 
 
 async def request_guards(request: Request, call_next):
-    request_id = uuid4().hex
+    """Correlate, bound and time every request; see ``_guarded`` for the limits."""
+    request_id = accepted_request_id(request.headers.get("x-request-id")) or uuid4().hex
+    request.state.request_id = request_id
+    token = request_id_var.set(request_id)
+    started = time.perf_counter()
+    status = 500
+    try:
+        response = await _guarded(request, call_next)
+        status = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        access_log.info(
+            "request",
+            extra={
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,  # never the query string: it may carry clinical data
+                "status": status,
+                "duration_ms": round((time.perf_counter() - started) * 1000, 1),
+            },
+        )
+        request_id_var.reset(token)
+
+
+async def _guarded(request: Request, call_next):
     instant_utc = clock.now_utc()
     instant_clinic = clock.to_clinic_time(instant_utc)
     request.state.now_utc = instant_utc
@@ -103,7 +132,6 @@ async def request_guards(request: Request, call_next):
         response = await call_next(request)
     finally:
         end_request_scope(scope)
-    response.headers["X-Request-ID"] = request_id
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")

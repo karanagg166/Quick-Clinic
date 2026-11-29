@@ -11,6 +11,7 @@ import httpx
 from fastapi import HTTPException
 
 from app.core.config import get_settings
+from app.core.resilience import RETRYABLE_STATUS, bulkhead, retry_idempotent
 
 DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 MAX_RESPONSE_BYTES = 64 * 1024
@@ -56,15 +57,30 @@ def object_path(bucket: str, path: str) -> str:
 async def _request(method, suffix, *, max_bytes=MAX_RESPONSE_BYTES, missing_ok=False, **kwargs):
     base, credentials = configuration()
     headers = {**credentials, **kwargs.pop("headers", {})}
+
+    async def call():
+        return await _send(method, base + "/storage/v1/" + suffix, headers, max_bytes, missing_ok, kwargs)
+
+    async with bulkhead("supabase").slot():
+        return await retry_idempotent(
+            call, method=method, retry_if=lambda exc: isinstance(exc, TransientStorageError)
+        )
+
+
+class TransientStorageError(HTTPException):
+    """A 502 the client sees, but worth retrying for idempotent methods."""
+
+
+async def _send(method, url, headers, max_bytes, missing_ok, kwargs):
     try:
         async with httpx.AsyncClient(timeout=30, follow_redirects=False) as client:
-            async with client.stream(
-                method, base + "/storage/v1/" + suffix, headers=headers, **kwargs
-            ) as response:
+            async with client.stream(method, url, headers=headers, **kwargs) as response:
                 if response.status_code == 404:
                     if missing_ok:
                         return b""
                     raise HTTPException(404, "Stored object not found")
+                if response.status_code in RETRYABLE_STATUS:
+                    raise TransientStorageError(502, "Object storage operation failed")
                 if not 200 <= response.status_code < 300:
                     raise HTTPException(502, "Object storage operation failed")
                 length = response.headers.get("content-length")
@@ -81,8 +97,10 @@ async def _request(method, suffix, *, max_bytes=MAX_RESPONSE_BYTES, missing_ok=F
                         raise HTTPException(502, "Stored object exceeds the permitted size")
                     chunks.append(chunk)
                 return b"".join(chunks)
-    except httpx.HTTPError as exc:
+    except httpx.TransportError as exc:
         # Exception URLs and provider bodies may contain credentials or metadata.
+        raise TransientStorageError(502, "Object storage operation failed") from exc
+    except httpx.HTTPError as exc:
         raise HTTPException(502, "Object storage operation failed") from exc
 
 
