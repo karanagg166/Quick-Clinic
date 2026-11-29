@@ -95,13 +95,13 @@ export function MedicalDocumentPreviewDialog({
             </div>
           ) : isPdf ? (
             <div className="w-full flex flex-col items-center justify-center py-8 px-4 text-center max-w-md mx-auto">
-              <div className="w-20 h-24 rounded-lg border border-rose-200 dark:border-rose-900 bg-card shadow-sm flex flex-col items-center justify-center p-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
+              <div className="w-20 h-24 rounded-lg border border-danger-line bg-card shadow-sm flex flex-col items-center justify-center p-3 mb-4">
+                <div className="w-10 h-10 rounded-full bg-danger-soft text-danger flex items-center justify-center mb-2">
                   <FileText className="w-5 h-5" />
                 </div>
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-bold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800"
+                  className="text-[11px] font-bold text-danger border-danger-line"
                 >
                   PDF
                 </Badge>

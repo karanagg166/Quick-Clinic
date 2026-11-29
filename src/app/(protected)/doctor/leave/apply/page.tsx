@@ -146,7 +146,7 @@ export default function DoctorLeave() {
         </Button>
       </div>
 
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <div className="flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-primary" />

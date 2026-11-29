@@ -72,29 +72,29 @@ export default function PatientAppointmentsPage() {
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Your Appointments</h1>
-        <p className="text-sm text-muted-foreground">View and manage your appointments</p>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Your Appointments</h1>
+        <p className="text-sm text-muted-foreground">Your upcoming and past visits. Open one to see details or message the doctor.</p>
       </div>
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Filter Appointments</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <Input
+            <Input aria-label="Doctor Name"
               value={doctorName}
               onChange={(e) => setDoctorName(e.target.value)}
               placeholder="Doctor Name"
             />
-            <Input
+            <Input aria-label="Fees"
               type="number"
               value={fees ?? ""}
               onChange={(e) => setFees(Number(e.target.value))}
               placeholder="Fees"
             />
-            <Input
+            <Input aria-label="Specialty"
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
               placeholder="Specialty"
@@ -105,7 +105,7 @@ export default function PatientAppointmentsPage() {
               onChange={(e) => setDate(e.target.value)}
             />
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="All Status">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
@@ -135,7 +135,7 @@ export default function PatientAppointmentsPage() {
       {!loading && (
         <div className="space-y-4">
           {appointments.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <p>No appointments found</p>
             </div>
           ) : (

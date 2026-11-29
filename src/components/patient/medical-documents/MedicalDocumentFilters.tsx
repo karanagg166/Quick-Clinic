@@ -42,7 +42,7 @@ export function MedicalDocumentFilters({
     filters.sortBy !== "newest";
 
   return (
-    <Card className="border shadow-xs bg-card">
+    <Card className="border bg-card">
       <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-primary" />
@@ -90,7 +90,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="All Types" className="w-full h-9 text-sm">
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
@@ -122,7 +122,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="All Files" className="w-full h-9 text-sm">
                 <SelectValue placeholder="All Files" />
               </SelectTrigger>
               <SelectContent>
@@ -154,7 +154,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="Sort by" className="w-full h-9 text-sm">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>

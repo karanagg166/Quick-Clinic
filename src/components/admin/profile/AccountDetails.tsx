@@ -50,7 +50,7 @@ export function AccountDetails({
                             <p className="text-xs text-muted-foreground">{formData.email || user?.email}</p>
                         </div>
                         {isVerified ? (
-                            <Badge variant="default" className="bg-green-100 text-green-700">Verified</Badge>
+                            <Badge variant="default" className="bg-success-soft text-success">Verified</Badge>
                         ) : (
                             <Button type="button" size="sm" onClick={() => router.push("/user/verify")}>
                                 Verify Email

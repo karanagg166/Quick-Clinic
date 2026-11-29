@@ -12,28 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import Avatar from "@/components/general/Avatar";
-import {
-  FileText,
-  Printer,
-  ChevronLeft,
-  Search,
-  AlertTriangle,
-  HeartPulse,
-  Pill,
-  Calendar,
-  Clock,
-  User,
-  MapPin,
-  Phone,
-  Mail,
-  ShieldAlert,
-  CheckCircle2,
-  Share2,
-  Stethoscope,
-  Building2,
-  MessageSquare,
-  FileCheck2
-} from "lucide-react";
+import { doctorDisplayName } from "@/lib/utils";
+import { FileText, Printer, ChevronLeft, Search, HeartPulse, Pill, Calendar, User, ShieldAlert, CheckCircle2, Stethoscope, Building2, MessageSquare, FileCheck2 } from "lucide-react";
 
 function DoctorPatientReportsContent() {
   const searchParams = useSearchParams();
@@ -116,13 +96,13 @@ function DoctorPatientReportsContent() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "COMPLETED":
-        return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300";
+        return "bg-success-soft text-success";
       case "CONFIRMED":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300";
+        return "bg-accent text-primary";
       case "CANCELLED":
-        return "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300";
+        return "bg-danger-soft text-danger";
       case "NO_SHOW":
-        return "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300";
+        return "bg-warning-soft text-warning";
       default:
         return "bg-muted text-muted-foreground";
     }
@@ -161,7 +141,7 @@ function DoctorPatientReportsContent() {
           {selectedPatient && (
             <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs font-semibold shadow-xs">
               <Link href={`/doctor/patients/${selectedPatient.id}/medical-documents`}>
-                <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Medical Documents
+                <FileCheck2 className="w-3.5 h-3.5 text-success" /> Medical Documents
               </Link>
             </Button>
           )}
@@ -185,10 +165,7 @@ function DoctorPatientReportsContent() {
       {/* Header (Hidden in Print) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <FileText className="w-7 h-7 text-primary" />
-            Patient Clinical & Medical Reports
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Patient reports</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Generate, review, and print comprehensive medical reports, consultation histories, and health summaries.
           </p>
@@ -198,7 +175,7 @@ function DoctorPatientReportsContent() {
       {/* Main Layout Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Patient Selector (Hidden in Print) */}
-        <Card className="lg:col-span-4 border shadow-xs print:hidden">
+        <Card className="lg:col-span-4 border print:hidden">
           <CardHeader className="p-4 pb-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <User className="w-4 h-4 text-primary" /> Select Patient
@@ -208,7 +185,7 @@ function DoctorPatientReportsContent() {
             </CardDescription>
             <div className="relative mt-2">
               <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
+              <Input aria-label="Search patient name"
                 placeholder="Search patient name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -249,11 +226,11 @@ function DoctorPatientReportsContent() {
                         <div className="flex items-center justify-between gap-1">
                           <p className="font-semibold text-xs truncate">{p.name}</p>
                           {pHasAllergies && (
-                            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="Allergy Alert" />
+                            <span className="w-2 h-2 rounded-full bg-danger shrink-0" title="Allergy Alert" />
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate">{p.email}</p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {p.gender || "Patient"} • {p.age || "--"} yrs • {p.appointments?.length || 0} visits
                         </p>
                       </div>
@@ -268,7 +245,7 @@ function DoctorPatientReportsContent() {
         {/* Right Column: Full Clinical Report Card */}
         <div className="lg:col-span-8 space-y-6">
           {!selectedPatient ? (
-            <Card className="rounded-2xl border-dashed">
+            <Card className="rounded-xl border-dashed">
               <CardContent className="p-12 text-center space-y-3">
                 <FileText className="w-12 h-12 text-muted-foreground mx-auto" />
                 <h3 className="text-base font-semibold text-foreground">No Patient Selected</h3>
@@ -278,16 +255,16 @@ function DoctorPatientReportsContent() {
               </CardContent>
             </Card>
           ) : (
-            <Card className="border shadow-md rounded-2xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
+            <Card className="border rounded-xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
               {/* Report Header / Clinic Branding */}
-              <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="from-primary/10 p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <Building2 className="w-6 h-6 text-primary" />
                     <span className="font-extrabold text-xl tracking-tight text-foreground">
                       Quick-Clinic
                     </span>
-                    <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider ml-1">
+                    <Badge variant="outline" className="text-[11px] uppercase font-bold tracking-wider ml-1">
                       Official Medical Report
                     </Badge>
                   </div>
@@ -298,10 +275,10 @@ function DoctorPatientReportsContent() {
 
                 <div className="text-left sm:text-right text-xs text-muted-foreground space-y-0.5">
                   <p className="font-semibold text-foreground">
-                    Attending: Dr. {user?.name || "Practitioner"}
+                    Attending: {doctorDisplayName(user?.name)}
                   </p>
                   <p>Report Date: {new Date().toLocaleDateString("en-US", { dateStyle: "long" })}</p>
-                  <p className="text-[10px] text-muted-foreground">REF: QC-REP-{selectedPatient.id.slice(-6).toUpperCase()}</p>
+                  <p className="text-[11px] text-muted-foreground">REF: QC-REP-{selectedPatient.id.slice(-6).toUpperCase()}</p>
                 </div>
               </div>
 
@@ -309,7 +286,7 @@ function DoctorPatientReportsContent() {
                 {/* Patient Profile Demographics */}
                 <div className="p-4 rounded-xl bg-muted/40 border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Patient Full Name
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -318,7 +295,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Age / Gender
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -327,7 +304,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Contact Phone / Email
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block truncate">
@@ -339,7 +316,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Location / Address
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block">
@@ -350,23 +327,23 @@ function DoctorPatientReportsContent() {
 
                 {/* Known Allergies Alert Banner */}
                 {hasAllergies ? (
-                  <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-start gap-3">
-                    <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                  <div className="p-4 rounded-xl bg-danger-soft border border-danger-line flex items-start gap-3">
+                    <ShieldAlert className="w-5 h-5 text-danger shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-xs text-rose-800 dark:text-rose-200">
+                      <h4 className="font-bold text-xs text-danger">
                         CRITICAL MEDICAL ALERT: KNOWN ALLERGIES
                       </h4>
-                      <p className="text-xs text-rose-700 dark:text-rose-300 mt-1 font-semibold">
+                      <p className="text-xs text-danger mt-1 font-semibold">
                         {allergiesStr}
                       </p>
-                      <p className="text-[10px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">
+                      <p className="text-[11px] text-danger mt-0.5">
                         Verify allergy interactions before prescribing or administering medication.
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 rounded-xl bg-success-soft border border-success-line flex items-center gap-2.5 text-xs text-success font-medium">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     No critical allergies or drug adverse reactions reported by patient.
                   </div>
                 )}
@@ -375,7 +352,7 @@ function DoctorPatientReportsContent() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl border bg-card space-y-2">
                     <h4 className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <HeartPulse className="w-4 h-4 text-rose-500" /> Medical History & Chronic Conditions
+                      <HeartPulse className="w-4 h-4 text-danger" /> Medical History & Chronic Conditions
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {medHistoryStr}
@@ -384,7 +361,7 @@ function DoctorPatientReportsContent() {
 
                   <div className="p-4 rounded-xl border bg-card space-y-2">
                     <h4 className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <Pill className="w-4 h-4 text-purple-500" /> Active Medications & Prescriptions
+                      <Pill className="w-4 h-4 text-info" /> Active Medications & Prescriptions
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {currentMedsStr}
@@ -421,7 +398,7 @@ function DoctorPatientReportsContent() {
                                 {appt.slot?.date || new Date(appt.bookedAt).toLocaleDateString()}
                               </td>
                               <td className="p-2.5">
-                                <span className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${getStatusColor(appt.status)}`}>
+                                <span className={`px-2 py-0.5 rounded-full font-semibold text-[11px] ${getStatusColor(appt.status)}`}>
                                   {appt.status}
                                 </span>
                               </td>
@@ -450,7 +427,7 @@ function DoctorPatientReportsContent() {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Patient has been evaluated per standard clinic protocol. Ongoing adherence to prescribed treatments and routine follow-ups are advised. Contact clinic immediately in case of acute flare-ups.
                   </p>
-                  <div className="pt-4 flex items-center justify-between text-muted-foreground text-[10px] border-t mt-3">
+                  <div className="pt-4 flex items-center justify-between text-muted-foreground text-[11px] border-t mt-3">
                     <span>Generated by Quick-Clinic Healthcare EMR</span>
                     <span className="font-semibold text-foreground">Doctor Signature: __________________</span>
                   </div>

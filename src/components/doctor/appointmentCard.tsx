@@ -88,140 +88,87 @@ export default function AppointmentCard({ appointment, onStatusUpdate }: {
     }
   };
 
+  const age = Number(appointment.age);
+  const details: Array<[string, string]> = [
+    ["Date", dateText],
+    ["Time", timeText],
+    ...(appointment.city ? ([["City", appointment.city]] as Array<[string, string]>) : []),
+    ...(Number.isFinite(age) && age > 0 ? ([["Age", String(age)]] as Array<[string, string]>) : []),
+  ];
+
+  const act = (status: "CONFIRMED" | "CANCELLED" | "COMPLETED" | "NO_SHOW") => (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleStatusUpdate(status);
+  };
+
   return (
-    <div className={`p-5 rounded-xl shadow border transition ${
-      isPending 
-        ? 'bg-yellow-50 border-yellow-200 ring-2 ring-yellow-100' 
-        : isConfirmed
-        ? 'bg-blue-50 border-blue-200'
-        : 'bg-white hover:shadow-lg'
-    }`}>
-      <div className="flex items-start justify-between mb-3">
-        <div>
-          <p className="text-sm text-gray-500">Appointment</p>
-          <h2 className="text-lg font-semibold text-gray-900">
-            {appointment.patientName}
-          </h2>
-          <p className="text-sm text-gray-500">{appointment.gender}</p>
+    <article
+      className={`rounded-xl border bg-card p-5 transition-[border-color] duration-150 ${
+        isPending ? "border-warning-line" : "hover:border-input"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-base font-semibold text-foreground">{appointment.patientName}</h3>
+          {(appointment.gender || appointment.patientString) && (
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">
+              {[appointment.gender && appointment.gender.charAt(0) + appointment.gender.slice(1).toLowerCase(), appointment.patientString]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
         </div>
-        <StatusBadge 
-          status={appointment.status.toLowerCase()} 
-          showIcon={true}
-        />
+        <StatusBadge status={appointment.status.toLowerCase()} showIcon={true} />
       </div>
 
-      <div className="flex flex-wrap gap-4 text-sm text-gray-700 mb-4">
-        <div>
-          <p className="text-xs text-gray-500">Date</p>
-          <p className="font-medium">{dateText}</p>
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">Time</p>
-          <p className="font-medium">{timeText}</p>
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">City</p>
-          <p className="font-medium">{appointment.city}</p>
-        </div>
-        <div>
-          <p className="text-xs text-gray-500">Age</p>
-          <p className="font-medium">{Number(appointment.age)}</p>
-        </div>
-        {appointment.patientString && (
-          <div>
-            <p className="text-xs text-gray-500">Contact</p>
-            <p className="font-medium truncate max-w-[180px]">{appointment.patientString}</p>
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:flex sm:flex-wrap">
+        {details.map(([label, value]) => (
+          <div key={label}>
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="mt-0.5 font-medium tabular-nums text-foreground">{value}</dd>
           </div>
-        )}
-      </div>
+        ))}
+      </dl>
 
-      {/* Action buttons for pending appointments */}
       {isPending && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-3 border-t border-yellow-200">
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleStatusUpdate('CONFIRMED');
-            }}
-            disabled={updating}
-            className="w-full bg-green-600 hover:bg-green-700 text-xs sm:text-sm"
-          >
-            {updating ? 'Updating...' : 'Confirm'}
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+          <Button onClick={act("CONFIRMED")} disabled={updating} size="sm">
+            {updating ? "Updating..." : "Confirm"}
           </Button>
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleStatusUpdate('CANCELLED');
-            }}
-            disabled={updating}
-            variant="destructive"
-            className="w-full text-xs sm:text-sm"
-          >
-            {updating ? 'Updating...' : 'Reject'}
+          <Button onClick={act("CANCELLED")} disabled={updating} variant="destructive-outline" size="sm">
+            {updating ? "Updating..." : "Reject"}
           </Button>
-          <Link href={`/doctor/appointments/${appointment.id}`} className="w-full">
-            <Button variant="outline" className="w-full text-xs sm:text-sm">
-              View Details
-            </Button>
-          </Link>
+          <Button asChild variant="ghost" size="sm" className="ml-auto">
+            <Link href={`/doctor/appointments/${appointment.id}`}>View Details</Link>
+          </Button>
         </div>
       )}
 
-      {/* Action buttons for confirmed appointments */}
       {isConfirmed && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3 border-t border-blue-200">
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleStatusUpdate('COMPLETED');
-            }}
-            disabled={updating}
-            className="w-full bg-green-600 hover:bg-green-700 text-xs sm:text-sm"
-          >
-            {updating ? 'Updating...' : 'Complete'}
+        <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+          <Button onClick={act("COMPLETED")} disabled={updating} size="sm">
+            {updating ? "Updating..." : "Complete"}
           </Button>
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleStatusUpdate('NO_SHOW');
-            }}
-            disabled={updating}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-xs sm:text-sm"
-          >
-            {updating ? 'Updating...' : 'No Show'}
+          <Button onClick={act("NO_SHOW")} disabled={updating} variant="outline" size="sm">
+            {updating ? "Updating..." : "No Show"}
           </Button>
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              handleStatusUpdate('CANCELLED');
-            }}
-            disabled={updating}
-            variant="destructive"
-            className="w-full text-xs sm:text-sm"
-          >
-            {updating ? 'Updating...' : 'Cancel'}
+          <Button onClick={act("CANCELLED")} disabled={updating} variant="destructive-outline" size="sm">
+            {updating ? "Updating..." : "Cancel"}
           </Button>
-          <Link href={`/doctor/appointments/${appointment.id}`} className="w-full">
-            <Button variant="outline" className="w-full text-xs sm:text-sm">
-              View Details
-            </Button>
-          </Link>
+          <Button asChild variant="ghost" size="sm" className="ml-auto">
+            <Link href={`/doctor/appointments/${appointment.id}`}>View Details</Link>
+          </Button>
         </div>
       )}
 
-      {/* View details link for terminal status appointments */}
       {isTerminal && (
-        <Link href={`/doctor/appointments/${appointment.id}`} className="block mt-3 pt-3 border-t">
-          <Button variant="outline" className="w-full">
-            View Details
+        <div className="mt-4 border-t pt-4">
+          <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
+            <Link href={`/doctor/appointments/${appointment.id}`}>View Details</Link>
           </Button>
-        </Link>
+        </div>
       )}
-    </div>
+    </article>
   );
 }

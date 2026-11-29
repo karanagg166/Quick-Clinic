@@ -16,12 +16,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <div className="min-h-screen">
       <PatientSidebar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />
       <PatientNavbar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <main className="p-4 sm:p-6 bg-background min-h-screen pt-20 sm:pt-24 max-w-full overflow-x-hidden">
-        {children}
-        <div className="mt-8">
-          <Footer />
-        </div>
+      <main id="main" className="min-h-screen bg-background pt-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
       </main>
+      <Footer />
       <FloatingAgentWidget role="PATIENT" />
     </div>
   );

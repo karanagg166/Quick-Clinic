@@ -1,49 +1,26 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, Users, Calendar } from "lucide-react";
+import StatStrip from "@/components/general/StatStrip";
 
 interface AdminStatsProps {
     totalUsers?: number | null;
     totalAppointments?: number | null;
+    recentLogins?: number | null;
+    completedAppointments?: number | null;
     loading?: boolean;
 }
 
-export function AdminStats({ totalUsers, totalAppointments, loading = false }: AdminStatsProps) {
+const show = (value?: number | null) => (value === null || value === undefined ? "Unavailable" : value.toLocaleString("en-IN"));
+
+/** Platform totals for the admin dashboard. Shows "Unavailable" rather than a made-up number when analytics fail. */
+export function AdminStats({ totalUsers, totalAppointments, recentLogins, completedAppointments, loading = false }: AdminStatsProps) {
     return (
-        <div className="grid gap-4 md:grid-cols-3">
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                    <Users className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">
-                        {loading ? "--" : totalUsers !== null && totalUsers !== undefined ? totalUsers.toLocaleString() : "Unavailable"}
-                    </div>
-                    <p className="text-xs text-muted-foreground">Active platform users</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Appointments</CardTitle>
-                    <Calendar className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">
-                        {loading ? "--" : totalAppointments !== null && totalAppointments !== undefined ? totalAppointments.toLocaleString() : "Unavailable"}
-                    </div>
-                    <p className="text-xs text-muted-foreground">Total scheduled bookings</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">System Status</CardTitle>
-                    <BarChart3 className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold text-emerald-600">Operational</div>
-                    <p className="text-xs text-muted-foreground">Core services active</p>
-                </CardContent>
-            </Card>
-        </div>
+        <StatStrip
+            loading={loading}
+            items={[
+                { label: "Sign-ins, last 24 hours", value: show(recentLogins) },
+                { label: "Total users", value: show(totalUsers) },
+                { label: "Appointments booked", value: show(totalAppointments), href: "/admin/logs" },
+                { label: "Appointments completed", value: show(completedAppointments) },
+            ]}
+        />
     );
 }

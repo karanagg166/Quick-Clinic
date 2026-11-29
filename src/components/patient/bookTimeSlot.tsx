@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useUserStore } from '@/store/userStore';
 import { processOnlinePayment, type CheckoutState } from '@/lib/processOnlinePayment';
 import type { Slot } from '@/types/common';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Label } from "@/components/ui/label";
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { showToast } from '@/lib/toast';
@@ -303,99 +303,117 @@ export default function BookTimeSlot({ doctorId }: BookTimeSlotProps) {
     }
   };
 
+  const bookable = slots.filter(isSlotBookable);
+  const selected = slots.find((slot) => slot.id === selectedSlot);
+
   return (
-    <Card className="max-w-5xl mx-auto">
-      <CardHeader>
-        <div className="space-y-4">
-          <div>
-            <label htmlFor="date-picker" className="block text-lg font-semibold mb-2">Select Date</label>
-            <Input id="date-picker" type="date" value={date} onChange={(event) => {
-              setDate(event.target.value); setSelectedSlot(null); setShowPaymentOptions(false);
-            }} min={getTodayInClinicTimezone()} className="w-full md:w-auto" />
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <Label htmlFor="date-picker">Select Date</Label>
+        <Input
+          id="date-picker"
+          type="date"
+          value={date}
+          onChange={(event) => {
+            setDate(event.target.value);
+            setSelectedSlot(null);
+            setShowPaymentOptions(false);
+          }}
+          min={getTodayInClinicTimezone()}
+          className="w-full"
+        />
+      </div>
+
+      <div>
+        <h3 className="text-sm font-medium text-foreground">
+          Available Slots for{" "}
+          {date &&
+            formatCalendarDate(date, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            })}
+        </h3>
+
+        {loading ? (
+          <div className="mt-3 grid grid-cols-3 gap-2" aria-busy="true" aria-label="Loading slots">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
           </div>
-          <CardTitle>Available Slots for {date && formatCalendarDate(date, {
-            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-          })}</CardTitle>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-6">
-        {loading ? <div className="text-center py-8 space-y-4"><Skeleton className="h-12 w-12 rounded-full mx-auto" /><Skeleton className="h-4 w-48 mx-auto" /></div>
-          : slots.filter(isSlotBookable).length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-muted-foreground text-lg">No available slots for this date</p>
-            </div>
+        ) : bookable.length === 0 ? (
+          <p className="mt-3 rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            No open slots on this day. Try another date; most doctors open slots a week ahead.
+          </p>
+        ) : (
+          <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Open time slots">
+            {bookable.map((slot) => {
+              const active = selectedSlot === slot.id;
+              return (
+                <Button
+                  key={slot.id}
+                  onClick={() => {
+                    setSelectedSlot(slot.id);
+                    setShowPaymentOptions(false);
+                  }}
+                  disabled={booking}
+                  variant={active ? "default" : "outline"}
+                  aria-pressed={active}
+                  className="tabular-nums"
+                >
+                  {formatTime(slot.startTime, slot)}
+                </Button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {selectedSlot && (
+        <div className="space-y-4 rounded-lg border bg-muted/60 p-4">
+          <div>
+            <p className="text-sm text-muted-foreground">Selected Time</p>
+            <p className="text-lg font-semibold tabular-nums text-foreground">
+              {formatTime(selected?.startTime || "", selected, true)}
+            </p>
+            {checkoutProgressText && (
+              <p className="mt-1 text-sm font-medium text-primary" role="status">
+                {checkoutProgressText}
+              </p>
+            )}
+          </div>
+          {!showPaymentOptions ? (
+            <Button onClick={() => setShowPaymentOptions(true)} size="lg" disabled={booking} className="w-full">
+              Proceed to Book
+            </Button>
           ) : (
-            <div className="space-y-6">
-              <div>
-                <h3 className="text-xl font-semibold mb-3">Available Time Slots</h3>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                  {slots
-                    .filter(isSlotBookable)
-                    .map((slot) => (
-                      <Button
-                        key={slot.id}
-                        onClick={() => {
-                          setSelectedSlot(slot.id);
-                          setShowPaymentOptions(false);
-                        }}
-                        disabled={booking}
-                        variant={selectedSlot === slot.id ? 'default' : 'outline'}
-                        className={
-                          selectedSlot === slot.id
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-                            : 'border-green-300 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-500'
-                        }
-                      >
-                        {formatTime(slot.startTime, slot)}
-                      </Button>
-                    ))}
-                </div>
+            <div className="space-y-2">
+              <p className="text-sm text-muted-foreground">How would you like to pay?</p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button onClick={() => void handleOnlinePayment(selectedSlot)} disabled={booking} size="lg">
+                  {booking ? checkoutProgressText || "Booking..." : "Pay Online"}
+                </Button>
+                <Button onClick={() => void handleOfflineBooking(selectedSlot)} disabled={booking} size="lg" variant="outline">
+                  {booking ? checkoutProgressText || "Booking..." : "Pay at Clinic"}
+                </Button>
               </div>
-              {selectedSlot && (
-                <div className="pt-4 border-t space-y-4">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                      <p className="text-muted-foreground">Selected Time:</p>
-                      <p className="text-xl font-semibold">
-                        {formatTime(
-                          slots.find((slot) => slot.id === selectedSlot)?.startTime || '',
-                          slots.find((slot) => slot.id === selectedSlot),
-                          true
-                        )}
-                      </p>
-                      {checkoutProgressText && (
-                        <p className="text-sm font-medium text-blue-600 animate-pulse mt-1">
-                          {checkoutProgressText}
-                        </p>
-                      )}
-                    </div>
-                    {!showPaymentOptions ? (
-                      <Button onClick={() => setShowPaymentOptions(true)} size="lg" disabled={booking}>
-                        Proceed to Book
-                      </Button>
-                    ) : (
-                      <div className="flex flex-wrap gap-3">
-                        <Button onClick={() => void handleOnlinePayment(selectedSlot)} disabled={booking} size="lg" className="bg-purple-600 hover:bg-purple-700">
-                          {booking ? (checkoutProgressText || 'Booking...') : 'Pay Online'}
-                        </Button>
-                        <Button onClick={() => void handleOfflineBooking(selectedSlot)} disabled={booking} size="lg" className="bg-green-600 hover:bg-green-700">
-                          {booking ? (checkoutProgressText || 'Booking...') : 'Pay at Clinic'}
-                        </Button>
-                        <Button onClick={() => setShowPaymentOptions(false)} disabled={booking} variant="ghost" size="lg">
-                          Cancel
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              <div className="pt-4 border-t text-sm text-muted-foreground">
-                Slots are reserved for up to 10 minutes only upon proceeding to payment.
-              </div>
+              <Button onClick={() => setShowPaymentOptions(false)} disabled={booking} variant="ghost" size="sm" className="w-full">
+                Cancel
+              </Button>
             </div>
           )}
-        {error && <div className="mt-6 p-4 bg-destructive/10 border border-destructive text-destructive rounded-lg">{error}</div>}
-      </CardContent>
-    </Card>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="rounded-lg border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+          {error}
+        </div>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        When you continue to payment, the slot is held for you for up to 10 minutes.
+      </p>
+    </div>
   );
 }

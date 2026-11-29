@@ -24,7 +24,7 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
 
   if (isOnAssistantPage) return null;
 
-  const petBadgeLabel = role === "DOCTOR" ? "AI Copilot" : "Care Pet";
+  const petBadgeLabel = role === "DOCTOR" ? "AI Copilot" : "Care assistant";
 
   if (!isOpen) {
     return (
@@ -34,29 +34,17 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
           onClick={() => setIsOpen(true)}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          aria-label="Ask AI Assistant"
           data-testid="floating-ai-pet-trigger"
           className={cn(
-            "group relative flex items-center gap-2.5 rounded-full pl-2 pr-4 py-1.5",
-            "bg-slate-950/95 text-white backdrop-blur-md",
-            "border border-emerald-400/40 shadow-[0_10px_30px_-5px_rgba(16,185,129,0.45)]",
-            "hover:border-cyan-300/70 hover:shadow-[0_14px_36px_-4px_rgba(34,211,238,0.55)]",
-            "[@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.97] transition-[transform,border-color,box-shadow] duration-200 ease-out cursor-pointer"
+            "flex h-12 items-center gap-2 rounded-full pl-2 pr-4",
+            "bg-primary text-primary-foreground shadow-lg",
+            "transition-[transform,background-color] duration-150 ease-out hover:bg-primary/90 active:scale-[0.97]"
           )}
         >
-          <span className="relative flex items-center justify-center">
-            <AiPetIcon size="lg" mood={isHovered ? "excited" : "idle"} showGlow />
-            <span
-              aria-hidden="true"
-              className="absolute bottom-0.5 right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-950"
-            >
-              <span className="absolute inset-0 rounded-full bg-emerald-400 animate-ping motion-reduce:animate-none opacity-75" />
-            </span>
-          </span>
-
+          <AiPetIcon size="md" mood={isHovered ? "excited" : "idle"} inverted />
           <span className="flex flex-col items-start text-left leading-tight">
-            <span className="text-xs font-bold tracking-tight text-white">Ask AI</span>
-            <span className="text-[10px] font-medium text-emerald-300/90">{petBadgeLabel}</span>
+            <span className="text-sm font-semibold">Ask AI</span>
+            <span className="text-[11px] opacity-85">{petBadgeLabel}</span>
           </span>
         </button>
       </div>

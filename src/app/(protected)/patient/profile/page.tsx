@@ -198,7 +198,7 @@ export default function PatientProfilePage() {
 			router.push("/patient");
 		} catch (err: any) {
 			console.error("profile-save", err);
-			showToast.error(err?.message ?? "Something went wrong");
+			showToast.error(err?.message ?? "We could not save your changes. Try again in a moment.");
 		} finally {
 			setSaving(false);
 		}
@@ -220,8 +220,8 @@ export default function PatientProfilePage() {
 		<div className="min-h-screen bg-background px-4 py-10">
 			<div className="max-w-4xl mx-auto space-y-6">
 				<div className="flex flex-col gap-2">
-					<h1 className="text-3xl font-semibold">Your Profile</h1>
-					<p className="text-muted-foreground">Update your account and medical details</p>
+					<h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Your Profile</h1>
+					<p className="text-muted-foreground">Your contact details and the medical history your doctors see.</p>
 				</div>
 
 				<form onSubmit={handleSave} className="space-y-6">

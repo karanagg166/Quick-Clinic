@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import DoctorCard from "@/components/doctor/doctorCard";
 import type { Doctor } from "@/types/doctor";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import PageHeader from "@/components/general/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,8 +15,7 @@ import { showToast } from "@/lib/toast";
 
 
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ChevronDown, Navigation, Search } from "lucide-react";
 
 export default function FindDoctorsPage() {
   const [city, setCity] = useState("");
@@ -193,156 +194,198 @@ export default function FindDoctorsPage() {
   };
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild className="gap-1.5">
-          <Link href="/patient">
-            <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-          </Link>
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Find a doctor"
+        description="Search by name, specialty or city, or let us sort doctors by how far they are from you."
+        actions={
+          <Button onClick={handleNearbySearch} variant="outline" disabled={loading || requestingLocation}>
+            <Navigation aria-hidden="true" />
+            {requestingLocation ? "Getting your location..." : "Find doctors near me"}
+          </Button>
+        }
+      />
 
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Find Your Preferred Doctor</h1>
-        <p className="text-sm text-muted-foreground">Search and book appointments with qualified healthcare professionals</p>
-      </div>
-
-      {/* Search Filters */}
-      <Card className="border shadow-sm">
-        <CardHeader>
-          <CardTitle>Search Filters</CardTitle>
-        </CardHeader>
+      <Card>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Input
-              type="text"
-              placeholder="City"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-            />
-            <Input
-              type="text"
-              placeholder="State"
-              value={state}
-              onChange={(e) => setState(e.target.value)}
-            />
-            <Input
-              type="text"
-              placeholder="Doctor Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Select value={specialty} onValueChange={setSpecialty}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Specializations" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Specializations</SelectItem>
-                {specializations.map((spec) => (
-                  <SelectItem key={spec} value={spec}>
-                    {spec.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger>
-                <SelectValue placeholder="All Genders" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Genders</SelectItem>
-                <SelectItem value="MALE">Male</SelectItem>
-                <SelectItem value="FEMALE">Female</SelectItem>
-                <SelectItem value="BINARY">Other</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              type="number"
-              placeholder="Min Fees"
-              value={minFees}
-              onChange={(e) => setMinFees(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Max Fees"
-              value={maxFees}
-              onChange={(e) => setMaxFees(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Min Experience (years)"
-              value={minExperience}
-              onChange={(e) => setMinExperience(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Max Experience (years)"
-              value={maxExperience}
-              onChange={(e) => setMaxExperience(e.target.value)}
-            />
-            <Input
-              type="number"
-              placeholder="Age"
-              value={age}
-              onChange={(e) => setAge(e.target.value)}
-            />
-            <div className="flex gap-2 w-full col-span-1">
-              <Button
-                onClick={() => handleSearch()}
-                className="flex-1"
-                disabled={loading}
-              >
+          <form
+            className="space-y-5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSearch();
+            }}
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="doctor-name">Doctor Name</Label>
+              <Input
+                id="doctor-name"
+                type="text"
+                placeholder="For example, Mehta"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="specialty">Specialty</Label>
+              <Select value={specialty} onValueChange={setSpecialty}>
+                <SelectTrigger id="specialty" className="w-full">
+                  <SelectValue placeholder="All Specializations" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Specializations</SelectItem>
+                  {specializations.map((spec) => (
+                    <SelectItem key={spec} value={spec}>
+                      {spec.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="city">City</Label>
+              <Input
+                id="city"
+                type="text"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="state">State</Label>
+              <Input
+                id="state"
+                type="text"
+                value={state}
+                onChange={(e) => setState(e.target.value)}
+              />
+            </div>
+            </div>
+
+            <details className="group rounded-lg border bg-muted/50 open:bg-transparent" open={Boolean(gender !== "all" || minFees || maxFees || minExperience || maxExperience || age)}>
+              <summary className="flex h-11 cursor-pointer list-none items-center justify-between rounded-lg px-4 text-sm font-medium text-foreground marker:hidden">
+                More filters: fee, experience, gender, age
+                <ChevronDown className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <div className="grid grid-cols-1 gap-4 border-t p-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="gender">Gender</Label>
+              <Select value={gender} onValueChange={setGender}>
+                <SelectTrigger id="gender" className="w-full">
+                  <SelectValue placeholder="All Genders" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Genders</SelectItem>
+                  <SelectItem value="MALE">Male</SelectItem>
+                  <SelectItem value="FEMALE">Female</SelectItem>
+                  <SelectItem value="BINARY">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="min-fees">Min Fees (₹)</Label>
+              <Input
+                id="min-fees"
+                type="number"
+                value={minFees}
+                onChange={(e) => setMinFees(e.target.value)}
+                inputMode="numeric"
+                min={0}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="max-fees">Max Fees (₹)</Label>
+              <Input
+                id="max-fees"
+                type="number"
+                value={maxFees}
+                onChange={(e) => setMaxFees(e.target.value)}
+                inputMode="numeric"
+                min={0}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="age">Doctor's age</Label>
+              <Input
+                id="age"
+                type="number"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+                inputMode="numeric"
+                min={0}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="min-exp">Min Experience (years)</Label>
+              <Input
+                id="min-exp"
+                type="number"
+                value={minExperience}
+                onChange={(e) => setMinExperience(e.target.value)}
+                inputMode="numeric"
+                min={0}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="max-exp">Max Experience (years)</Label>
+              <Input
+                id="max-exp"
+                type="number"
+                value={maxExperience}
+                onChange={(e) => setMaxExperience(e.target.value)}
+                inputMode="numeric"
+                min={0}
+              />
+            </div>
+              </div>
+            </details>
+
+            <div className="flex flex-wrap gap-2">
+              <Button type="submit" disabled={loading}>
+                <Search aria-hidden="true" />
                 {loading ? "Searching..." : "Search"}
               </Button>
-              <Button
-                onClick={handleClear}
-                variant="outline"
-                disabled={loading}
-              >
+              <Button type="button" onClick={handleClear} variant="ghost" disabled={loading}>
                 Clear
               </Button>
             </div>
-            <Button
-              onClick={handleNearbySearch}
-              variant="secondary"
-              disabled={loading || requestingLocation}
-              className="w-full"
-            >
-              {requestingLocation ? "Getting your location..." : "Find doctors near me"}
-            </Button>
-          </div>
+          </form>
         </CardContent>
       </Card>
 
-      {/* Doctors List */}
-      <div>
+      <section aria-labelledby="results-heading" aria-busy={loading}>
         {distanceUnavailable && (
-          <Card className="mb-4 border-amber-300 bg-amber-50">
-            <CardContent className="p-4 text-sm text-amber-900">
-              Distance and travel time are unavailable. Showing doctors that match your filters instead.
-            </CardContent>
-          </Card>
+          <p role="status" className="mb-4 rounded-lg border border-warning-line bg-warning-soft p-3 text-sm text-warning">
+            Distance and travel time are unavailable right now. Showing doctors that match your filters instead.
+          </p>
         )}
+
         {loading && (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-64 w-full" />
-            <Skeleton className="h-64 w-full" />
-            <Skeleton className="h-64 w-full" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
+            <Skeleton className="h-64 w-full rounded-xl" />
           </div>
         )}
 
         {!loading && searched && doctors.length === 0 && (
-          <Card>
-            <CardContent className="p-6 text-center">
-              <p className="text-muted-foreground">No doctors found for the selected filters.</p>
-            </CardContent>
-          </Card>
+          <div className="rounded-xl border border-dashed p-8 text-center">
+            <p className="font-medium text-foreground">No doctors match these filters.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Try removing the fee or experience limits, or search a nearby city.</p>
+            <Button type="button" variant="outline" size="sm" className="mt-4" onClick={handleClear}>
+              Clear filters
+            </Button>
+          </div>
         )}
 
         {!loading && doctors.length > 0 && (
           <>
-            <h2 className="text-2xl font-semibold mb-4">Search Results</h2>
+            <h2 id="results-heading" className="mb-4 flex items-baseline gap-2 text-xl text-foreground">
+              Search Results
+              <span className="font-sans text-sm font-normal tabular-nums text-muted-foreground">
+                {doctors.length} {doctors.length === 1 ? "doctor" : "doctors"}
+              </span>
+            </h2>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {doctors.map((doctor) => (
                 <DoctorCard key={doctor.id} doctor={doctor} />
@@ -350,7 +393,7 @@ export default function FindDoctorsPage() {
             </div>
           </>
         )}
-      </div>
+      </section>
     </div>
   );
 }

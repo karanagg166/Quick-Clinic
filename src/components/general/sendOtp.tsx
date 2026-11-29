@@ -50,10 +50,10 @@ export function SendOtpForm({
   return (
     <form onSubmit={handleSendOtp} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           Email address
         </label>
-        <div className="w-full rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+        <div className="w-full rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground">
           {email || ""}
         </div>
       </div>
@@ -61,7 +61,7 @@ export function SendOtpForm({
       <button
         type="submit"
         disabled={loading || !email}
-        className="w-full rounded-md bg-blue-600 py-2 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full rounded-md bg-primary py-2 text-primary-foreground text-sm font-medium hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? "Sending OTP..." : "Send OTP"}
       </button>

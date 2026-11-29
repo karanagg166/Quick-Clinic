@@ -1,22 +1,39 @@
-import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Public_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import Watermark from "@/components/general/Watermark";
+import Providers from "@/components/general/Providers";
 import { BackendAvailabilityProvider } from "@/context/backend-availability-context";
 import { BackendStatusBanner } from "@/components/general/BackendStatusBanner";
 
-const ibmPlexSans = IBM_Plex_Sans({
-  weight: ["400", "500", "600", "700"],
+// UI text: Public Sans, a plain and very legible grotesque drawn for public services.
+const publicSans = Public_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-ibm-plex",
+  variable: "--font-public-sans",
 });
+
+// Page titles: Source Serif 4, a calm letterhead serif.
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  display: "swap",
+  variable: "--font-source-serif",
+});
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f9f7f1" },
+    { media: "(prefers-color-scheme: dark)", color: "#141b19" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://quick-clinic-nine.vercel.app"),
-  title: "QuickClinic - Modern Healthcare Platform",
-  description: "Connect with doctors, manage appointments, and access healthcare services seamlessly",
+  title: "Quick Clinic: book a doctor, keep your records together",
+  description:
+    "Find a doctor by specialty and distance, book a consultation slot, keep prescriptions and lab reports in one private place, and message your doctor after the visit.",
   authors: [{ name: "Karan Aggarwal" }, { name: "Harsh Mishra" }],
   creator: "Karan Aggarwal",
   publisher: "Quick Clinic",
@@ -28,13 +45,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={ibmPlexSans.variable} data-scroll-behavior="smooth">
-      <body className={`${ibmPlexSans.className} antialiased`}>
-        <BackendAvailabilityProvider>
-          {children}
-          <BackendStatusBanner />
-        </BackendAvailabilityProvider>
-        <Toaster />
+    <html
+      lang="en"
+      className={`${publicSans.variable} ${sourceSerif.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="font-sans antialiased">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-lg"
+        >
+          Skip to content
+        </a>
+        <Providers>
+          <BackendAvailabilityProvider>
+            {children}
+            <BackendStatusBanner />
+          </BackendAvailabilityProvider>
+          <Toaster />
+        </Providers>
         <Watermark />
         <div style={{ display: 'none' }} aria-hidden="true" data-author="Karan Aggarwal & Harsh Mishra">
           QuickClinic - Made by Karan Aggarwal & Harsh Mishra. All rights reserved.

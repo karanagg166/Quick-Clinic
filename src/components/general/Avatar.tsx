@@ -39,7 +39,7 @@ export default function Avatar({ src, name = "User", size = "md", className = ""
 
   if (validUrl && !hasError) {
     return (
-      <div className={`${sizeClass} rounded-full overflow-hidden bg-gray-200 flex-shrink-0 relative ${className}`}>
+      <div className={`${sizeClass} rounded-full overflow-hidden bg-muted flex-shrink-0 relative ${className}`}>
         <Image
           src={validUrl}
           alt={name}
@@ -55,7 +55,7 @@ export default function Avatar({ src, name = "User", size = "md", className = ""
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-semibold flex-shrink-0 ${className}`}
+      className={`${sizeClass} rounded-full flex items-center justify-center bg-accent text-accent-foreground font-semibold flex-shrink-0 ${className}`}
     >
       {initials}
     </div>

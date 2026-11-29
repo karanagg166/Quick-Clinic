@@ -3,12 +3,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Eye, EyeOff, UserPlus, Mail, Phone, MapPin, Lock, User } from "lucide-react";
+import { Eye, EyeOff, UserRound, Stethoscope, ShieldCheck } from "lucide-react";
 import { showToast } from "@/lib/toast";
 import type { UserDetail } from "@/types/common";
 import type { SignupFormData } from "@/types/auth";
@@ -155,88 +154,87 @@ export function SignupForm() {
         }
     };
 
+    const roles = [
+        { value: "PATIENT", label: "Patient", hint: "Book visits and keep records", icon: UserRound },
+        { value: "DOCTOR", label: "Doctor", hint: "Set hours and see patients", icon: Stethoscope },
+        { value: "ADMIN", label: "Admin", hint: "Run the clinic workspace", icon: ShieldCheck },
+    ] as const;
+
+    const sectionTitle = "font-sans text-sm font-semibold tracking-normal text-foreground";
+    const eyeButton =
+        "absolute right-0 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground";
+
     return (
-        <Card className="border shadow-lg backdrop-blur-sm bg-card/95">
-            <CardHeader className="text-center space-y-2">
-                <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                    <UserPlus className="w-8 h-8 text-primary" aria-hidden="true" />
-                </div>
-                <h1 className="text-3xl font-bold tracking-tight leading-none">Create Your Account</h1>
-            </CardHeader>
-            <CardContent>
-                <form onSubmit={handleSignup} className="flex flex-col gap-4" aria-label="signup form">
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="name" className="flex items-center gap-2">
-                            <User className="w-4 h-4" aria-hidden="true" />
-                            Full Name
-                        </Label>
+        <div>
+            <h1 className="text-3xl text-foreground">Create your account</h1>
+            <p className="mt-2 text-muted-foreground">
+                It takes about two minutes. We use your city and pincode to show doctors near you.
+            </p>
+
+            <form onSubmit={handleSignup} className="mt-8 flex flex-col gap-8" aria-label="signup form">
+                <fieldset>
+                    <legend className={sectionTitle}>I am signing up as</legend>
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                        {roles.map(({ value, label, hint, icon: Icon }) => {
+                            const checked = formData.role === value;
+                            return (
+                                <label
+                                    key={value}
+                                    className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-[border-color,background-color] duration-150 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/30 ${
+                                        checked ? "border-primary bg-accent" : "border-input bg-card hover:bg-muted"
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="role"
+                                        value={value}
+                                        checked={checked}
+                                        onChange={(e) => handleChange("role", e.target.value as any)}
+                                        required={value === "PATIENT"}
+                                        className="sr-only"
+                                    />
+                                    <Icon className={`mt-0.5 size-5 shrink-0 ${checked ? "text-primary" : "text-muted-foreground"}`} aria-hidden="true" />
+                                    <span>
+                                        <span className="block text-sm font-medium text-foreground">{label}</span>
+                                        <span className="block text-xs text-muted-foreground">{hint}</span>
+                                    </span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </fieldset>
+
+                <fieldset className="grid gap-4 sm:grid-cols-2">
+                    <legend className={`${sectionTitle} mb-3`}>About you</legend>
+                    <div className="flex flex-col gap-2 sm:col-span-2">
+                        <Label htmlFor="name">Full Name</Label>
                         <Input
                             id="name"
                             type="text"
-                            placeholder="Full Name"
+                            autoComplete="name"
+                            placeholder="As it should appear on prescriptions"
                             value={formData.name}
                             onChange={(e) => handleChange("name", e.target.value)}
                             required
                         />
                     </div>
-
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="age">Age</Label>
                         <Input
                             id="age"
                             type="number"
-                            placeholder="Age"
+                            inputMode="numeric"
+                            placeholder="In years"
                             value={formData.age}
                             onChange={(e) => handleChange("age", e.target.value)}
                             required
                             min={0}
                         />
                     </div>
-
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="address" className="flex items-center gap-2">
-                            <MapPin className="w-4 h-4" aria-hidden="true" />
-                            Full Address
-                        </Label>
-                        <Input
-                            id="address"
-                            type="text"
-                            placeholder="Full Address"
-                            value={formData.address}
-                            onChange={(e) => handleChange("address", e.target.value)}
-                            required
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="city">City</Label>
-                            <Input
-                                id="city"
-                                type="text"
-                                placeholder="City"
-                                value={formData.city}
-                                onChange={(e) => handleChange("city", e.target.value)}
-                                required
-                            />
-                        </div>
-                        <div className="flex flex-col gap-2">
-                            <Label htmlFor="state">State</Label>
-                            <Input
-                                id="state"
-                                type="text"
-                                placeholder="State"
-                                value={formData.state}
-                                onChange={(e) => handleChange("state", e.target.value)}
-                                required
-                            />
-                        </div>
-                    </div>
-
                     <div className="flex flex-col gap-2">
                         <Label htmlFor="gender">Gender</Label>
                         <Select value={formData.gender} onValueChange={(value) => handleChange("gender", value as any)} required>
-                            <SelectTrigger id="gender">
+                            <SelectTrigger id="gender" className="w-full">
                                 <SelectValue placeholder="Select gender" />
                             </SelectTrigger>
                             <SelectContent>
@@ -246,99 +244,96 @@ export function SignupForm() {
                             </SelectContent>
                         </Select>
                     </div>
+                </fieldset>
 
+                <fieldset className="grid gap-4 sm:grid-cols-2">
+                    <legend className={`${sectionTitle} mb-3`}>How we reach you</legend>
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="email" className="flex items-center gap-2">
-                            <Mail className="w-4 h-4" aria-hidden="true" />
-                            Email
-                        </Label>
+                        <Label htmlFor="email">Email</Label>
                         <Input
                             id="email"
                             type="email"
-                            placeholder="Email"
+                            autoComplete="email"
+                            placeholder="you@example.com"
                             value={formData.email}
                             onChange={(e) => handleChange("email", e.target.value)}
                             required
                         />
                     </div>
-
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="phone" className="flex items-center gap-2">
-                            <Phone className="w-4 h-4" aria-hidden="true" />
-                            Mobile Number
-                        </Label>
+                        <Label htmlFor="phone">Mobile Number</Label>
                         <Input
                             id="phone"
                             type="tel"
-                            placeholder="Mobile Number"
+                            autoComplete="tel"
+                            placeholder="10-digit mobile number"
                             value={formData.phoneNo}
                             onChange={(e) => handleChange("phoneNo", e.target.value)}
                             required
                         />
                     </div>
+                </fieldset>
 
-                    <div className="flex flex-col gap-2">
+                <fieldset className="grid gap-4 sm:grid-cols-6">
+                    <legend className={`${sectionTitle} mb-3`}>Address</legend>
+                    <div className="flex flex-col gap-2 sm:col-span-6">
+                        <Label htmlFor="address">Full Address</Label>
+                        <Input
+                            id="address"
+                            type="text"
+                            autoComplete="street-address"
+                            placeholder="House, street and area"
+                            value={formData.address}
+                            onChange={(e) => handleChange("address", e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="flex flex-col gap-2 sm:col-span-2">
+                        <Label htmlFor="city">City</Label>
+                        <Input
+                            id="city"
+                            type="text"
+                            autoComplete="address-level2"
+                            value={formData.city}
+                            onChange={(e) => handleChange("city", e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="flex flex-col gap-2 sm:col-span-2">
+                        <Label htmlFor="state">State</Label>
+                        <Input
+                            id="state"
+                            type="text"
+                            autoComplete="address-level1"
+                            value={formData.state}
+                            onChange={(e) => handleChange("state", e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="flex flex-col gap-2 sm:col-span-2">
                         <Label htmlFor="pinCode">Pincode</Label>
                         <Input
                             id="pinCode"
                             type="text"
-                            placeholder="Pincode"
+                            inputMode="numeric"
+                            autoComplete="postal-code"
+                            placeholder="6 digits"
                             value={formData.pinCode}
                             onChange={(e) => handleChange("pinCode", e.target.value)}
                             required
                         />
                     </div>
+                </fieldset>
 
+                <fieldset className="grid gap-4 sm:grid-cols-2">
+                    <legend className={`${sectionTitle} mb-3`}>Password</legend>
                     <div className="flex flex-col gap-2">
-                        <Label>Role</Label>
-                        <div className="flex items-center gap-6">
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value="PATIENT"
-                                    checked={formData.role === "PATIENT"}
-                                    onChange={(e) => handleChange("role", e.target.value as any)}
-                                    required
-                                    className="w-4 h-4"
-                                />
-                                <span>Patient</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value="DOCTOR"
-                                    checked={formData.role === "DOCTOR"}
-                                    onChange={(e) => handleChange("role", e.target.value as any)}
-                                    className="w-4 h-4"
-                                />
-                                <span>Doctor</span>
-                            </label>
-                            <label className="flex items-center gap-2 cursor-pointer">
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value="ADMIN"
-                                    checked={formData.role === "ADMIN"}
-                                    onChange={(e) => handleChange("role", e.target.value as any)}
-                                    className="w-4 h-4"
-                                />
-                                <span>Admin</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                        <Label htmlFor="password" className="flex items-center gap-2">
-                            <Lock className="w-4 h-4" aria-hidden="true" />
-                            Password
-                        </Label>
+                        <Label htmlFor="password">Password</Label>
                         <div className="relative">
                             <Input
                                 id="password"
                                 type={showPassword ? "text" : "password"}
-                                placeholder="Password"
+                                autoComplete="new-password"
                                 value={formData.password}
                                 onChange={(e) => handleChange("password", e.target.value)}
                                 required
@@ -347,24 +342,20 @@ export function SignupForm() {
                             <button
                                 type="button"
                                 onClick={() => setShowPassword(!showPassword)}
-                                className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                                className={eyeButton}
                                 aria-label={showPassword ? "Hide password" : "Show password"}
                             >
-                                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                                {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
                             </button>
                         </div>
                     </div>
-
                     <div className="flex flex-col gap-2">
-                        <Label htmlFor="confirmPassword" className="flex items-center gap-2">
-                            <Lock className="w-4 h-4" aria-hidden="true" />
-                            Confirm Password
-                        </Label>
+                        <Label htmlFor="confirmPassword">Confirm Password</Label>
                         <div className="relative">
                             <Input
                                 id="confirmPassword"
                                 type={showConfirmPassword ? "text" : "password"}
-                                placeholder="Confirm Password"
+                                autoComplete="new-password"
                                 value={formData.confirmPassword}
                                 onChange={(e) => handleChange("confirmPassword", e.target.value)}
                                 required
@@ -373,43 +364,27 @@ export function SignupForm() {
                             <button
                                 type="button"
                                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                                aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                                className={eyeButton}
+                                aria-label={showConfirmPassword ? "Hide confirmed password" : "Show confirmed password"}
                             >
-                                {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                                {showConfirmPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
                             </button>
                         </div>
                     </div>
+                </fieldset>
 
-                    <div>
-                        <Button
-                            type="submit"
-                            size="lg"
-                            className="w-full mt-3 group"
-                            disabled={loading}
-                        >
-                            {loading ? (
-                                "Creating..."
-                            ) : (
-                                <>
-                                    <UserPlus className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" aria-hidden="true" />
-                                    Create Account
-                                </>
-                            )}
-                        </Button>
-                    </div>
-                </form>
-
-                <p className="text-center mt-5 text-sm text-muted-foreground">
-                    Already have an account?{" "}
-                    <Link
-                        href="/auth/login"
-                        className="font-semibold text-primary underline-offset-4 hover:underline"
-                    >
-                        Login
-                    </Link>
-                </p>
-            </CardContent>
-        </Card>
+                <div className="flex flex-col-reverse gap-4 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-muted-foreground">
+                        Already have an account?{" "}
+                        <Link href="/auth/login" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
+                            Login
+                        </Link>
+                    </p>
+                    <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={loading}>
+                        {loading ? "Creating your account..." : "Create Account"}
+                    </Button>
+                </div>
+            </form>
+        </div>
     );
 }

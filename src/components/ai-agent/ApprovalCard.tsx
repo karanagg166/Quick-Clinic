@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  CheckCircle2,
-  Clock,
-  Loader2,
-  ShieldAlert,
-  ShieldCheck,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, Clock, Loader2, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +64,7 @@ export function ApprovalCard({
   const statusBadge = (() => {
     if (isFailed) {
       return (
-        <Badge className="bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-100">
+        <Badge variant="destructive">
           <XCircle className="w-3 h-3" />
           Execution Failed
         </Badge>
@@ -79,7 +72,7 @@ export function ApprovalCard({
     }
     if (approval.status === "APPROVED") {
       return (
-        <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100">
+        <Badge variant="success">
           <CheckCircle2 className="w-3 h-3" />
           Approved
         </Badge>
@@ -87,7 +80,7 @@ export function ApprovalCard({
     }
     if (approval.status === "REJECTED") {
       return (
-        <Badge className="bg-rose-100 text-rose-800 border-rose-200 hover:bg-rose-100">
+        <Badge variant="destructive">
           <XCircle className="w-3 h-3" />
           Rejected
         </Badge>
@@ -106,8 +99,8 @@ export function ApprovalCard({
         variant="outline"
         className={cn(
           isHighRisk
-            ? "bg-rose-50 text-rose-700 border-rose-200"
-            : "bg-amber-50 text-amber-800 border-amber-200"
+            ? "bg-danger-soft text-danger border-danger-line"
+            : "bg-warning-soft text-warning border-warning-line"
         )}
       >
         <ShieldAlert className="w-3 h-3" />
@@ -124,14 +117,14 @@ export function ApprovalCard({
       className={cn(
         "rounded-xl border p-4 space-y-3 transition-colors",
         isFailed
-          ? "bg-rose-50/40 border-rose-200"
+          ? "bg-danger-soft border-danger-line"
           : approval.status === "APPROVED"
-          ? "bg-emerald-50/40 border-emerald-200"
+          ? "bg-success-soft border-success-line"
           : approval.status === "REJECTED"
-          ? "bg-rose-50/40 border-rose-200"
+          ? "bg-danger-soft border-danger-line"
           : isHighRisk
-          ? "bg-rose-50/30 border-rose-200"
-          : "bg-amber-50/40 border-amber-200"
+          ? "bg-danger-soft border-danger-line"
+          : "bg-warning-soft border-warning-line"
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -139,7 +132,7 @@ export function ApprovalCard({
           <div className="flex flex-wrap items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
             <h4 className="text-sm font-semibold text-foreground">{approval.title}</h4>
-            <Badge variant="outline" className="font-mono text-[10px] px-1.5 py-0">
+            <Badge variant="outline" className="font-mono text-[11px] px-1.5 py-0">
               {approval.actionType}
             </Badge>
           </div>
@@ -197,11 +190,10 @@ export function ApprovalCard({
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="destructive-outline"
               size="sm"
               disabled={isProcessing}
               onClick={() => onDecide(approval.approvalId, "REJECTED", decisionNote)}
-              className="text-rose-700 border-rose-200 hover:bg-rose-50 hover:text-rose-800"
             >
               {isProcessing ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

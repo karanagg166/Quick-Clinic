@@ -18,9 +18,9 @@ export function MedicalRecordAccessDenied({ reason }: MedicalRecordAccessDeniedP
         </Link>
       </Button>
 
-      <Card className="border-rose-200 dark:border-rose-900 bg-rose-50/50 dark:bg-rose-950/20">
+      <Card className="border-danger-line bg-danger-soft">
         <CardContent className="p-8 text-center space-y-4">
-          <div className="w-14 h-14 rounded-full bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 rounded-full bg-danger-soft text-danger flex items-center justify-center mx-auto">
             <ShieldAlert className="w-7 h-7" />
           </div>
           <h2 className="text-xl font-bold text-foreground">Medical Records Access Denied</h2>

@@ -54,23 +54,23 @@ export function VerifyOtpForm({
   return (
     <form onSubmit={handleVerifyOtp} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label className="block text-sm font-medium text-foreground mb-1">
           OTP Code
         </label>
-        <input
+        <input aria-label="Enter 6-digit OTP"
           type="text"
           placeholder="Enter 6-digit OTP"
           value={code}
           onChange={(e) => setCode(e.target.value)}
           required
-          className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full rounded-md border border-border px-3 py-2 text-sm tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-success/30"
         />
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-green-600 py-2 text-white text-sm font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full rounded-md bg-success py-2 text-success-foreground text-sm font-medium hover:bg-success/90 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? "Verifying OTP..." : "Verify OTP"}
       </button>
