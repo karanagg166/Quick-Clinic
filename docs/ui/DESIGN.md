@@ -70,7 +70,13 @@ Tailwind's 4px scale. Page container comes from the layout (`max-w-7xl`, `px-4 s
 - `EmptyState`: icon, title, one sentence that says what to do next, optional action. It draws no
   box of its own.
 - `LoadingSpinner label="Loading your appointments"`: always say what is loading.
-- `AppTopBar` / `AppSidebar`: the signed-in shell.
+- `DetailList`: label/value pairs on detail pages; empty values are skipped.
+- `ConversationList`: the ruled list of chat threads.
+- `AppTopBar` / `AppSidebar` / `PublicHeader`: the signed-in and public shells.
+
+## Screenshots
+
+`docs/ui/before/` and `docs/ui/after/` hold the same pages before and after this pass (1440px wide unless the file name says 390).
 
 ## Copy
 
