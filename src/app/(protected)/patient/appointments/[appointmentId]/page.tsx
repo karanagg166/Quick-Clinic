@@ -8,8 +8,14 @@ import type { AppointmentDetail } from '@/types/common';
 import { showToast } from '@/lib/toast';
 
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import PageHeader from '@/components/general/PageHeader';
+import StatusBadge from '@/components/general/StatusBadge';
+import DetailList from '@/components/general/DetailList';
+import { doctorDisplayName, formatRupees } from '@/lib/utils';
 import {
   DEFAULT_CLINIC_TIMEZONE,
   formatAppointmentDate,
@@ -33,7 +39,7 @@ export default function AppointmentPage() {
     useEffect(() => {
         const fetchAppointment = async () => {
             if (!patientId) {
-                setError('Patient not identified');
+                setError('We could not find your patient profile. Sign out and sign in again.');
                 setLoading(false);
                 return;
             }
@@ -41,11 +47,11 @@ export default function AppointmentPage() {
                 setLoading(true);
                 setError(null);
                 const res = await fetch(`/api/patients/${patientId}/appointments/${appointmentId}`);
-                if (!res.ok) throw new Error('Failed to fetch appointment');
+                if (!res.ok) throw new Error('We could not load this appointment. Refresh the page to try again.');
                 const data: AppointmentDetail = await res.json();
                 setAppointment(data);
             } catch (e: any) {
-                setError(e?.message || 'Something went wrong');
+                setError(e?.message || 'We could not load this appointment.');
             } finally {
                 setLoading(false);
             }
@@ -53,26 +59,32 @@ export default function AppointmentPage() {
         fetchAppointment();
     }, [appointmentId, patientId]);
 
+    const backLink = (
+        <Button variant="ghost" size="sm" asChild className="-ml-3">
+            <Link href="/patient/appointments">
+                <ArrowLeft aria-hidden="true" /> Back to Appointments
+            </Link>
+        </Button>
+    );
+
     if (loading) {
         return (
-            <div className="p-4 sm:p-6 max-w-4xl mx-auto">
-                <p className="text-muted-foreground">Loading appointment...</p>
+            <div className="space-y-6" aria-busy="true">
+                <Skeleton className="h-8 w-64" />
+                <Skeleton className="h-48 w-full" />
+                <Skeleton className="h-40 w-full" />
             </div>
         );
     }
 
-    if (error) {
+    if (error || !appointment) {
         return (
-            <div className="p-4 sm:p-6 max-w-4xl mx-auto">
-                <p className="text-destructive">{error}</p>
-            </div>
-        );
-    }
-
-    if (!appointment) {
-        return (
-            <div className="p-4 sm:p-6 max-w-4xl mx-auto">
-                <p className="text-muted-foreground">No appointment details available.</p>
+            <div className="max-w-2xl">
+                <PageHeader back={backLink} title="Appointment Details" />
+                <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger-line bg-danger-soft p-4 text-sm text-danger">
+                    <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    <p>{error || 'This appointment could not be found. It may have been removed.'}</p>
+                </div>
             </div>
         );
     }
@@ -81,7 +93,7 @@ export default function AppointmentPage() {
 
     const handleCancelAppointment = async () => {
         if (!patientId || cancelling || !appointmentId) return;
-        if (!confirm('Are you sure you want to cancel this appointment? If paid online, a refund will be processed.')) {
+        if (!confirm('Cancel this appointment? If you paid online, the fee is refunded to the same payment method.')) {
             return;
         }
 
@@ -100,8 +112,8 @@ export default function AppointmentPage() {
             const data = await res.json();
             showToast.success(
                 data.refundProcessed
-                    ? 'Appointment cancelled successfully. Refund will be processed to your payment method.'
-                    : 'Appointment cancelled successfully.'
+                    ? 'Appointment cancelled. Your refund is on its way to the original payment method.'
+                    : 'Appointment cancelled.'
             );
             setAppointment((prev) => prev ? { ...prev, status: 'CANCELLED' } : null);
         } catch (e: any) {
@@ -155,98 +167,70 @@ export default function AppointmentPage() {
         }
     };
 
+    const legacy = isLegacySlot(appointment.slot);
+    const dateText = formatAppointmentDate(appointment.slot.startTime || appointment.slot.date, DEFAULT_CLINIC_TIMEZONE, { isLegacy: legacy });
+    const startText = formatAppointmentTime(appointment.slot.startTime, DEFAULT_CLINIC_TIMEZONE, { includeTimezone: true, isLegacy: legacy });
+    const endText = formatAppointmentTime(appointment.slot.endTime, DEFAULT_CLINIC_TIMEZONE, { includeTimezone: true, isLegacy: legacy });
+    const doctor = appointment.doctor;
+
     return (
-        <div className="p-4 sm:p-6 max-w-4xl mx-auto space-y-6">
-            <div className="flex items-center justify-between">
-                <Button variant="ghost" size="sm" asChild className="gap-1.5">
-                    <Link href="/patient/appointments">
-                        <ArrowLeft className="w-4 h-4" /> Back to Appointments
-                    </Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                    <Link href="/patient">Dashboard</Link>
-                </Button>
-            </div>
+        <div className="max-w-4xl space-y-6">
+            <PageHeader
+                back={backLink}
+                title={doctorDisplayName(doctor.user.name)}
+                description={`${dateText}, ${startText}`}
+                actions={<StatusBadge status={appointment.status.toLowerCase()} />}
+            />
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Appointment Details</h1>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">Appointment Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <DetailList
+                        items={[
+                            { label: 'Date', value: dateText },
+                            { label: 'Time', value: <span className="tabular-nums">{startText} to {endText}</span> },
+                            { label: 'Payment', value: appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)' },
+                            { label: 'Consultation Mode', value: appointment.isAppointmentOffline ? 'In-Clinic (Offline)' : 'Video / Online' },
+                            { label: 'Booked At', value: new Date(appointment.bookedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) },
+                            { label: 'Transaction ID', value: appointment.transactionId ? <span className="font-mono text-xs">{appointment.transactionId}</span> : null },
+                            { label: 'Notes', value: appointment.notes, wide: true },
+                        ]}
+                    />
+                    <div className="flex flex-wrap gap-2 border-t pt-5">
+                        <Button type="button" onClick={startConversation} disabled={startingChat}>
+                            <MessageCircle aria-hidden="true" />
+                            {startingChat ? 'Opening chat...' : 'Start conversation with doctor'}
+                        </Button>
+                        {canCancel && (
+                            <Button type="button" variant="destructive-outline" onClick={handleCancelAppointment} disabled={cancelling}>
+                                {cancelling ? 'Cancelling...' : 'Cancel Appointment'}
+                            </Button>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
 
-            {/* Appointment Core Info */}
-            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-foreground mb-4">Appointment Information</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p><span className="font-semibold">Status:</span> <span className={`px-2 py-1 rounded text-white ${appointment.status === 'CONFIRMED' ? 'bg-success' : appointment.status === 'PENDING' ? 'bg-warning' : appointment.status === 'CANCELLED' || appointment.status === 'EXPIRED' ? 'bg-danger' : 'bg-primary'}`}>{appointment.status}</span></p>
-                    <p><span className="font-semibold">Booked At:</span> {new Date(appointment.bookedAt).toLocaleString()}</p>
-                    <p><span className="font-semibold">Payment:</span> <span className="font-medium text-foreground">{appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)'}</span></p>
-                    <p><span className="font-semibold">Consultation Mode:</span> <span className="font-medium text-foreground">{appointment.isAppointmentOffline ? '🏥 In-Clinic (Offline)' : '💻 Video / Online'}</span></p>
-                    {appointment.transactionId && <p><span className="font-semibold">Transaction ID:</span> {appointment.transactionId}</p>}
-                    {appointment.notes && <p className="col-span-full"><span className="font-semibold">Notes:</span> {appointment.notes}</p>}
-                </div>
-                <div className="mt-6 flex flex-wrap gap-3 pt-4 border-t">
-                    <button
-                        type="button"
-                        onClick={startConversation}
-                        disabled={startingChat}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md shadow hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
-                    >
-                        {startingChat ? 'Starting...' : '💬 Start conversation with doctor'}
-                    </button>
-                    {canCancel && (
-                        <button
-                            type="button"
-                            onClick={handleCancelAppointment}
-                            disabled={cancelling}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-danger text-danger-foreground font-medium rounded-md shadow hover:bg-danger/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
-                        >
-                            {cancelling ? 'Cancelling...' : '🔴 Cancel Appointment'}
-                        </button>
-                    )}
-                </div>
-            </div>
-
-            {/* Slot / Time Info */}
-            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-foreground mb-4">Appointment Slot</h2>
-                <div className="grid grid-cols-2 gap-4">
-                    <p>
-                        <span className="font-semibold">Date:</span>{" "}
-                        {formatAppointmentDate(appointment.slot.startTime || appointment.slot.date, DEFAULT_CLINIC_TIMEZONE, {
-                            isLegacy: isLegacySlot(appointment.slot),
-                        })}
-                    </p>
-                    <p>
-                        <span className="font-semibold">Start Time:</span>{" "}
-                        {formatAppointmentTime(appointment.slot.startTime, DEFAULT_CLINIC_TIMEZONE, {
-                            includeTimezone: true,
-                            isLegacy: isLegacySlot(appointment.slot),
-                        })}
-                    </p>
-                    <p>
-                        <span className="font-semibold">End Time:</span>{" "}
-                        {formatAppointmentTime(appointment.slot.endTime, DEFAULT_CLINIC_TIMEZONE, {
-                            includeTimezone: true,
-                            isLegacy: isLegacySlot(appointment.slot),
-                        })}
-                    </p>
-                    <p><span className="font-semibold">Slot Status:</span> {appointment.slot.status}</p>
-                </div>
-            </div>
-
-            {/* Doctor Info */}
-            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-foreground mb-4">Doctor Information</h2>
-                <div className="grid grid-cols-2 gap-4">
-                    <p><span className="font-semibold">Name:</span> Dr. {appointment.doctor.user.name}</p>
-                    <p><span className="font-semibold">Email:</span> {appointment.doctor.user.email}</p>
-                    <p><span className="font-semibold">Phone:</span> {appointment.doctor.user.phoneNo}</p>
-                    <p><span className="font-semibold">Specialty:</span> {appointment.doctor.specialty}</p>
-                    <p><span className="font-semibold">Experience:</span> {appointment.doctor.experience} years</p>
-                    <p><span className="font-semibold">Fees:</span> ₹{appointment.doctor.fees}</p>
-                    <p><span className="font-semibold">Address:</span> {appointment.doctor.user.address}</p>
-                    <p><span className="font-semibold">City:</span> {appointment.doctor.user.city}, {appointment.doctor.user.state}</p>
-                    <p><span className="font-semibold">Qualifications:</span> {appointment.doctor.qualifications.join(', ')}</p>
-                </div>
-            </div>
-
+            <Card>
+                <CardHeader>
+                    <CardTitle className="text-lg">Doctor Information</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <DetailList
+                        items={[
+                            { label: 'Name', value: doctorDisplayName(doctor.user.name) },
+                            { label: 'Specialty', value: doctor.specialty },
+                            { label: 'Experience', value: `${doctor.experience} years` },
+                            { label: 'Consultation fee', value: formatRupees(doctor.fees) },
+                            { label: 'Qualifications', value: doctor.qualifications?.join(', ') },
+                            { label: 'Email', value: doctor.user.email },
+                            { label: 'Phone', value: doctor.user.phoneNo },
+                            { label: 'Clinic address', value: [doctor.user.address, doctor.user.city, doctor.user.state].filter(Boolean).join(', '), wide: true },
+                        ]}
+                    />
+                </CardContent>
+            </Card>
         </div>
     );
 }

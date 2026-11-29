@@ -18,7 +18,7 @@ const menuItems: SidebarItem[] = [
 export default function AdminSidebar({ isSidebarOpen, setSidebarOpen }: AdminSidebarProps) {
     return (
         <AppSidebar
-            title="Admin Console"
+            title="Admin Portal"
             subtitle="Clinic operations"
             items={menuItems}
             rootHref="/admin"
