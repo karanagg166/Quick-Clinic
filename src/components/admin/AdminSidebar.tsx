@@ -19,7 +19,7 @@ export default function AdminSidebar({ isSidebarOpen, setSidebarOpen }: AdminSid
     return (
         <AppSidebar
             title="Admin Portal"
-            subtitle="Clinic operations"
+            subtitle="System Management"
             items={menuItems}
             rootHref="/admin"
             isSidebarOpen={isSidebarOpen}
