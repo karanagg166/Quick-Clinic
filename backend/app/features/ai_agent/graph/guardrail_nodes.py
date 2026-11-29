@@ -1,5 +1,6 @@
 """LangGraph boundaries for input, routing, caching and output."""
 
+import asyncio
 import html
 import json
 import logging
@@ -24,20 +25,49 @@ CacheLookup = Callable[[AgentState], Awaitable[dict]]
 CacheSave = Callable[[AgentState, str], Awaitable[None]]
 
 
+async def _speculative_vector(task: asyncio.Task | None, use: bool) -> list[float] | None:
+    if task is None:
+        return None
+    if not use:
+        task.cancel()
+        return None
+    from ..models.budget import CloudUnavailable
+
+    try:
+        return await task
+    except CloudUnavailable:
+        return None
+
+
 def input_guardrail_node(cloud: FreeCloud | None = None):
     async def node(state: AgentState):
         last = state["messages"][-1] if state["messages"] else None
         value = last.content if isinstance(last, HumanMessage) and isinstance(last.content, str) else ""
         canonical = public_query(value)
-        verdict = await guard_input(
-            value, classifier=cloud if canonical else None, cloud_required=cloud is not None,
-            safety=cloud if canonical and hasattr(cloud, "classify_json") else None, cloud_text=canonical,
+        # Canonical text is application-owned and egress-approved whatever the verdict, so its
+        # embedding runs concurrently with the hosted guard instead of after it.
+        speculative = (
+            asyncio.create_task(cloud.embed(canonical))
+            if canonical and cloud is not None and hasattr(cloud, "embed") else None
         )
+        try:
+            verdict = await guard_input(
+                value, classifier=cloud if canonical else None, cloud_required=cloud is not None,
+                safety=cloud if canonical and hasattr(cloud, "classify_json") else None, cloud_text=canonical,
+            )
+        except BaseException:
+            if speculative is not None:
+                speculative.cancel()
+            raise
+        vector = await _speculative_vector(speculative, verdict.action == "allow" and not verdict.has_pii)
         logger.info("ai_input_guardrail", extra={
             "reason_code": verdict.reason_code, "guardrail_degraded": verdict.degraded,
             "has_pii": verdict.has_pii, "risk_score": verdict.risk_score,
         })
-        result: dict[str, Any] = {"input_guardrail": asdict(verdict), "query_vector": None, "cache_status": "bypassed"}
+        result: dict[str, Any] = {
+            "input_guardrail": asdict(verdict), "query_vector": vector, "cache_status": "bypassed",
+            "embedding_attempted": speculative is not None,
+        }
         if verdict.action != "reject":
             facts = AgentSessionFacts.model_validate(state.get("session_facts", {}))
             facts.apply_user_input(verdict.redacted_input)
@@ -59,8 +89,11 @@ def semantic_route_node(cloud: FreeCloud | None = None, cache_lookup: CacheLooku
     async def node(state: AgentState):
         verdict = InputGuardrailDecision(**state["input_guardrail"])
         canonical = public_query(verdict.redacted_input)
-        vector = None
-        if cloud is not None and canonical and verdict.action == "allow" and not verdict.has_pii:
+        vector = state.get("query_vector") if verdict.action == "allow" and not verdict.has_pii else None
+        if (
+            vector is None and not state.get("embedding_attempted")
+            and cloud is not None and canonical and verdict.action == "allow" and not verdict.has_pii
+        ):
             try:
                 vector = await cloud.embed(canonical)
             except CloudUnavailable:

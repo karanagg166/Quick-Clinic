@@ -101,6 +101,17 @@ def get_fallback_model(
     return BindableFallbackChatModel(models, loaded_names)
 
 
+PUBLIC_POLICY = (
+    "Provide public Quick-Clinic navigation help only. Patients use the dashboard to browse doctors, "
+    "manage appointments and upload documents. Do not infer clinic policies, prices or contact details. "
+    "Refer clinical questions to a clinician. Do not claim any action has been taken."
+)
+GREETING = (
+    "Hello! I can help you find a doctor, manage appointments or upload documents in Quick-Clinic. "
+    "What would you like to do?"
+)
+
+
 class PublicClinicModel:
     """Use free-tier generation for approved public questions without any tool or history data."""
 
@@ -124,11 +135,10 @@ class PublicClinicModel:
         query = public_query(last.content) if isinstance(last, HumanMessage) and isinstance(last.content, str) else None
         if query is None:
             return AIMessage(content=HANDOFF)
-        policy = (
-            "Provide public Quick-Clinic navigation help only. Patients use the dashboard to browse doctors, "
-            "manage appointments and upload documents. Do not infer clinic policies, prices or contact details. "
-            "Refer clinical questions to a clinician. Do not claim any action has been taken."
-        )
+        if query == "Hello":
+            # A bare greeting carries no question: answer it without a hosted call.
+            return AIMessage(content=GREETING)
+        policy = PUBLIC_POLICY
         models = tier_models(self.cloud.settings, tier)
         if self.provider == "groq":
             models = tuple(sorted(models, key=lambda item: item[0] != "groq"))
