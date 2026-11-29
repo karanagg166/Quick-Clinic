@@ -72,8 +72,8 @@ export default function PatientAppointmentsPage() {
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Your Appointments</h1>
-        <p className="text-sm text-muted-foreground">View and manage your appointments</p>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Your Appointments</h1>
+        <p className="text-sm text-muted-foreground">Your upcoming and past visits. Open one to see details or message the doctor.</p>
       </div>
 
       {/* Filters */}

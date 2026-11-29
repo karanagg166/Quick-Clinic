@@ -147,7 +147,7 @@ export default function DoctorLeaveHistory() {
         </Button>
       </div>
 
-      <h1 className="text-2xl font-bold">Leave History</h1>
+      <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Leave History</h1>
 
       {/* Optional filter form */}
       <form onSubmit={handleSearch} className="mb-8 space-y-4">

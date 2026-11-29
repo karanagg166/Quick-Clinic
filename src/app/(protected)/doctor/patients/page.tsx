@@ -142,10 +142,7 @@ export default function DoctorPatientsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <Users className="w-7 h-7 text-primary" />
-            My Patients Directory
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">My Patients</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Access your patient profiles, clinical history, known allergies, medications, and interaction logs.
           </p>

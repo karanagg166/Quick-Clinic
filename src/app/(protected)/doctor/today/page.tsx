@@ -157,9 +157,7 @@ export default function DoctorTodayAppointmentsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-card p-6 rounded-xl border shadow-xs">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-              Day Schedule & Consultations
-            </h1>
+            <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Today</h1>
             {isToday && (
               <Badge variant="default" className="bg-success text-success-foreground gap-1 text-xs">
                 <Sparkles className="w-3 h-3" /> Today

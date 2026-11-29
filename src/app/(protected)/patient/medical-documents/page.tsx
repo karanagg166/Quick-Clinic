@@ -278,9 +278,7 @@ export default function MedicalDocumentsPage() {
               <FolderOpen className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-                Medical Documents
-              </h1>
+              <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Medical Documents</h1>
             </div>
           </div>
           <p className="text-sm text-muted-foreground mt-1.5 max-w-2xl">

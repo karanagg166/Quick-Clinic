@@ -163,9 +163,7 @@ export default function UploadMedicalDocumentPage() {
             <Upload className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              Upload Medical Document
-            </h1>
+            <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Upload Medical Document</h1>
           </div>
         </div>
         <p className="text-sm text-muted-foreground mt-1.5">

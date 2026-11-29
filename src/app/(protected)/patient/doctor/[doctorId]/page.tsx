@@ -194,7 +194,7 @@ export default function DoctorDetails() {
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
                 <Avatar src={doctor.profileImageUrl} name={doctor.name || "Doctor"} size="xl" />
                 <div className="min-w-0 flex-1">
-                  <h1 className="text-2xl text-foreground sm:text-3xl">{name}</h1>
+                  <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">{name}</h1>
                   <p className="mt-1 text-muted-foreground">{doctor.specialty}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                     <StarRow value={rating.average} />
