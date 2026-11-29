@@ -51,29 +51,29 @@ export default function DoctorDashboard() {
       label: "Today's Appointments", 
       value: loading ? "--" : statsData?.todayAppointments.toString() || "0", 
       icon: CalendarDays, 
-      bgColor: "bg-blue-50", 
-      textColor: "text-blue-600" 
+      bgColor: "bg-accent", 
+      textColor: "text-primary" 
     },
     { 
       label: "Active Patients", 
       value: loading ? "--" : statsData?.activePatients.toString() || "0", 
       icon: Users, 
-      bgColor: "bg-emerald-50", 
-      textColor: "text-emerald-600" 
+      bgColor: "bg-success-soft", 
+      textColor: "text-success" 
     },
     { 
       label: "Pending Consults", 
       value: loading ? "--" : statsData?.pendingConsults.toString() || "0", 
       icon: Clock3, 
-      bgColor: "bg-amber-50", 
-      textColor: "text-amber-600" 
+      bgColor: "bg-warning-soft", 
+      textColor: "text-warning" 
     },
     { 
       label: "This Month's Earnings", 
       value: loading ? "--" : `₹${statsData?.monthlyEarnings.toLocaleString() || "0"}`, 
       icon: Wallet, 
-      bgColor: "bg-indigo-50", 
-      textColor: "text-indigo-600" 
+      bgColor: "bg-accent", 
+      textColor: "text-primary" 
     },
   ];
 
@@ -178,10 +178,10 @@ export default function DoctorDashboard() {
             </CardHeader>
             <CardContent className="space-y-2">
               {[
-                { href: "/doctor/schedule", icon: CalendarDays, title: "Manage schedule", desc: "Update availability and slots", color: "text-blue-600" },
-                { href: "/doctor/leave/apply", icon: Clock3, title: "Request leave", desc: "Plan time off", color: "text-amber-600" },
-                { href: "/doctor/earnings", icon: Wallet, title: "Earnings", desc: "Track payouts and history", color: "text-indigo-600" },
-                { href: "/doctor/assistant", icon: AiPetIcon, title: "AI Copilot", desc: "Inspect schedule & staged actions", color: "text-emerald-600" },
+                { href: "/doctor/schedule", icon: CalendarDays, title: "Manage schedule", desc: "Update availability and slots", color: "text-primary" },
+                { href: "/doctor/leave/apply", icon: Clock3, title: "Request leave", desc: "Plan time off", color: "text-warning" },
+                { href: "/doctor/earnings", icon: Wallet, title: "Earnings", desc: "Track payouts and history", color: "text-primary" },
+                { href: "/doctor/assistant", icon: AiPetIcon, title: "AI Copilot", desc: "Inspect schedule & staged actions", color: "text-success" },
               ].map((action, index) => (
                 <motion.div
                   key={action.href}

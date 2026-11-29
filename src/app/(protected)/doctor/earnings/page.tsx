@@ -308,7 +308,7 @@ export default function DoctorEarnings() {
       <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />
 
       {/* Balance Card */}
-      <Card className="border shadow-sm bg-gradient-to-r from-green-50 to-blue-50">
+      <Card className="border shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Wallet className="w-5 h-5" />
@@ -321,7 +321,7 @@ export default function DoctorEarnings() {
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-3xl sm:text-4xl font-bold text-green-700">
+                <p className="text-3xl sm:text-4xl font-bold text-success">
                   ₹{balance !== null ? balance.toFixed(2) : '0.00'}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
@@ -338,7 +338,7 @@ export default function DoctorEarnings() {
                   }
                 }}
                 disabled={!balance || balance < 100}
-                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
+                className="bg-success hover:bg-success/90 w-full sm:w-auto"
               >
                 <ArrowDownCircle className="w-4 h-4 mr-2" />
                 Withdraw
@@ -400,7 +400,7 @@ export default function DoctorEarnings() {
 
           {/* Bank Details Form */}
           {showBankForm && (
-            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-gray-50">
+            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-muted">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="bankName">Bank Name *</Label>

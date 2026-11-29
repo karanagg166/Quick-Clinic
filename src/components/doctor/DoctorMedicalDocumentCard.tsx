@@ -56,13 +56,13 @@ export function DoctorMedicalDocumentCard({
   const getTypeBadgeVariant = (type: string) => {
     switch (type) {
       case "LAB_REPORT":
-        return "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 border-blue-200 dark:border-blue-900";
+        return "bg-accent text-primary border-primary/30";
       case "PRESCRIPTION":
-        return "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900";
+        return "bg-success-soft text-success border-success-line";
       case "RADIOLOGY_SCAN":
-        return "bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400 border-purple-200 dark:border-purple-900";
+        return "bg-info-soft text-info border-info-line";
       case "DISCHARGE_SUMMARY":
-        return "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 border-amber-200 dark:border-amber-900";
+        return "bg-warning-soft text-warning border-warning-line";
       default:
         return "bg-muted text-muted-foreground border-border";
     }
@@ -77,8 +77,8 @@ export function DoctorMedicalDocumentCard({
           <div className="flex items-center gap-2.5 min-w-0">
             <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
               isPdf
-                ? "bg-rose-50 text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"
-                : "bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400"
+                ? "bg-danger-soft text-danger"
+                : "bg-accent text-primary"
             }`}>
               {isPdf ? <FileText className="w-5 h-5" /> : <FileSpreadsheet className="w-5 h-5" />}
             </div>

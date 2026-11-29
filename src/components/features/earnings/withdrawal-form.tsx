@@ -12,7 +12,7 @@ export default function WithdrawalForm({
   onCancel: () => void;
 }) {
   return (
-    <div className="mt-4 p-4 border rounded-lg space-y-4 bg-gray-50">
+    <div className="mt-4 p-4 border rounded-lg space-y-4 bg-muted">
       <div>
         <Label htmlFor="withdrawalAmount">Withdrawal Amount (₹) *</Label>
         <Input

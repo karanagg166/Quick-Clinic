@@ -75,7 +75,7 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
                     </Link>
                     <Link
                         href="/patient/assistant"
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft border border-success-line text-sm font-semibold text-success hover:bg-success-soft transition-colors"
                     >
                         <AiPetIcon size="xs" />
                         <span>AI Assistant</span>
@@ -89,7 +89,7 @@ export default function PatientNavbar({ isSidebarOpen, setSidebarOpen }: Patient
                 <Link
                     href="/patient/assistant"
                     aria-label="Ask AI Assistant"
-                    className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+                    className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success-soft border border-success-line text-xs font-semibold text-success hover:bg-success-soft transition-colors"
                 >
                     <AiPetIcon size="xs" />
                     <span className="hidden sm:inline">Ask AI</span>

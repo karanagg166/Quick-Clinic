@@ -121,12 +121,12 @@ interface MonthDayItem {
 }
 
 const statusTone: Record<SlotStatus, { bg: string; text: string; border: string }> = {
-  AVAILABLE: { bg: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400", text: "text-emerald-600", border: "border-emerald-200 dark:border-emerald-800" },
-  HELD: { bg: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400", text: "text-amber-600", border: "border-amber-200 dark:border-amber-800" },
-  BOOKED: { bg: "bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400", text: "text-blue-600", border: "border-blue-200 dark:border-blue-800" },
-  UNAVAILABLE: { bg: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300", text: "text-slate-500", border: "border-slate-200 dark:border-slate-700" },
-  CANCELLED: { bg: "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400", text: "text-rose-600", border: "border-rose-200 dark:border-rose-800" },
-  ON_LEAVE: { bg: "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400", text: "text-purple-600", border: "border-purple-200 dark:border-purple-800" },
+  AVAILABLE: { bg: "bg-success-soft text-success", text: "text-success", border: "border-success-line" },
+  HELD: { bg: "bg-warning-soft text-warning", text: "text-warning", border: "border-warning-line" },
+  BOOKED: { bg: "bg-accent text-primary", text: "text-primary", border: "border-primary/30" },
+  UNAVAILABLE: { bg: "bg-muted text-foreground", text: "text-muted-foreground", border: "border-border" },
+  CANCELLED: { bg: "bg-danger-soft text-danger", text: "text-danger", border: "border-danger-line" },
+  ON_LEAVE: { bg: "bg-info-soft text-info", text: "text-info", border: "border-info-line" },
 };
 
 function formatTime(dateStr: string) {
@@ -514,7 +514,7 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Booked Appointments</p>
-                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                   </div>
                   <p className="text-2xl font-bold text-foreground mt-2">
                     {dayMetrics.bookedCount + dayMetrics.heldCount}
@@ -529,9 +529,9 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Free Time Available</p>
-                    <Clock className="w-4 h-4 text-emerald-500" />
+                    <Clock className="w-4 h-4 text-success" />
                   </div>
-                  <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+                  <p className="text-2xl font-bold text-success mt-2">
                     {formatMinutesToHours(dayMetrics.freeMinutes)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -544,7 +544,7 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Working Hours</p>
-                    <CalendarDays className="w-4 h-4 text-slate-400" />
+                    <CalendarDays className="w-4 h-4 text-muted-foreground" />
                   </div>
                   <p className="text-2xl font-bold text-foreground mt-2">
                     {formatMinutesToHours(dayMetrics.totalWorkingMinutes)}
@@ -583,7 +583,7 @@ export default function DoctorSchedulePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                     <span>Booked Appointments Today</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -591,7 +591,7 @@ export default function DoctorSchedulePage() {
                   </CardDescription>
                 </div>
                 {bookedSlots.length > 0 && (
-                  <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 font-bold">
+                  <Badge variant="secondary" className="bg-accent text-primary font-bold">
                     {bookedSlots.length} Booked
                   </Badge>
                 )}
@@ -605,12 +605,12 @@ export default function DoctorSchedulePage() {
                   <Skeleton className="h-16 w-full rounded-xl" />
                 </div>
               ) : bookedSlots.length === 0 ? (
-                <div className="py-8 text-center bg-emerald-50/40 dark:bg-emerald-950/15 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40">
-                  <Sparkles className="w-8 h-8 mx-auto text-emerald-500 mb-2 opacity-80" />
-                  <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                <div className="py-8 text-center bg-success-soft rounded-xl border border-success-line">
+                  <Sparkles className="w-8 h-8 mx-auto text-success mb-2 opacity-80" />
+                  <p className="text-sm font-bold text-success">
                     Free Whole Day
                   </p>
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
+                  <p className="text-xs text-success mt-1">
                     No patient appointments are booked for this date. All working hours are open as free slots.
                   </p>
                 </div>
@@ -623,7 +623,7 @@ export default function DoctorSchedulePage() {
                     return (
                       <div
                         key={slot.id}
-                        className="p-3.5 rounded-xl border bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/70 flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs"
+                        className="p-3.5 rounded-xl border bg-accent border-primary/30 flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -635,8 +635,8 @@ export default function DoctorSchedulePage() {
                                 variant="secondary"
                                 className={`text-[10px] uppercase font-bold px-2 py-0.2 rounded-md ${
                                   isHeld
-                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
-                                    : "bg-blue-200 text-blue-900 dark:bg-blue-900 dark:text-blue-200"
+                                    ? "bg-warning-soft text-warning"
+                                    : "bg-accent text-primary"
                                 }`}
                               >
                                 {isHeld ? "Held" : "Confirmed"}
@@ -668,7 +668,7 @@ export default function DoctorSchedulePage() {
                         </div>
 
                         {slot.appointment && (
-                          <div className="pt-2 border-t border-blue-200/60 dark:border-blue-800/40 flex justify-end">
+                          <div className="pt-2 border-t border-primary/30 flex justify-end">
                             <Link
                               href={`/doctor/appointments/${slot.appointment.id}`}
                               className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
@@ -692,7 +692,7 @@ export default function DoctorSchedulePage() {
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-emerald-500" />
+                    <Clock className="w-4 h-4 text-success" />
                     <span>Free Time Slots (Open for Consultations)</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -700,7 +700,7 @@ export default function DoctorSchedulePage() {
                   </CardDescription>
                 </div>
                 {dayMetrics && (
-                  <Badge variant="outline" className="text-xs font-semibold text-emerald-600 border-emerald-200">
+                  <Badge variant="outline" className="text-xs font-semibold text-success border-success-line">
                     {formatMinutesToHours(dayMetrics.freeMinutes)} Free Time
                   </Badge>
                 )}
@@ -722,10 +722,10 @@ export default function DoctorSchedulePage() {
                   {freeBlocks.map((block, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="p-3.5 rounded-xl border border-success-line bg-success-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-2.5 h-8 rounded-full bg-emerald-500 shrink-0" />
+                        <div className="w-2.5 h-8 rounded-full bg-success shrink-0" />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-foreground">
@@ -733,7 +733,7 @@ export default function DoctorSchedulePage() {
                             </span>
                             <Badge
                               variant="secondary"
-                              className="text-[10px] uppercase font-bold px-2 py-0.2 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                              className="text-[10px] uppercase font-bold px-2 py-0.2 rounded-md bg-success-soft text-success"
                             >
                               Free Time
                             </Badge>
@@ -744,7 +744,7 @@ export default function DoctorSchedulePage() {
                         </div>
                       </div>
 
-                      <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold self-start sm:self-auto">
+                      <span className="text-xs text-success font-semibold self-start sm:self-auto">
                         Available for Patient Bookings
                       </span>
                     </div>
@@ -818,7 +818,7 @@ export default function DoctorSchedulePage() {
                 <div className="flex items-center gap-4">
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground">Total Free Slots</p>
-                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-lg font-bold text-success">
                       {weekMetrics.totalAvailable} slots
                     </p>
                   </div>
@@ -837,7 +837,7 @@ export default function DoctorSchedulePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-3">
             {loading ? (
               Array.from({ length: 7 }).map((_, i) => (
-                <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+                <Skeleton key={i} className="h-64 w-full rounded-xl" />
               ))
             ) : weekDays.length === 0 ? (
               <div className="col-span-full text-center py-10 text-muted-foreground">
@@ -874,7 +874,7 @@ export default function DoctorSchedulePage() {
                       <div className="space-y-2 text-xs">
                         {isFreeWholeDay ? (
                           <div className="py-2 text-center">
-                            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 text-[10px] font-bold">
+                            <Badge variant="secondary" className="bg-success-soft text-success text-[10px] font-bold">
                               Free Whole Day
                             </Badge>
                             <p className="text-[11px] text-muted-foreground mt-1">
@@ -885,13 +885,13 @@ export default function DoctorSchedulePage() {
                           <>
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground">Appointments:</span>
-                              <span className="font-bold text-blue-600 dark:text-blue-400">
+                              <span className="font-bold text-primary">
                                 {dayItem.bookedCount}
                               </span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground">Free Slots:</span>
-                              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="font-bold text-success">
                                 {dayItem.availableCount}
                               </span>
                             </div>
@@ -944,15 +944,15 @@ export default function DoctorSchedulePage() {
               {/* Legend */}
               <div className="flex items-center gap-3 text-xs flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-success" />
                   <span className="text-muted-foreground">Free Whole Day</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
                   <span className="text-muted-foreground">Booked Appointments</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-info" />
                   <span className="text-muted-foreground">On Leave</span>
                 </div>
               </div>
@@ -1004,10 +1004,10 @@ export default function DoctorSchedulePage() {
                             isToday
                               ? "bg-primary/5 border-primary/70 dark:bg-primary/10 ring-1 ring-primary/40"
                               : isLeave
-                              ? "bg-purple-50/80 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800"
+                              ? "bg-info-soft border-info-line"
                               : isBooked
-                              ? "bg-blue-50/60 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800"
-                              : "bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/70 dark:border-emerald-800/60"
+                              ? "bg-accent border-primary/30"
+                              : "bg-success-soft border-success-line"
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -1021,21 +1021,21 @@ export default function DoctorSchedulePage() {
                             {isLeave ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200 border-none font-bold"
+                                className="text-[9px] px-1.5 py-0 bg-info-soft text-info border-none font-bold"
                               >
                                 Leave
                               </Badge>
                             ) : isBooked ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 border-none font-bold"
+                                className="text-[9px] px-1.5 py-0 bg-accent text-primary border-none font-bold"
                               >
                                 {dayItem.bookedCount} Booked
                               </Badge>
                             ) : (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border-none font-bold"
+                                className="text-[9px] px-1.5 py-0 bg-success-soft text-success border-none font-bold"
                               >
                                 Free Whole Day
                               </Badge>
@@ -1044,12 +1044,12 @@ export default function DoctorSchedulePage() {
 
                           <div className="space-y-0.5 text-[11px] font-medium">
                             {isLeave ? (
-                              <p className="text-purple-700 dark:text-purple-300 text-[10px] font-semibold">
+                              <p className="text-info text-[10px] font-semibold">
                                 On Leave
                               </p>
                             ) : isBooked ? (
                               <div>
-                                <p className="text-blue-700 dark:text-blue-300 font-bold truncate">
+                                <p className="text-primary font-bold truncate">
                                   {dayItem.bookedCount} Appointment{dayItem.bookedCount > 1 ? "s" : ""}
                                 </p>
                                 {dayItem.availableCount > 0 && (
@@ -1059,7 +1059,7 @@ export default function DoctorSchedulePage() {
                                 )}
                               </div>
                             ) : (
-                              <p className="text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
+                              <p className="text-success text-[10px] font-semibold">
                                 {dayItem.availableCount > 0
                                   ? `${dayItem.availableCount} Free Slots`
                                   : "Whole Day Free"}
@@ -1096,8 +1096,8 @@ export default function DoctorSchedulePage() {
               </div>
 
               {activeSlot.appointment && (
-                <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 space-y-1.5 text-xs">
-                  <p className="font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
+                <div className="p-3 rounded-xl bg-accent border border-primary/30 space-y-1.5 text-xs">
+                  <p className="font-bold text-primary flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" />
                     <span>Patient Consultation</span>
                   </p>

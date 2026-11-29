@@ -80,20 +80,20 @@ export default function AvatarUploader({ userId, initialUrl }: Props) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4">
-        <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200 flex-shrink-0">
+        <div className="w-20 h-20 rounded-full overflow-hidden bg-muted border-2 border-border flex-shrink-0">
           {previewUrl ? (
             <Image src={previewUrl} alt="avatar" width={80} height={80} className="object-cover w-full h-full" />
           ) : (
-            <div className="flex items-center justify-center w-full h-full text-xs text-gray-500">No Avatar</div>
+            <div className="flex items-center justify-center w-full h-full text-xs text-muted-foreground">No Avatar</div>
           )}
         </div>
         <div className="flex-1">
-          <label className="text-xs font-semibold text-gray-500 ml-1 uppercase">Profile Picture</label>
+          <label className="text-xs font-semibold text-muted-foreground ml-1 uppercase">Profile Picture</label>
           <div className="mt-1 flex gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 transition"
+              className="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm hover:bg-primary/90 transition"
             >
               Choose File
             </button>
@@ -102,14 +102,14 @@ export default function AvatarUploader({ userId, initialUrl }: Props) {
                 type="button"
                 onClick={handleUpload}
                 disabled={uploading}
-                className="bg-green-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-green-700 transition disabled:opacity-50"
+                className="bg-success text-success-foreground px-4 py-2 rounded-lg text-sm hover:bg-success/90 transition disabled:opacity-50"
               >
                 {uploading ? 'Uploading...' : 'Upload'}
               </button>
             )}
           </div>
           {selectedFile && (
-            <p className="text-xs text-gray-600 mt-1">{selectedFile.name}</p>
+            <p className="text-xs text-muted-foreground mt-1">{selectedFile.name}</p>
           )}
           <input
             ref={fileInputRef}
@@ -123,7 +123,7 @@ export default function AvatarUploader({ userId, initialUrl }: Props) {
 
      
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-danger">{error}</p>}
     </div>
   );
 }

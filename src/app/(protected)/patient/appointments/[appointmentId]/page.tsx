@@ -168,16 +168,16 @@ export default function AppointmentPage() {
                 </Button>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Appointment Details</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground">Appointment Details</h1>
 
             {/* Appointment Core Info */}
-            <div className="bg-white rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-gray-800 mb-4">Appointment Information</h2>
+            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Appointment Information</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <p><span className="font-semibold">Status:</span> <span className={`px-2 py-1 rounded text-white ${appointment.status === 'CONFIRMED' ? 'bg-green-500' : appointment.status === 'PENDING' ? 'bg-yellow-500' : appointment.status === 'CANCELLED' || appointment.status === 'EXPIRED' ? 'bg-red-500' : 'bg-blue-500'}`}>{appointment.status}</span></p>
+                    <p><span className="font-semibold">Status:</span> <span className={`px-2 py-1 rounded text-white ${appointment.status === 'CONFIRMED' ? 'bg-success' : appointment.status === 'PENDING' ? 'bg-warning' : appointment.status === 'CANCELLED' || appointment.status === 'EXPIRED' ? 'bg-danger' : 'bg-primary'}`}>{appointment.status}</span></p>
                     <p><span className="font-semibold">Booked At:</span> {new Date(appointment.bookedAt).toLocaleString()}</p>
-                    <p><span className="font-semibold">Payment:</span> <span className="font-medium text-gray-700">{appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)'}</span></p>
-                    <p><span className="font-semibold">Consultation Mode:</span> <span className="font-medium text-gray-700">{appointment.isAppointmentOffline ? '🏥 In-Clinic (Offline)' : '💻 Video / Online'}</span></p>
+                    <p><span className="font-semibold">Payment:</span> <span className="font-medium text-foreground">{appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)'}</span></p>
+                    <p><span className="font-semibold">Consultation Mode:</span> <span className="font-medium text-foreground">{appointment.isAppointmentOffline ? '🏥 In-Clinic (Offline)' : '💻 Video / Online'}</span></p>
                     {appointment.transactionId && <p><span className="font-semibold">Transaction ID:</span> {appointment.transactionId}</p>}
                     {appointment.notes && <p className="col-span-full"><span className="font-semibold">Notes:</span> {appointment.notes}</p>}
                 </div>
@@ -186,7 +186,7 @@ export default function AppointmentPage() {
                         type="button"
                         onClick={startConversation}
                         disabled={startingChat}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-md shadow hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md shadow hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
                     >
                         {startingChat ? 'Starting...' : '💬 Start conversation with doctor'}
                     </button>
@@ -195,7 +195,7 @@ export default function AppointmentPage() {
                             type="button"
                             onClick={handleCancelAppointment}
                             disabled={cancelling}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 text-white font-medium rounded-md shadow hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed transition"
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-danger text-danger-foreground font-medium rounded-md shadow hover:bg-danger/90 disabled:opacity-60 disabled:cursor-not-allowed transition"
                         >
                             {cancelling ? 'Cancelling...' : '🔴 Cancel Appointment'}
                         </button>
@@ -204,8 +204,8 @@ export default function AppointmentPage() {
             </div>
 
             {/* Slot / Time Info */}
-            <div className="bg-white rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-gray-800 mb-4">Appointment Slot</h2>
+            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Appointment Slot</h2>
                 <div className="grid grid-cols-2 gap-4">
                     <p>
                         <span className="font-semibold">Date:</span>{" "}
@@ -232,8 +232,8 @@ export default function AppointmentPage() {
             </div>
 
             {/* Doctor Info */}
-            <div className="bg-white rounded-lg shadow-md border p-6 mb-6">
-                <h2 className="text-xl font-semibold text-gray-800 mb-4">Doctor Information</h2>
+            <div className="bg-card rounded-lg shadow-md border p-6 mb-6">
+                <h2 className="text-xl font-semibold text-foreground mb-4">Doctor Information</h2>
                 <div className="grid grid-cols-2 gap-4">
                     <p><span className="font-semibold">Name:</span> Dr. {appointment.doctor.user.name}</p>
                     <p><span className="font-semibold">Email:</span> {appointment.doctor.user.email}</p>

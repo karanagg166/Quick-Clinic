@@ -83,7 +83,7 @@ export function AgentThreadSidebar({
                       {thread.messageCount === 1 ? "msg" : "msgs"}
                     </span>
                     {thread.pendingApprovals > 0 && (
-                      <span className="text-amber-700 font-medium">
+                      <span className="text-warning font-medium">
                         {thread.pendingApprovals} pending
                       </span>
                     )}
@@ -106,20 +106,20 @@ export function AgentThreadSidebar({
 
       <div className="border-t p-3 space-y-2 bg-muted/30 text-[11px] text-muted-foreground">
         <p className="font-semibold text-foreground flex items-center gap-1.5">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+          <ShieldCheck className="w-3.5 h-3.5 text-success" />
           Action Safeguards
         </p>
         <ul className="space-y-1">
           <li>
-            <span className="font-medium text-emerald-700">Read-only:</span>{" "}
+            <span className="font-medium text-success">Read-only:</span>{" "}
             Schedule &amp; document lookups run automatically.
           </li>
           <li>
-            <span className="font-medium text-amber-700">Approval:</span>{" "}
+            <span className="font-medium text-warning">Approval:</span>{" "}
             Mutating actions require sign-off (10m TTL).
           </li>
           <li>
-            <span className="font-medium text-rose-700">Clinical:</span>{" "}
+            <span className="font-medium text-danger">Clinical:</span>{" "}
             Documents are restricted to authorized doctors.
           </li>
         </ul>

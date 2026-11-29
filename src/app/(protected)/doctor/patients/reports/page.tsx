@@ -116,13 +116,13 @@ function DoctorPatientReportsContent() {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "COMPLETED":
-        return "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300";
+        return "bg-success-soft text-success";
       case "CONFIRMED":
-        return "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300";
+        return "bg-accent text-primary";
       case "CANCELLED":
-        return "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300";
+        return "bg-danger-soft text-danger";
       case "NO_SHOW":
-        return "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300";
+        return "bg-warning-soft text-warning";
       default:
         return "bg-muted text-muted-foreground";
     }
@@ -161,7 +161,7 @@ function DoctorPatientReportsContent() {
           {selectedPatient && (
             <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs font-semibold shadow-xs">
               <Link href={`/doctor/patients/${selectedPatient.id}/medical-documents`}>
-                <FileCheck2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Medical Documents
+                <FileCheck2 className="w-3.5 h-3.5 text-success" /> Medical Documents
               </Link>
             </Button>
           )}
@@ -249,7 +249,7 @@ function DoctorPatientReportsContent() {
                         <div className="flex items-center justify-between gap-1">
                           <p className="font-semibold text-xs truncate">{p.name}</p>
                           {pHasAllergies && (
-                            <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="Allergy Alert" />
+                            <span className="w-2 h-2 rounded-full bg-danger shrink-0" title="Allergy Alert" />
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate">{p.email}</p>
@@ -268,7 +268,7 @@ function DoctorPatientReportsContent() {
         {/* Right Column: Full Clinical Report Card */}
         <div className="lg:col-span-8 space-y-6">
           {!selectedPatient ? (
-            <Card className="rounded-2xl border-dashed">
+            <Card className="rounded-xl border-dashed">
               <CardContent className="p-12 text-center space-y-3">
                 <FileText className="w-12 h-12 text-muted-foreground mx-auto" />
                 <h3 className="text-base font-semibold text-foreground">No Patient Selected</h3>
@@ -278,9 +278,9 @@ function DoctorPatientReportsContent() {
               </CardContent>
             </Card>
           ) : (
-            <Card className="border shadow-md rounded-2xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
+            <Card className="border shadow-md rounded-xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
               {/* Report Header / Clinic Branding */}
-              <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="from-primary/10 via-primary/5 to-transparent p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <Building2 className="w-6 h-6 text-primary" />
@@ -350,23 +350,23 @@ function DoctorPatientReportsContent() {
 
                 {/* Known Allergies Alert Banner */}
                 {hasAllergies ? (
-                  <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-start gap-3">
-                    <ShieldAlert className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                  <div className="p-4 rounded-xl bg-danger-soft border border-danger-line flex items-start gap-3">
+                    <ShieldAlert className="w-5 h-5 text-danger shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-xs text-rose-800 dark:text-rose-200">
+                      <h4 className="font-bold text-xs text-danger">
                         CRITICAL MEDICAL ALERT: KNOWN ALLERGIES
                       </h4>
-                      <p className="text-xs text-rose-700 dark:text-rose-300 mt-1 font-semibold">
+                      <p className="text-xs text-danger mt-1 font-semibold">
                         {allergiesStr}
                       </p>
-                      <p className="text-[10px] text-rose-600/80 dark:text-rose-400/80 mt-0.5">
+                      <p className="text-[10px] text-danger mt-0.5">
                         Verify allergy interactions before prescribing or administering medication.
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2.5 text-xs text-emerald-800 dark:text-emerald-300 font-medium">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <div className="p-3 rounded-xl bg-success-soft border border-success-line flex items-center gap-2.5 text-xs text-success font-medium">
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     No critical allergies or drug adverse reactions reported by patient.
                   </div>
                 )}
@@ -375,7 +375,7 @@ function DoctorPatientReportsContent() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 rounded-xl border bg-card space-y-2">
                     <h4 className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <HeartPulse className="w-4 h-4 text-rose-500" /> Medical History & Chronic Conditions
+                      <HeartPulse className="w-4 h-4 text-danger" /> Medical History & Chronic Conditions
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {medHistoryStr}
@@ -384,7 +384,7 @@ function DoctorPatientReportsContent() {
 
                   <div className="p-4 rounded-xl border bg-card space-y-2">
                     <h4 className="font-bold text-xs text-foreground flex items-center gap-1.5">
-                      <Pill className="w-4 h-4 text-purple-500" /> Active Medications & Prescriptions
+                      <Pill className="w-4 h-4 text-info" /> Active Medications & Prescriptions
                     </h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       {currentMedsStr}

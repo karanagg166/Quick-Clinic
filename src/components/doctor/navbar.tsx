@@ -129,7 +129,7 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
 
           <Link
             href="/doctor/assistant"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-soft border border-success-line text-sm font-semibold text-success hover:bg-success-soft transition-colors"
           >
             <AiPetIcon size="xs" />
             <span>AI Copilot</span>
@@ -152,7 +152,7 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
         <Link
           href="/doctor/assistant"
           aria-label="Ask AI Copilot"
-          className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+          className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success-soft border border-success-line text-xs font-semibold text-success hover:bg-success-soft transition-colors"
         >
           <AiPetIcon size="xs" />
           <span className="hidden sm:inline">Ask AI</span>
@@ -161,9 +161,9 @@ export default function DoctorNavbar({ isSidebarOpen, setSidebarOpen }: DoctorNa
         {/* Balance Display */}
         {doctorId && (
           <Link href="/doctor/earnings">
-            <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-emerald-500/10 hover:bg-emerald-500/15 rounded-lg transition-colors border border-emerald-500/25">
-              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-              <span className="text-xs sm:text-sm font-semibold text-emerald-700 dark:text-emerald-300 tabular-nums">
+            <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 bg-success-soft hover:bg-success-soft rounded-lg transition-colors border border-success-line">
+              <Wallet className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-success" aria-hidden="true" />
+              <span className="text-xs sm:text-sm font-semibold text-success tabular-nums">
                 {loadingBalance ? (
                   '...'
                 ) : (

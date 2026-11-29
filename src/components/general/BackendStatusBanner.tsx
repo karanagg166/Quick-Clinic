@@ -26,17 +26,17 @@ export function BackendStatusBanner() {
     >
       <div className="flex items-start gap-3">
         {isWaking && (
-          <div className="mt-0.5 rounded-full bg-amber-500/10 p-1 text-amber-600 dark:text-amber-400">
+          <div className="mt-0.5 rounded-full bg-warning-soft p-1 text-warning">
             <Loader2 className="h-4 w-4 animate-spin" />
           </div>
         )}
         {isDegraded && (
-          <div className="mt-0.5 rounded-full bg-amber-500/10 p-1 text-amber-600 dark:text-amber-400">
+          <div className="mt-0.5 rounded-full bg-warning-soft p-1 text-warning">
             <AlertTriangle className="h-4 w-4" />
           </div>
         )}
         {isOffline && (
-          <div className="mt-0.5 rounded-full bg-red-500/10 p-1 text-red-600 dark:text-red-400">
+          <div className="mt-0.5 rounded-full bg-danger-soft p-1 text-danger">
             <WifiOff className="h-4 w-4" />
           </div>
         )}

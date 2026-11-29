@@ -40,7 +40,7 @@ export function AdminStats({ totalUsers, totalAppointments, loading = false }: A
                     <BarChart3 className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold text-emerald-600">Operational</div>
+                    <div className="text-2xl font-bold text-success">Operational</div>
                     <p className="text-xs text-muted-foreground">Core services active</p>
                 </CardContent>
             </Card>

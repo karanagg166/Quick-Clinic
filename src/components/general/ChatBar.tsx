@@ -167,13 +167,13 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
 
         if (isCancelAction) {
           buttonVariant = 'destructive';
-          buttonClass = 'bg-red-600 hover:bg-red-700 text-white';
+          buttonClass = 'bg-danger hover:bg-danger/90 text-danger-foreground';
         } else if (isReviewAction) {
-          buttonClass = 'bg-amber-600 hover:bg-amber-700 text-white';
+          buttonClass = 'bg-warning hover:bg-warning/90 text-warning-foreground';
         } else if (isFindOrBookAction) {
-          buttonClass = 'bg-teal-600 hover:bg-teal-700 text-white';
+          buttonClass = 'bg-success hover:bg-success/90 text-success-foreground';
         } else if (isMe) {
-          buttonClass = 'bg-white text-gray-900 hover:bg-gray-100';
+          buttonClass = 'bg-card text-foreground hover:bg-muted';
         }
 
         elements.push(
@@ -261,7 +261,7 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
             href={route}
             className={`inline-flex items-center gap-1 font-semibold underline underline-offset-2 px-1.5 py-0.5 rounded text-xs transition-colors ${
               isMe
-                ? 'bg-white/20 text-white hover:bg-white/30'
+                ? 'bg-card/20 text-white hover:bg-card/30'
                 : 'bg-primary/15 text-primary hover:bg-primary/25'
             }`}
           >
@@ -823,7 +823,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] min-h-[480px] max-h-[760px] bg-background border rounded-2xl shadow-xs overflow-hidden">
+    <div className="flex flex-col h-[calc(100vh-10rem)] min-h-[480px] max-h-[760px] bg-background border rounded-xl shadow-xs overflow-hidden">
       {/* Header */}
       <div className="border-b px-3.5 sm:px-6 py-3.5 sticky top-0 z-10 bg-background/95 backdrop-blur">
         <div className="flex items-center justify-between gap-2">
@@ -837,19 +837,19 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
           >
             {connectionStatus === 'connected' ? (
               <>
-                <Wifi className="w-3.5 h-3.5 text-green-500" />
+                <Wifi className="w-3.5 h-3.5 text-success" />
                 <span className="hidden sm:inline">Live (Socket)</span>
                 <span className="sm:hidden">Live</span>
               </>
             ) : connectionStatus === 'connecting' ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-warning" />
                 <span className="hidden sm:inline">Connecting...</span>
                 <span className="sm:hidden">Connecting</span>
               </>
             ) : connectionStatus === 'reconnecting' ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-warning" />
                 <span className="hidden sm:inline">Reconnecting...</span>
                 <span className="sm:hidden">Reconnecting</span>
               </>
@@ -898,10 +898,10 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                 className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[75%] px-4 py-2.5 rounded-2xl shadow-xs transition-opacity ${
+                  className={`max-w-[75%] px-4 py-2.5 rounded-xl shadow-xs transition-opacity ${
                     message.status === 'pending' ? 'opacity-70' : ''
                   } ${
-                    message.status === 'failed' ? 'border-2 border-red-500 bg-red-50 dark:bg-red-950/20' : ''
+                    message.status === 'failed' ? 'border-2 border-danger-line bg-danger-soft' : ''
                   } ${
                     isMe && message.status !== 'failed'
                       ? 'bg-primary text-primary-foreground rounded-br-xs'
@@ -932,7 +932,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                     }`}
                   >
                     {message.status === 'pending' && (
-                      <span className="flex items-center gap-1 text-amber-500">
+                      <span className="flex items-center gap-1 text-warning">
                         <Loader className="w-3 h-3 animate-spin" /> Sending...
                       </span>
                     )}
@@ -940,7 +940,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                       <button
                         type="button"
                         onClick={() => handleRetry(message)}
-                        className="flex items-center gap-1 text-red-600 font-semibold hover:underline cursor-pointer"
+                        className="flex items-center gap-1 text-danger font-semibold hover:underline cursor-pointer"
                       >
                         <AlertCircle className="w-3 h-3" /> Failed to send (Click to retry)
                       </button>
@@ -970,7 +970,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
         {/* Typing Indicator */}
         {typingUser && (
           <div className="flex justify-start">
-            <div className="bg-muted text-foreground px-4 py-2 rounded-2xl rounded-bl-xs shadow-xs">
+            <div className="bg-muted text-foreground px-4 py-2 rounded-xl rounded-bl-xs shadow-xs">
               <p className="text-xs text-muted-foreground mb-1">{typingUser} is typing...</p>
               <div className="flex gap-1">
                 <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-pulse motion-reduce:animate-none" />

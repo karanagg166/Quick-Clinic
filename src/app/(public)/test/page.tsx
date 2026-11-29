@@ -27,7 +27,7 @@ export default function TestUseRefPage() {
     <div className="p-6">
       {/* 1) Access DOM elements directly via useRef */}
       <h1 className="text-2xl font-bold mb-2">useRef DOM Access Example</h1>
-      <p className="text-sm text-gray-600 mb-4">
+      <p className="text-sm text-muted-foreground mb-4">
         This demonstrates the primary use case of <code>useRef</code>: holding a
         persistent reference to a DOM element. Clicking the button calls
         <code>inputRef.current.focus()</code> without triggering a re-render.
@@ -41,13 +41,13 @@ export default function TestUseRefPage() {
         />
         <button
           onClick={focusInput}
-          className="bg-green-600 text-white px-4 py-2 rounded"
+          className="bg-success text-success-foreground px-4 py-2 rounded"
         >
           Focus Input
         </button>
         <button
           onClick={clearInput}
-          className="bg-gray-700 text-white px-4 py-2 rounded"
+          className="bg-foreground text-white px-4 py-2 rounded"
         >
           Clear & Focus
         </button>

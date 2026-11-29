@@ -31,14 +31,14 @@ export default function ScheduleDaySection({
     <section className="border rounded p-4">
       <div className="flex items-center justify-between mb-3">
         <h2 className="text-lg font-medium">{day}</h2>
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-muted-foreground">
           {slots.length} slot{slots.length !== 1 ? "s" : ""}
         </div>
       </div>
 
       <div className="space-y-2 mb-4">
         {slots.length === 0 && (
-          <div className="text-sm text-gray-500">No slots for this day yet.</div>
+          <div className="text-sm text-muted-foreground">No slots for this day yet.</div>
         )}
 
         {slots.map((slot, slotIndex) => (
@@ -54,7 +54,7 @@ export default function ScheduleDaySection({
 
       <button
         type="button"
-        className="w-full sm:w-auto bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700"
+        className="w-full sm:w-auto bg-primary text-primary-foreground px-3 py-2 rounded hover:bg-primary/90"
         onClick={appendSlot}
       >
         + Add Slot

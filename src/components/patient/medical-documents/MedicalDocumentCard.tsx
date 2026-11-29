@@ -96,10 +96,10 @@ export function MedicalDocumentCard({
               </div>
             </div>
           ) : isPdf ? (
-            <div className="relative w-full h-full flex flex-col items-center justify-center p-4 bg-linear-to-b from-rose-500/5 via-background to-muted/30">
+            <div className="relative w-full h-full flex flex-col items-center justify-center p-4 via-background to-muted/30">
               {/* Decorative document mockup */}
-              <div className="w-24 h-28 rounded-md border border-rose-200 dark:border-rose-900/40 bg-card shadow-xs flex flex-col items-center justify-center p-2 transition-transform duration-200 group-hover/preview:scale-105">
-                <div className="w-8 h-8 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-2">
+              <div className="w-24 h-28 rounded-md border border-danger-line bg-card shadow-xs flex flex-col items-center justify-center p-2 transition-transform duration-200 group-hover/preview:scale-105">
+                <div className="w-8 h-8 rounded-full bg-danger-soft text-danger flex items-center justify-center mb-2">
                   <FileText className="w-4 h-4" />
                 </div>
                 <div className="w-14 h-1.5 bg-muted rounded mb-1" />
@@ -107,7 +107,7 @@ export function MedicalDocumentCard({
                 <div className="w-12 h-1 bg-muted/50 rounded" />
                 <Badge
                   variant="outline"
-                  className="mt-2 text-[10px] font-bold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800 px-1.5 py-0"
+                  className="mt-2 text-[10px] font-bold text-danger border-danger-line px-1.5 py-0"
                 >
                   PDF
                 </Badge>

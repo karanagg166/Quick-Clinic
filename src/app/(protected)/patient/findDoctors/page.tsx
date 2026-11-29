@@ -318,8 +318,8 @@ export default function FindDoctorsPage() {
       {/* Doctors List */}
       <div>
         {distanceUnavailable && (
-          <Card className="mb-4 border-amber-300 bg-amber-50">
-            <CardContent className="p-4 text-sm text-amber-900">
+          <Card className="mb-4 border-warning-line bg-warning-soft">
+            <CardContent className="p-4 text-sm text-warning">
               Distance and travel time are unavailable. Showing doctors that match your filters instead.
             </CardContent>
           </Card>

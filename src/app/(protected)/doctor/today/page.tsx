@@ -154,14 +154,14 @@ export default function DoctorTodayAppointmentsPage() {
   return (
     <div className="container mx-auto p-4 md:p-6 space-y-6 max-w-7xl">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-card p-6 rounded-2xl border shadow-xs">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-card p-6 rounded-xl border shadow-xs">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
               Day Schedule & Consultations
             </h1>
             {isToday && (
-              <Badge variant="default" className="bg-emerald-600 text-white gap-1 text-xs">
+              <Badge variant="default" className="bg-success text-success-foreground gap-1 text-xs">
                 <Sparkles className="w-3 h-3" /> Today
               </Badge>
             )}
@@ -237,16 +237,16 @@ export default function DoctorTodayAppointmentsPage() {
 
         <Card
           onClick={() => setFilterStatus("CONFIRMED")}
-          className={`cursor-pointer transition-all hover:border-emerald-500/50 ${
-            filterStatus === "CONFIRMED" ? "border-emerald-500 ring-2 ring-emerald-500/20 bg-emerald-500/5" : ""
+          className={`cursor-pointer transition-all hover:border-success-line ${
+            filterStatus === "CONFIRMED" ? "border-success-line ring-2 ring-success/30 bg-success-soft" : ""
           }`}
         >
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Confirmed / Due</p>
-              <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">{confirmedCount}</p>
+              <p className="text-xs font-medium text-success">Confirmed / Due</p>
+              <p className="text-2xl font-bold text-success mt-0.5">{confirmedCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-success-soft text-success flex items-center justify-center font-bold">
               {confirmedCount}
             </div>
           </CardContent>
@@ -254,16 +254,16 @@ export default function DoctorTodayAppointmentsPage() {
 
         <Card
           onClick={() => setFilterStatus("COMPLETED")}
-          className={`cursor-pointer transition-all hover:border-blue-500/50 ${
-            filterStatus === "COMPLETED" ? "border-blue-500 ring-2 ring-blue-500/20 bg-blue-500/5" : ""
+          className={`cursor-pointer transition-all hover:border-primary/30 ${
+            filterStatus === "COMPLETED" ? "border-primary ring-2 ring-ring bg-accent" : ""
           }`}
         >
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-blue-700 dark:text-blue-400">Completed</p>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 mt-0.5">{completedCount}</p>
+              <p className="text-xs font-medium text-primary">Completed</p>
+              <p className="text-2xl font-bold text-primary mt-0.5">{completedCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-accent text-primary flex items-center justify-center font-bold">
               {completedCount}
             </div>
           </CardContent>
@@ -271,16 +271,16 @@ export default function DoctorTodayAppointmentsPage() {
 
         <Card
           onClick={() => setFilterStatus("NO_SHOW")}
-          className={`cursor-pointer transition-all hover:border-orange-500/50 ${
-            filterStatus === "NO_SHOW" ? "border-orange-500 ring-2 ring-orange-500/20 bg-orange-500/5" : ""
+          className={`cursor-pointer transition-all hover:border-warning-line ${
+            filterStatus === "NO_SHOW" ? "border-warning-line ring-2 ring-warning/30 bg-warning-soft" : ""
           }`}
         >
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-orange-700 dark:text-orange-400">Never Showed Up</p>
-              <p className="text-2xl font-bold text-orange-700 dark:text-orange-400 mt-0.5">{noShowCount}</p>
+              <p className="text-xs font-medium text-warning">Never Showed Up</p>
+              <p className="text-2xl font-bold text-warning mt-0.5">{noShowCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-warning-soft text-warning flex items-center justify-center font-bold">
               {noShowCount}
             </div>
           </CardContent>
@@ -288,16 +288,16 @@ export default function DoctorTodayAppointmentsPage() {
 
         <Card
           onClick={() => setFilterStatus("CANCELLED")}
-          className={`cursor-pointer transition-all hover:border-rose-500/50 ${
-            filterStatus === "CANCELLED" ? "border-rose-500 ring-2 ring-rose-500/20 bg-rose-500/5" : ""
+          className={`cursor-pointer transition-all hover:border-danger-line ${
+            filterStatus === "CANCELLED" ? "border-danger-line ring-2 ring-danger/30 bg-danger-soft" : ""
           }`}
         >
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs font-medium text-rose-700 dark:text-rose-400">Cancelled / Expired</p>
-              <p className="text-2xl font-bold text-rose-700 dark:text-rose-400 mt-0.5">{cancelledCount}</p>
+              <p className="text-xs font-medium text-danger">Cancelled / Expired</p>
+              <p className="text-2xl font-bold text-danger mt-0.5">{cancelledCount}</p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-danger-soft text-danger flex items-center justify-center font-bold">
               {cancelledCount}
             </div>
           </CardContent>
@@ -327,11 +327,11 @@ export default function DoctorTodayAppointmentsPage() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-36 w-full rounded-2xl" />
+              <Skeleton key={i} className="h-36 w-full rounded-xl" />
             ))}
           </div>
         ) : filteredAppointments.length === 0 ? (
-          <Card className="rounded-2xl border-dashed">
+          <Card className="rounded-xl border-dashed">
             <CardContent className="p-12 text-center space-y-3">
               <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center mx-auto text-muted-foreground">
                 <CalendarIcon className="w-7 h-7" />
@@ -364,7 +364,7 @@ export default function DoctorTodayAppointmentsPage() {
             return (
               <Card
                 key={appt.id}
-                className="rounded-2xl border transition-all hover:shadow-md overflow-hidden bg-card"
+                className="rounded-xl border transition-all hover:shadow-md overflow-hidden bg-card"
               >
                 <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
                   {/* Patient & Slot Info */}
@@ -422,7 +422,7 @@ export default function DoctorTodayAppointmentsPage() {
                           size="sm"
                           disabled={isUpdating}
                           onClick={() => handleUpdateStatus(appt.id, "COMPLETED")}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 text-xs font-semibold shadow-xs"
+                          className="bg-success hover:bg-success/90 text-success-foreground rounded-xl gap-1.5 text-xs font-semibold shadow-xs"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           {isUpdating ? "Updating..." : "Mark Completed"}
@@ -433,7 +433,7 @@ export default function DoctorTodayAppointmentsPage() {
                           size="sm"
                           disabled={isUpdating}
                           onClick={() => handleUpdateStatus(appt.id, "NO_SHOW")}
-                          className="border-orange-500/40 text-orange-700 dark:text-orange-400 hover:bg-orange-500/10 rounded-xl gap-1.5 text-xs"
+                          className="border-warning-line text-warning hover:bg-warning-soft rounded-xl gap-1.5 text-xs"
                         >
                           <UserX className="w-3.5 h-3.5" />
                           Mark No Show
@@ -447,7 +447,7 @@ export default function DoctorTodayAppointmentsPage() {
                         size="sm"
                         disabled={isUpdating}
                         onClick={() => handleUpdateStatus(appt.id, "COMPLETED")}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl gap-1.5 text-xs font-semibold"
+                        className="bg-success hover:bg-success/90 text-success-foreground rounded-xl gap-1.5 text-xs font-semibold"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         Mark Completed

@@ -9,10 +9,10 @@ export default function EarningsSummaryCards({ summaryData, loadingSummary }: {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       {[
-        { label: "Today", value: summaryData.today, icon: <TrendingUp className="w-5 h-5 text-blue-500" /> },
-        { label: "This Week", value: summaryData.week, icon: <CalendarDays className="w-5 h-5 text-green-500" /> },
-        { label: "This Month", value: summaryData.month, icon: <CalendarDays className="w-5 h-5 text-purple-500" /> },
-        { label: "This Year", value: summaryData.year, icon: <CalendarDays className="w-5 h-5 text-orange-500" /> },
+        { label: "Today", value: summaryData.today, icon: <TrendingUp className="w-5 h-5 text-primary" /> },
+        { label: "This Week", value: summaryData.week, icon: <CalendarDays className="w-5 h-5 text-success" /> },
+        { label: "This Month", value: summaryData.month, icon: <CalendarDays className="w-5 h-5 text-info" /> },
+        { label: "This Year", value: summaryData.year, icon: <CalendarDays className="w-5 h-5 text-warning" /> },
       ].map((stat, i) => (
         <Card key={i} className="border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between pb-2">

@@ -94,7 +94,7 @@ export default function NotificationsPage(){
                 <div className="flex items-center gap-2">
                     {isConnected ? (
                         <>
-                            <Wifi className="w-4 h-4 text-green-600" />
+                            <Wifi className="w-4 h-4 text-success" />
                             <span className="text-sm text-muted-foreground">Live updates active</span>
                         </>
                     ) : (
