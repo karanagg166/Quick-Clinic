@@ -1,5 +1,8 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 interface SlotItemProps {
   slot: { slotNo: number; start: string; end: string };
   onUpdate: (field: "start" | "end", value: string) => void;
@@ -36,21 +39,13 @@ export default function SlotItem({
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className="text-success px-2 py-1 rounded hover:bg-success-soft"
-          onClick={onSave}
-        >
-          ✓
-        </button>
+        <Button type="button" variant="outline" size="sm" onClick={onSave}>
+          <Check aria-hidden="true" /> Save
+        </Button>
 
-        <button
-          type="button"
-          className="text-danger text-sm px-2 py-1 rounded hover:bg-danger-soft"
-          onClick={onDelete}
-        >
+        <Button type="button" variant="destructive-outline" size="sm" onClick={onDelete}>
           Delete
-        </button>
+        </Button>
       </div>
     </div>
   );
