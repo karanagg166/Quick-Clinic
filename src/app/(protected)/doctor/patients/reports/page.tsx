@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import Avatar from "@/components/general/Avatar";
+import { doctorDisplayName } from "@/lib/utils";
 import { FileText, Printer, ChevronLeft, Search, HeartPulse, Pill, Calendar, User, ShieldAlert, CheckCircle2, Stethoscope, Building2, MessageSquare, FileCheck2 } from "lucide-react";
 
 function DoctorPatientReportsContent() {
@@ -274,7 +275,7 @@ function DoctorPatientReportsContent() {
 
                 <div className="text-left sm:text-right text-xs text-muted-foreground space-y-0.5">
                   <p className="font-semibold text-foreground">
-                    Attending: Dr. {user?.name || "Practitioner"}
+                    Attending: {doctorDisplayName(user?.name)}
                   </p>
                   <p>Report Date: {new Date().toLocaleDateString("en-US", { dateStyle: "long" })}</p>
                   <p className="text-[11px] text-muted-foreground">REF: QC-REP-{selectedPatient.id.slice(-6).toUpperCase()}</p>

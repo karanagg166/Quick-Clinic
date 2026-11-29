@@ -182,15 +182,9 @@ export default function DoctorLeaveHistory() {
         </div>
 
         <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={loading || !doctorReady}
-            className={`flex-1 py-2 rounded text-white ${
-              loading || !doctorReady ? "bg-muted-foreground/40 cursor-not-allowed" : "bg-primary hover:bg-primary/90"
-            }`}
-          >
+          <Button type="submit" disabled={loading || !doctorReady} className="flex-1">
             {loading ? "Searching..." : "Search"}
-          </button>
+          </Button>
           <button
             type="button"
             onClick={() => {
@@ -199,7 +193,7 @@ export default function DoctorLeaveHistory() {
               setReason("");
               fetchLeaves();
             }}
-            className="px-4 py-2 rounded border text-muted-foreground hover:bg-muted"
+            className="inline-flex h-10 items-center rounded-md border border-input bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             Reset
           </button>
