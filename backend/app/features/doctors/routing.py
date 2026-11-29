@@ -3,6 +3,8 @@
 import logging
 import math
 import httpx
+from fastapi import HTTPException
+from app.core.resilience import bulkhead
 from app.core.config import get_settings
 
 
@@ -14,7 +16,7 @@ async def route_metrics(lat, lng, doctor_profiles):
     if not api_key or not targets:
         return {}
     try:
-        async with httpx.AsyncClient(timeout=8) as client:
+        async with bulkhead("openrouteservice").slot(), httpx.AsyncClient(timeout=8) as client:
             response = await client.post(
                 "https://api.openrouteservice.org/v2/matrix/driving-car",
                 headers={"Authorization": api_key},
@@ -43,6 +45,6 @@ async def route_metrics(lat, lng, doctor_profiles):
             and distance >= 0
             and duration >= 0
         }
-    except (httpx.HTTPError, ValueError, KeyError, TypeError, IndexError):
+    except (httpx.HTTPError, HTTPException, ValueError, KeyError, TypeError, IndexError):
         logging.getLogger(__name__).warning("Driving route service unavailable; using distance estimate")
         return {}

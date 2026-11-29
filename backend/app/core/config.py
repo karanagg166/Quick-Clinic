@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     document_storage_dir: Path = Path("./data/medical-documents")
     git_commit: str = "unknown"
 
+    # Logging: "json" (default in production) or "text".
+    log_format: str = ""
+    log_level: str = "INFO"
+
     # Relationship-based authorization: "local" (in-process engine) or "spicedb".
     authz_backend: str = "local"
     spicedb_endpoint: str = ""
