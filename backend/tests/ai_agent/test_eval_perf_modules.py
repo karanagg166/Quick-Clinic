@@ -22,7 +22,11 @@ from app.features.ai_agent.models.pricing import (
 )
 from app.features.ai_agent.models.providers import EMBEDDING_DIMENSION, FreeCloud
 from app.features.ai_agent.routing.semantic_router import _OUTSIDE
-from app.features.ai_agent.security.injection_guard import deterministic_risk, neutralize_injection, QUARANTINED
+from app.features.ai_agent.security.injection_guard import (
+    QUARANTINED,
+    deterministic_risk,
+    neutralize_injection,
+)
 from app.features.ai_agent.security.obfuscation import collapse_spacing, detection_variants, unleet
 
 
@@ -76,6 +80,27 @@ async def test_memo_hits_expires_shares_inflight_and_never_caches_failures():
     assert "f" not in memo._values
     disabled = CanonicalMemo(0)
     assert [await disabled.get_or_compute("k", compute) for _ in range(2)] == [4, 5]
+
+
+async def test_memo_waiter_recomputes_when_the_owner_is_cancelled():
+    memo = CanonicalMemo(60)
+    started = asyncio.Event()
+    calls = 0
+
+    async def slow():
+        nonlocal calls
+        calls += 1
+        started.set()
+        await asyncio.sleep(0.05)
+        return calls
+
+    owner = asyncio.create_task(memo.get_or_compute("k", slow))
+    await started.wait()
+    waiter = asyncio.create_task(memo.get_or_compute("k", slow))
+    await asyncio.sleep(0)
+    owner.cancel()
+    assert await waiter == 2  # recomputed instead of inheriting the owner's cancellation
+    assert owner.cancelled()
 
 
 def _cloud(counter: dict, *, score: str = "0.001") -> FreeCloud:
