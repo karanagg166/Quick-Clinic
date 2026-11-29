@@ -342,8 +342,8 @@ export default function BookTimeSlot({ doctorId }: BookTimeSlotProps) {
                         variant={selectedSlot === slot.id ? 'default' : 'outline'}
                         className={
                           selectedSlot === slot.id
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'
-                            : 'border-green-300 bg-green-50 text-green-700 hover:bg-green-100 hover:border-green-500'
+                            ? 'bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm'
+                            : 'border-success-line bg-success-soft text-success hover:bg-success-soft hover:border-success-line'
                         }
                       >
                         {formatTime(slot.startTime, slot)}
@@ -364,7 +364,7 @@ export default function BookTimeSlot({ doctorId }: BookTimeSlotProps) {
                         )}
                       </p>
                       {checkoutProgressText && (
-                        <p className="text-sm font-medium text-blue-600 animate-pulse mt-1">
+                        <p className="text-sm font-medium text-primary animate-pulse mt-1">
                           {checkoutProgressText}
                         </p>
                       )}
@@ -375,10 +375,10 @@ export default function BookTimeSlot({ doctorId }: BookTimeSlotProps) {
                       </Button>
                     ) : (
                       <div className="flex flex-wrap gap-3">
-                        <Button onClick={() => void handleOnlinePayment(selectedSlot)} disabled={booking} size="lg" className="bg-purple-600 hover:bg-purple-700">
+                        <Button onClick={() => void handleOnlinePayment(selectedSlot)} disabled={booking} size="lg" className="bg-info hover:bg-info/90">
                           {booking ? (checkoutProgressText || 'Booking...') : 'Pay Online'}
                         </Button>
-                        <Button onClick={() => void handleOfflineBooking(selectedSlot)} disabled={booking} size="lg" className="bg-green-600 hover:bg-green-700">
+                        <Button onClick={() => void handleOfflineBooking(selectedSlot)} disabled={booking} size="lg" className="bg-success hover:bg-success/90">
                           {booking ? (checkoutProgressText || 'Booking...') : 'Pay at Clinic'}
                         </Button>
                         <Button onClick={() => setShowPaymentOptions(false)} disabled={booking} variant="ghost" size="lg">

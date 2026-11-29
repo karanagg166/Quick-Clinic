@@ -51,29 +51,29 @@ export default function PatientDashboard() {
       label: "Upcoming Appointments", 
       value: loading ? "--" : statsData?.upcomingAppointments.toString() || "0", 
       icon: CalendarDays, 
-      bgColor: "bg-emerald-50", 
-      textColor: "text-emerald-600" 
+      bgColor: "bg-success-soft", 
+      textColor: "text-success" 
     },
     { 
       label: "Assigned Doctors", 
       value: loading ? "--" : statsData?.assignedDoctors.toString() || "0", 
       icon: Stethoscope, 
-      bgColor: "bg-blue-50", 
-      textColor: "text-blue-600" 
+      bgColor: "bg-accent", 
+      textColor: "text-primary" 
     },
     { 
       label: "Pending Approvals", 
       value: loading ? "--" : statsData?.pendingApprovals.toString() || "0", 
       icon: Clock3, 
-      bgColor: "bg-amber-50", 
-      textColor: "text-amber-600" 
+      bgColor: "bg-warning-soft", 
+      textColor: "text-warning" 
     },
     { 
       label: "Completed Visits", 
       value: loading ? "--" : (statsData?.completedAppointments ?? 0).toString(), 
       icon: CheckCircle2, 
-      bgColor: "bg-indigo-50", 
-      textColor: "text-indigo-600" 
+      bgColor: "bg-accent", 
+      textColor: "text-primary" 
     },
   ];
 
@@ -174,11 +174,11 @@ export default function PatientDashboard() {
             </CardHeader>
             <CardContent className="space-y-2">
               {[
-                { href: "/patient/findDoctors", icon: UserPlus, title: "Find a doctor", desc: "Browse specializations and availability", color: "text-blue-600" },
-                { href: "/patient/appointments", icon: CalendarDays, title: "My appointments", desc: "View bookings & status", color: "text-purple-600" },
-                { href: "/patient/medical-documents", icon: FileText, title: "Medical documents", desc: "Upload and view clinical records", color: "text-emerald-600" },
-                { href: "/patient/chat", icon: MessageCircle, title: "Messages", desc: "Chat with your assigned doctors", color: "text-teal-600" },
-                { href: "/patient/assistant", icon: AiPetIcon, title: "AI Care Assistant", desc: "Check availability & stage actions", color: "text-indigo-600" },
+                { href: "/patient/findDoctors", icon: UserPlus, title: "Find a doctor", desc: "Browse specializations and availability", color: "text-primary" },
+                { href: "/patient/appointments", icon: CalendarDays, title: "My appointments", desc: "View bookings & status", color: "text-info" },
+                { href: "/patient/medical-documents", icon: FileText, title: "Medical documents", desc: "Upload and view clinical records", color: "text-success" },
+                { href: "/patient/chat", icon: MessageCircle, title: "Messages", desc: "Chat with your assigned doctors", color: "text-success" },
+                { href: "/patient/assistant", icon: AiPetIcon, title: "AI Care Assistant", desc: "Check availability & stage actions", color: "text-primary" },
               ].map((action, index) => (
                 <motion.div
                   key={action.href}

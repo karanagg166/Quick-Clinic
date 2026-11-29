@@ -49,12 +49,12 @@ export function AiPetIcon({
         <>
           <span
             className={cn(
-              "pointer-events-none absolute -inset-1 rounded-full bg-gradient-to-tr from-emerald-400/45 via-cyan-400/35 to-indigo-500/45 blur-md transition-opacity duration-300",
+              "pointer-events-none absolute -inset-1 rounded-full blur-md transition-opacity duration-300",
               mood === "thinking" ? "opacity-95 animate-pulse" : "opacity-75"
             )}
           />
           {mood === "thinking" && (
-            <span className="pointer-events-none absolute -inset-0.5 rounded-full border border-cyan-300/60 animate-ping" />
+            <span className="pointer-events-none absolute -inset-0.5 rounded-full border border-info-line animate-ping" />
           )}
         </>
       )}

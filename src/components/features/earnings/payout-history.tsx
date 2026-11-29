@@ -55,7 +55,7 @@ export default function PayoutHistory({ withdrawals, loadingWithdrawals }: {
                     {new Date(withdrawal.createdAt).toLocaleString()}
                   </p>
                   {withdrawal.failureReason && (
-                    <p className="text-xs text-red-600 mt-1">
+                    <p className="text-xs text-danger mt-1">
                       Reason: {withdrawal.failureReason}
                     </p>
                   )}

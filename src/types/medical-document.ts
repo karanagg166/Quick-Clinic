@@ -58,13 +58,13 @@ export const DOCUMENT_TYPE_LABELS: Record<MedicalDocumentType, string> = {
 };
 
 export const DOCUMENT_TYPE_BADGE_CLASSES: Record<MedicalDocumentType, string> = {
-  LAB_REPORT: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800",
-  PRESCRIPTION: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800",
-  RADIOLOGY_SCAN: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-800",
-  DISCHARGE_SUMMARY: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800",
-  MEDICAL_CERTIFICATE: "bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800",
-  VACCINATION_RECORD: "bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-800",
-  OTHER: "bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-200 dark:border-slate-800",
+  LAB_REPORT: "bg-accent text-primary border-primary/30",
+  PRESCRIPTION: "bg-success-soft text-success border-success-line",
+  RADIOLOGY_SCAN: "bg-info-soft text-info border-info-line",
+  DISCHARGE_SUMMARY: "bg-warning-soft text-warning border-warning-line",
+  MEDICAL_CERTIFICATE: "bg-info-soft text-info border-info-line",
+  VACCINATION_RECORD: "bg-danger-soft text-danger border-danger-line",
+  OTHER: "bg-muted text-foreground border-border",
 };
 
 export function formatFileSize(bytes: number): string {

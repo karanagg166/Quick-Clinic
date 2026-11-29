@@ -77,11 +77,11 @@ export default function DoctorDetails() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center px-4 py-12">
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
         <Card className="w-full max-w-4xl">
           <CardContent className="p-12 text-center">
-            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
-            <p className="text-lg text-gray-600">Loading doctor details...</p>
+            <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-lg text-muted-foreground">Loading doctor details...</p>
           </CardContent>
         </Card>
       </div>
@@ -90,13 +90,13 @@ export default function DoctorDetails() {
 
   if (error || !doctor) {
     return (
-      <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50 flex items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-4xl border-red-200">
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+        <Card className="w-full max-w-4xl border-danger-line">
           <CardContent className="p-12 text-center">
-            <div className="bg-red-100 rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-4">
+            <div className="bg-danger-soft rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">❌</span>
             </div>
-            <p className="text-lg text-red-600">{error || "Doctor not found"}</p>
+            <p className="text-lg text-danger">{error || "Doctor not found"}</p>
             <Button onClick={() => router.back()} variant="outline" className="mt-4">
               Go Back
             </Button>
@@ -193,7 +193,7 @@ export default function DoctorDetails() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-50 via-white to-purple-50 py-6 px-3 sm:px-6">
+    <div className="min-h-screen py-6 px-3 sm:px-6">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Navigation Buttons */}
         <div className="flex items-center justify-between">
@@ -212,12 +212,12 @@ export default function DoctorDetails() {
 
         {/* Doctor Profile Header Card */}
         <Card className="overflow-hidden border-2 shadow-lg">
-          <div className="bg-linear-to-r from-blue-600 to-purple-600 h-32"></div>
+          <div className="h-32"></div>
           <CardContent className="relative px-6 pb-6">
             {/* Avatar positioned over gradient */}
             <div className="flex flex-col md:flex-row gap-6 -mt-16">
               <div className="relative">
-                <div className="ring-4 ring-white rounded-full">
+                <div className="ring-4 ring-card rounded-full">
                   <Avatar 
                     src={doctor.profileImageUrl} 
                     name={doctor.name || "Doctor"}
@@ -225,7 +225,7 @@ export default function DoctorDetails() {
                     className="w-32 h-32"
                   />
                 </div>
-                <div className="absolute -bottom-2 -right-2 bg-green-500 rounded-full p-2 shadow-lg">
+                <div className="absolute -bottom-2 -right-2 bg-success rounded-full p-2 shadow-lg">
                   <Stethoscope className="w-6 h-6 text-white" />
                 </div>
               </div>
@@ -233,7 +233,7 @@ export default function DoctorDetails() {
               <div className="flex-1 mt-16 md:mt-0">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                   <div>
-                    <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                    <h1 className="text-3xl font-bold text-foreground mb-2">
                       Dr. {doctor.name}
                     </h1>
                     <Badge variant="secondary" className="text-base px-4 py-1 mb-3">
@@ -246,10 +246,10 @@ export default function DoctorDetails() {
                       <div className="flex items-center gap-1">
                         <StarRow value={rating.average} />
                       </div>
-                      <span className="font-semibold text-lg text-gray-900">
+                      <span className="font-semibold text-lg text-foreground">
                         {rating.average.toFixed(1)}
                       </span>
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-muted-foreground">
                         ({rating.count} {rating.count === 1 ? 'review' : 'reviews'})
                       </span>
                     </div>
@@ -259,7 +259,7 @@ export default function DoctorDetails() {
                     onClick={startConversation}
                     disabled={startingChat}
                     size="lg"
-                    className="bg-linear-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                    className=""
                   >
                     <MessageCircle className="w-5 h-5 mr-2" />
                     {startingChat ? "Starting..." : "Start Chat"}
@@ -269,41 +269,41 @@ export default function DoctorDetails() {
                 {/* Quick Info Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6">
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="bg-blue-100 p-2 rounded-lg">
-                      <Briefcase className="w-4 h-4 text-blue-600" />
+                    <div className="bg-accent p-2 rounded-lg">
+                      <Briefcase className="w-4 h-4 text-primary" />
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs">Experience</p>
+                      <p className="text-muted-foreground text-xs">Experience</p>
                       <p className="font-semibold">{doctor.experience} years</p>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="bg-green-100 p-2 rounded-lg">
-                      <DollarSign className="w-4 h-4 text-green-600" />
+                    <div className="bg-success-soft p-2 rounded-lg">
+                      <DollarSign className="w-4 h-4 text-success" />
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs">Consultation</p>
+                      <p className="text-muted-foreground text-xs">Consultation</p>
                       <p className="font-semibold">₹{doctor.fees}</p>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="bg-purple-100 p-2 rounded-lg">
-                      <User className="w-4 h-4 text-purple-600" />
+                    <div className="bg-info-soft p-2 rounded-lg">
+                      <User className="w-4 h-4 text-info" />
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs">Gender</p>
+                      <p className="text-muted-foreground text-xs">Gender</p>
                       <p className="font-semibold">{doctor.gender}</p>
                     </div>
                   </div>
                   
                   <div className="flex items-center gap-2 text-sm">
-                    <div className="bg-orange-100 p-2 rounded-lg">
-                      <Calendar className="w-4 h-4 text-orange-600" />
+                    <div className="bg-warning-soft p-2 rounded-lg">
+                      <Calendar className="w-4 h-4 text-warning" />
                     </div>
                     <div>
-                      <p className="text-gray-500 text-xs">Age</p>
+                      <p className="text-muted-foreground text-xs">Age</p>
                       <p className="font-semibold">{doctor.age} years</p>
                     </div>
                   </div>
@@ -319,23 +319,23 @@ export default function DoctorDetails() {
           <Card className="md:col-span-2 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <div className="bg-blue-100 p-2 rounded-lg">
-                  <User className="w-5 h-5 text-blue-600" />
+                <div className="bg-accent p-2 rounded-lg">
+                  <User className="w-5 h-5 text-primary" />
                 </div>
                 About Dr. {doctor.name}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {doctor.doctorBio ? (
-                <p className="text-gray-700 leading-relaxed">{doctor.doctorBio}</p>
+                <p className="text-foreground leading-relaxed">{doctor.doctorBio}</p>
               ) : (
-                <p className="text-gray-500 italic">No bio available yet.</p>
+                <p className="text-muted-foreground italic">No bio available yet.</p>
               )}
               
               {doctor.qualifications && doctor.qualifications.length > 0 && (
                 <div className="pt-4 border-t">
-                  <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Award className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+                    <Award className="w-5 h-5 text-primary" />
                     Qualifications
                   </h4>
                   <div className="flex flex-wrap gap-2">
@@ -354,8 +354,8 @@ export default function DoctorDetails() {
           <Card className="shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <div className="bg-purple-100 p-2 rounded-lg">
-                  <Mail className="w-5 h-5 text-purple-600" />
+                <div className="bg-info-soft p-2 rounded-lg">
+                  <Mail className="w-5 h-5 text-info" />
                 </div>
                 Contact Info
               </CardTitle>
@@ -363,20 +363,20 @@ export default function DoctorDetails() {
             <CardContent className="space-y-4">
               <div className="space-y-3">
                 <div className="flex items-start gap-3">
-                  <MapPin className="w-5 h-5 text-gray-400 mt-1 shrink-0" />
+                  <MapPin className="w-5 h-5 text-muted-foreground mt-1 shrink-0" />
                   <div>
-                    <p className="text-sm text-gray-500">Location</p>
+                    <p className="text-sm text-muted-foreground">Location</p>
                     <p className="font-medium">{doctor.city}, {doctor.state}</p>
                   </div>
                 </div>
                 
                 <div className="flex items-start gap-3">
-                  <Mail className="w-5 h-5 text-gray-400 mt-1 shrink-0" />
+                  <Mail className="w-5 h-5 text-muted-foreground mt-1 shrink-0" />
                   <div>
-                    <p className="text-sm text-gray-500">Email</p>
+                    <p className="text-sm text-muted-foreground">Email</p>
                     <a 
                       href={`mailto:${doctor.email}`} 
-                      className="font-medium text-blue-600 hover:underline break-all"
+                      className="font-medium text-primary hover:underline break-all"
                     >
                       {doctor.email}
                     </a>
@@ -391,12 +391,12 @@ export default function DoctorDetails() {
         <Card className="shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <div className="bg-green-100 p-2 rounded-lg">
-                <Calendar className="w-5 h-5 text-green-600" />
+              <div className="bg-success-soft p-2 rounded-lg">
+                <Calendar className="w-5 h-5 text-success" />
               </div>
               Book an Appointment
             </CardTitle>
-            <p className="text-sm text-gray-500">Select a convenient time slot</p>
+            <p className="text-sm text-muted-foreground">Select a convenient time slot</p>
           </CardHeader>
           <CardContent>
             <BookTimeSlot doctorId={doctorId}/>
@@ -407,20 +407,20 @@ export default function DoctorDetails() {
         <Card className="shadow-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <div className="bg-yellow-100 p-2 rounded-lg">
-                <Star className="w-5 h-5 text-yellow-600" />
+              <div className="bg-warning-soft p-2 rounded-lg">
+                <Star className="w-5 h-5 text-warning" />
               </div>
               Leave a Rating & Review
             </CardTitle>
-            <p className="text-sm text-gray-500">Share your experience with this doctor</p>
+            <p className="text-sm text-muted-foreground">Share your experience with this doctor</p>
           </CardHeader>
           <CardContent className="space-y-6">
             {!canReview && (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm text-amber-800 flex items-start gap-3">
-                <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="bg-warning-soft border border-warning-line rounded-lg p-4 text-sm text-warning flex items-start gap-3">
+                <Info className="w-5 h-5 text-warning shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-amber-900">Rating & Review Restriction</p>
-                  <p className="text-amber-700 mt-0.5">
+                  <p className="font-semibold text-warning">Rating & Review Restriction</p>
+                  <p className="text-warning mt-0.5">
                     Only patients who have attended and completed an appointment with Dr. {doctor.name} can leave ratings and reviews.
                   </p>
                 </div>
@@ -428,18 +428,18 @@ export default function DoctorDetails() {
             )}
 
             {/* Rating Section */}
-            <div className="bg-gray-50 p-4 rounded-lg">
+            <div className="bg-muted p-4 rounded-lg">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-700 mb-2">Your Rating</p>
+                  <p className="text-sm font-medium text-foreground mb-2">Your Rating</p>
                   <StarInput value={newRating} onChange={setNewRating} disabled={!canReview || ratedOnce} />
-                  <p className="text-xs text-gray-500 mt-1">{newRating} out of 5 stars</p>
+                  <p className="text-xs text-muted-foreground mt-1">{newRating} out of 5 stars</p>
                 </div>
                 <Button
                   onClick={handleSubmitRating}
                   disabled={!canReview || ratedOnce || submittingRating}
                   variant={ratedOnce ? "outline" : "default"}
-                  className={ratedOnce ? "" : !canReview ? "opacity-50 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}
+                  className={ratedOnce ? "" : !canReview ? "opacity-50 cursor-not-allowed" : "bg-primary hover:bg-primary/90"}
                 >
                   {!canReview ? "Requires Completed Appointment" : ratedOnce ? "✓ Rated" : submittingRating ? "Submitting..." : "Submit Rating"}
                 </Button>
@@ -448,24 +448,24 @@ export default function DoctorDetails() {
 
             {/* Comment Section */}
             <div>
-              <label htmlFor="comment" className="text-sm font-medium text-gray-700 mb-2 block">
+              <label htmlFor="comment" className="text-sm font-medium text-foreground mb-2 block">
                 Your Review
               </label>
               <textarea
                 id="comment"
                 disabled={!canReview}
-                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none disabled:bg-gray-100 disabled:cursor-not-allowed"
+                className="w-full border border-border rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent resize-none disabled:bg-muted disabled:cursor-not-allowed"
                 rows={4}
                 placeholder={canReview ? "Share your experience with this doctor. What did you like? How was the consultation?" : "You can write a review after completing your appointment with this doctor."}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
               />
               <div className="mt-3 flex justify-between items-center">
-                <p className="text-xs text-gray-500">{newComment.length} characters</p>
+                <p className="text-xs text-muted-foreground">{newComment.length} characters</p>
                 <Button
                   onClick={handleSubmitComment}
                   disabled={!canReview || submittingComment || !newComment.trim()}
-                  className={!canReview ? "opacity-50 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"}
+                  className={!canReview ? "opacity-50 cursor-not-allowed" : "bg-primary hover:bg-primary/90"}
                 >
                   {submittingComment ? "Posting..." : "Post Review"}
                 </Button>
@@ -479,8 +479,8 @@ export default function DoctorDetails() {
           <CardHeader>
             <CardTitle className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="bg-indigo-100 p-2 rounded-lg">
-                  <MessageCircle className="w-5 h-5 text-indigo-600" />
+                <div className="bg-accent p-2 rounded-lg">
+                  <MessageCircle className="w-5 h-5 text-primary" />
                 </div>
                 Patient Reviews
               </div>
@@ -490,11 +490,11 @@ export default function DoctorDetails() {
           <CardContent>
             {comments.length === 0 ? (
               <div className="text-center py-12">
-                <div className="bg-gray-100 rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-4">
-                  <MessageCircle className="w-8 h-8 text-gray-400" />
+                <div className="bg-muted rounded-full h-16 w-16 flex items-center justify-center mx-auto mb-4">
+                  <MessageCircle className="w-8 h-8 text-muted-foreground" />
                 </div>
-                <p className="text-gray-500">No reviews yet</p>
-                <p className="text-sm text-gray-400 mt-1">Be the first to share your experience!</p>
+                <p className="text-muted-foreground">No reviews yet</p>
+                <p className="text-sm text-muted-foreground mt-1">Be the first to share your experience!</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -527,8 +527,8 @@ function StarInput({ value, onChange, disabled }: { value: number; onChange: (v:
           <Star 
             className={`w-8 h-8 ${
               i <= value 
-                ? 'fill-yellow-400 text-yellow-400' 
-                : 'text-gray-300'
+                ? 'fill-warning text-warning' 
+                : 'text-muted-foreground'
             }`}
           />
         </button>
@@ -548,7 +548,7 @@ function CommentItem({ comment }: { comment: any }) {
   });
 
   return (
-    <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow bg-white">
+    <div className="border border-border rounded-lg p-4 hover:shadow-md transition-shadow bg-card">
       <div className="flex gap-4">
         <Avatar 
           src={comment.user?.profileImageUrl} 
@@ -558,11 +558,11 @@ function CommentItem({ comment }: { comment: any }) {
         <div className="flex-1">
           <div className="flex items-start justify-between mb-2">
             <div>
-              <p className="font-semibold text-gray-900">{comment.user?.name || "Anonymous User"}</p>
-              <p className="text-xs text-gray-500">{formattedDate}</p>
+              <p className="font-semibold text-foreground">{comment.user?.name || "Anonymous User"}</p>
+              <p className="text-xs text-muted-foreground">{formattedDate}</p>
             </div>
           </div>
-          <p className="text-sm text-gray-700 leading-relaxed">{comment.text}</p>
+          <p className="text-sm text-foreground leading-relaxed">{comment.text}</p>
         </div>
       </div>
     </div>
@@ -573,11 +573,11 @@ function StarRow({ value }: { value: number }) {
   const full = Math.floor(value);
   const half = value - full >= 0.5;
   return (
-    <div className="flex items-center gap-1 text-yellow-500">
+    <div className="flex items-center gap-1 text-warning">
       {[1, 2, 3, 4, 5].map((i) => (
         <Star
           key={i}
-          className={`w-5 h-5 ${i <= full ? "fill-yellow-500 stroke-yellow-500" : half && i === full + 1 ? "fill-yellow-200 stroke-yellow-400" : "stroke-yellow-400"}`}
+          className={`w-5 h-5 ${i <= full ? "fill-warning stroke-warning" : half && i === full + 1 ? "fill-warning stroke-warning" : "stroke-warning"}`}
         />
       ))}
     </div>

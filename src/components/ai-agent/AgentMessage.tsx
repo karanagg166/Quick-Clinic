@@ -107,7 +107,7 @@ export function AgentMessage({
       >
         <div
           className={cn(
-            "rounded-2xl px-4 py-3 text-sm shadow-xs space-y-2",
+            "rounded-xl px-4 py-3 text-sm shadow-xs space-y-2",
             isUser
               ? "bg-primary text-primary-foreground rounded-br-sm"
               : "bg-card border text-card-foreground rounded-bl-sm"
@@ -116,7 +116,7 @@ export function AgentMessage({
           <div className="space-y-2">{renderFormattedText(message.content)}</div>
 
           {message.status === "error" && (
-            <div className="flex items-center justify-between gap-3 pt-1 text-xs text-rose-200 border-t border-white/20">
+            <div className="flex items-center justify-between gap-3 pt-1 text-xs text-danger border-t border-white/20">
               <span className="flex items-center gap-1">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 {message.error || "Failed to send"}
@@ -195,7 +195,7 @@ export function AgentMessage({
             >
               {copied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-600" />
+                  <Check className="w-3 h-3 text-success" />
                   <span>Copied</span>
                 </>
               ) : (

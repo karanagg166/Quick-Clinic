@@ -11,15 +11,15 @@ const STARTER_RISK_BADGE: Record<
 > = {
   LOW_AUTONOMOUS: {
     label: "Read-only",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    className: "bg-success-soft text-success border-success-line",
   },
   MEDIUM_HUMAN_APPROVAL: {
     label: "Approval",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
+    className: "bg-warning-soft text-warning border-warning-line",
   },
   HIGH_CLINICAL_RESTRICTED: {
     label: "Restricted",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
+    className: "bg-danger-soft text-danger border-danger-line",
   },
 };
 

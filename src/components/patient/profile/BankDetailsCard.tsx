@@ -111,8 +111,8 @@ export function BankDetailsCard({ userId }: BankDetailsCardProps) {
       <Card className="shadow-sm">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-3">
-            <div className="h-5 bg-gray-200 rounded w-1/4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            <div className="h-5 bg-muted rounded w-1/4"></div>
+            <div className="h-4 bg-muted rounded w-1/2"></div>
           </div>
         </CardContent>
       </Card>
@@ -124,7 +124,7 @@ export function BankDetailsCard({ userId }: BankDetailsCardProps) {
       <CardHeader className="flex flex-row items-center justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-blue-600" />
+            <CreditCard className="w-5 h-5 text-primary" />
             Bank & Refund Details
           </CardTitle>
           <CardDescription>
@@ -202,13 +202,13 @@ export function BankDetailsCard({ userId }: BankDetailsCardProps) {
             </div>
           </form>
         ) : (
-          <div className="bg-slate-50 border rounded-lg p-4 space-y-3">
+          <div className="bg-muted border rounded-lg p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-emerald-700 font-medium text-sm">
+              <div className="flex items-center gap-2 text-success font-medium text-sm">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Bank Account Linked for Refunds</span>
               </div>
-              <Building2 className="w-5 h-5 text-gray-400" />
+              <Building2 className="w-5 h-5 text-muted-foreground" />
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm pt-2">
               <div>

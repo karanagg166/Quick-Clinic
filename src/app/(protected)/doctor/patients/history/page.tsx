@@ -125,7 +125,7 @@ function DoctorPatientHistoryLogsContent() {
           </Button>
           <Button variant="outline" size="sm" asChild className="text-xs">
             <Link href="/doctor/today" className="flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+              <Calendar className="w-3.5 h-3.5 text-success" />
               Today's Schedule
             </Link>
           </Button>
@@ -155,7 +155,7 @@ function DoctorPatientHistoryLogsContent() {
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalLogs}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-accent text-primary flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
           </CardContent>
@@ -168,11 +168,11 @@ function DoctorPatientHistoryLogsContent() {
                 Completed Visits
               </p>
               <div className="flex items-baseline gap-2 mt-1">
-                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{completedLogs}</p>
+                <p className="text-2xl font-bold text-success">{completedLogs}</p>
                 <span className="text-xs text-muted-foreground font-medium">({completionRate}%)</span>
               </div>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-success-soft text-success flex items-center justify-center">
               <CheckCircle2 className="w-5 h-5" />
             </div>
           </CardContent>
@@ -184,9 +184,9 @@ function DoctorPatientHistoryLogsContent() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                 No-Show Logs
               </p>
-              <p className="text-2xl font-bold mt-1 text-orange-600 dark:text-orange-400">{noShowLogs}</p>
+              <p className="text-2xl font-bold mt-1 text-warning">{noShowLogs}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-orange-50 dark:bg-orange-950/40 text-orange-600 dark:text-orange-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-warning-soft text-warning flex items-center justify-center">
               <UserX className="w-5 h-5" />
             </div>
           </CardContent>
@@ -198,9 +198,9 @@ function DoctorPatientHistoryLogsContent() {
               <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                 Cancelled / Expired
               </p>
-              <p className="text-2xl font-bold mt-1 text-rose-600 dark:text-rose-400">{cancelledLogs}</p>
+              <p className="text-2xl font-bold mt-1 text-danger">{cancelledLogs}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-danger-soft text-danger flex items-center justify-center">
               <XCircle className="w-5 h-5" />
             </div>
           </CardContent>
@@ -283,11 +283,11 @@ function DoctorPatientHistoryLogsContent() {
         {loading ? (
           <div className="space-y-3">
             {[1, 2, 3, 4].map((i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+              <Skeleton key={i} className="h-28 w-full rounded-xl" />
             ))}
           </div>
         ) : filteredLogs.length === 0 ? (
-          <Card className="rounded-2xl border-dashed">
+          <Card className="rounded-xl border-dashed">
             <CardContent className="p-12 text-center space-y-3">
               <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center mx-auto text-muted-foreground">
                 <HistoryIcon className="w-7 h-7" />
@@ -328,7 +328,7 @@ function DoctorPatientHistoryLogsContent() {
               return (
                 <Card
                   key={log.id}
-                  className="rounded-2xl border shadow-xs hover:shadow-md transition-all bg-card overflow-hidden"
+                  className="rounded-xl border shadow-xs hover:shadow-md transition-all bg-card overflow-hidden"
                 >
                   <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     {/* Left: Date badge + Patient summary */}
@@ -391,7 +391,7 @@ function DoctorPatientHistoryLogsContent() {
                         className="rounded-xl text-xs font-semibold gap-1.5"
                       >
                         <Link href="/doctor/chat">
-                          <MessageSquare className="w-3.5 h-3.5 text-emerald-600" /> Chat
+                          <MessageSquare className="w-3.5 h-3.5 text-success" /> Chat
                         </Link>
                       </Button>
                     </div>

@@ -194,7 +194,7 @@ export default function DoctorAppointmentsPage() {
             <p className="text-sm text-muted-foreground">Manage and filter your appointments</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${socketConnected ? 'bg-green-500' : 'bg-red-500'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${socketConnected ? 'bg-success' : 'bg-danger'}`}></div>
             <span className="text-sm text-muted-foreground">
               {socketConnected ? 'Live' : 'Offline'}
             </span>
@@ -307,7 +307,7 @@ export default function DoctorAppointmentsPage() {
       {!loading && (
         <div className="flex flex-col gap-4">
           {appointments.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <p>No appointments found</p>
             </div>
           ) : (

@@ -204,7 +204,7 @@ export function EditLeaveDialog({
           {/* Quick Action: End Leave Now if returned early */}
           <div className="p-3 bg-muted/60 rounded-md border flex items-center justify-between gap-2">
             <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <Info className="w-4 h-4 text-blue-500 shrink-0" />
+              <Info className="w-4 h-4 text-primary shrink-0" />
               <span>Back at clinic early?</span>
             </div>
             <Button
@@ -214,7 +214,7 @@ export function EditLeaveDialog({
               onClick={handleEndNow}
               className="text-xs flex items-center gap-1 h-8"
             >
-              <FastForward className="w-3.5 h-3.5 text-amber-600" />
+              <FastForward className="w-3.5 h-3.5 text-warning" />
               Return Now (End Leave Today)
             </Button>
           </div>

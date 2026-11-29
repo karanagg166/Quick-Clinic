@@ -70,14 +70,14 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
       <Card className="border shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Activity className="w-5 h-5 text-emerald-600 animate-spin" />
+            <Activity className="w-5 h-5 text-success animate-spin" />
             Loading Earnings Analytics...
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-64 flex items-center justify-center">
             <div className="space-y-2 text-center">
-              <div className="w-10 h-10 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-10 h-10 border-4 border-success-line border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="text-sm text-muted-foreground">Calculating revenue trends...</p>
             </div>
           </div>
@@ -88,10 +88,10 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
   if (!data || dailyData.length === 0) {
     return (
-      <Card className="border shadow-sm bg-slate-50/50">
+      <Card className="border shadow-sm bg-muted">
         <CardContent className="p-8 text-center space-y-3">
-          <BarChart3 className="w-12 h-12 text-gray-300 mx-auto" />
-          <h3 className="font-semibold text-gray-700">No Earnings Data Available</h3>
+          <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto" />
+          <h3 className="font-semibold text-foreground">No Earnings Data Available</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Complete appointments with online payments will automatically generate interactive revenue trends and daily breakdown charts here.
           </p>
@@ -140,35 +140,35 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
     <div className="space-y-6">
       {/* Metric Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="p-4 border shadow-sm hover:shadow transition bg-gradient-to-br from-emerald-50/60 to-white">
-          <div className="flex items-center gap-2 text-emerald-600 text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border shadow-sm hover:shadow transition ">
+          <div className="flex items-center gap-2 text-success text-xs font-semibold uppercase tracking-wider mb-1">
             <IndianRupee className="w-4 h-4" /> Total Earned
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{totalEarnings.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-foreground">₹{totalEarnings.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground mt-1">{dailyData.length} active day(s)</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition bg-gradient-to-br from-blue-50/60 to-white">
-          <div className="flex items-center gap-2 text-blue-600 text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border shadow-sm hover:shadow transition ">
+          <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider mb-1">
             <TrendingUp className="w-4 h-4" /> Daily Average
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{avgEarning.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-foreground">₹{avgEarning.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground mt-1">Per active day</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition bg-gradient-to-br from-purple-50/60 to-white">
-          <div className="flex items-center gap-2 text-purple-600 text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border shadow-sm hover:shadow transition ">
+          <div className="flex items-center gap-2 text-info text-xs font-semibold uppercase tracking-wider mb-1">
             <BarChart3 className="w-4 h-4" /> Peak Revenue
           </div>
-          <p className="text-2xl font-bold text-gray-900">₹{peakDay ? peakDay.earnings.toLocaleString() : 0}</p>
+          <p className="text-2xl font-bold text-foreground">₹{peakDay ? peakDay.earnings.toLocaleString() : 0}</p>
           <p className="text-xs text-muted-foreground mt-1">{peakDay?.date || "N/A"}</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition bg-gradient-to-br from-amber-50/60 to-white">
-          <div className="flex items-center gap-2 text-amber-600 text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border shadow-sm hover:shadow transition ">
+          <div className="flex items-center gap-2 text-warning text-xs font-semibold uppercase tracking-wider mb-1">
             <Calendar className="w-4 h-4" /> Consultations
           </div>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-foreground">
             {dailyData.reduce((sum, d) => sum + d.count, 0)}
           </p>
           <p className="text-xs text-muted-foreground mt-1">Paid visits</p>
@@ -178,10 +178,10 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
       {/* Chart View Selection */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h3 className="text-lg font-bold text-gray-900">Revenue Analytics</h3>
+          <h3 className="text-lg font-bold text-foreground">Revenue Analytics</h3>
           <p className="text-sm text-muted-foreground">Interactive day-by-day revenue and performance trends</p>
         </div>
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg border">
+        <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border">
           <Button
             size="sm"
             variant={activeTab === "both" ? "default" : "ghost"}
@@ -216,7 +216,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
           <Card className="border shadow-sm overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-emerald-600" />
+                <BarChart3 className="w-4 h-4 text-success" />
                 Daily Earnings Breakdown
               </CardTitle>
               <CardDescription>Hover over any bar to inspect date and revenue</CardDescription>
@@ -297,10 +297,10 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
                 {/* Floating Tooltip */}
                 {hoveredIndex !== null && points[hoveredIndex] && (
-                  <div className="absolute top-2 right-4 bg-slate-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
-                    <p className="font-semibold text-emerald-400">{points[hoveredIndex].date}</p>
+                  <div className="absolute top-2 right-4 bg-foreground text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
+                    <p className="font-semibold text-success">{points[hoveredIndex].date}</p>
                     <p className="font-bold text-sm">₹{points[hoveredIndex].earnings.toLocaleString()}</p>
-                    <p className="text-slate-300 text-[11px]">{points[hoveredIndex].count} appointment(s)</p>
+                    <p className="text-muted-foreground text-[11px]">{points[hoveredIndex].count} appointment(s)</p>
                   </div>
                 )}
               </div>
@@ -313,7 +313,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
           <Card className="border shadow-sm overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-blue-600" />
+                <TrendingUp className="w-4 h-4 text-primary" />
                 Revenue Trend Curve
               </CardTitle>
               <CardDescription>Cumulative trend trajectory across the selected period</CardDescription>
@@ -407,10 +407,10 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
                 {/* Floating Tooltip */}
                 {hoveredIndex !== null && points[hoveredIndex] && (
-                  <div className="absolute top-2 right-4 bg-slate-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
-                    <p className="font-semibold text-blue-400">{points[hoveredIndex].date}</p>
+                  <div className="absolute top-2 right-4 bg-foreground text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
+                    <p className="font-semibold text-primary">{points[hoveredIndex].date}</p>
                     <p className="font-bold text-sm">₹{points[hoveredIndex].earnings.toLocaleString()}</p>
-                    <p className="text-slate-300 text-[11px]">{points[hoveredIndex].count} appointment(s)</p>
+                    <p className="text-muted-foreground text-[11px]">{points[hoveredIndex].count} appointment(s)</p>
                   </div>
                 )}
               </div>

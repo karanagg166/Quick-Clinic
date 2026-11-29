@@ -38,7 +38,7 @@ export default function SlotItem({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="text-green-700 px-2 py-1 rounded hover:bg-green-50"
+          className="text-success px-2 py-1 rounded hover:bg-success-soft"
           onClick={onSave}
         >
           ✓
@@ -46,7 +46,7 @@ export default function SlotItem({
 
         <button
           type="button"
-          className="text-red-600 text-sm px-2 py-1 rounded hover:bg-red-50"
+          className="text-danger text-sm px-2 py-1 rounded hover:bg-danger-soft"
           onClick={onDelete}
         >
           Delete

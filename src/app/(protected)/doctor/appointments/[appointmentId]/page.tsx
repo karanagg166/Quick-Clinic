@@ -223,14 +223,14 @@ export default function DoctorAppointmentDetailPage() {
               </Badge>
             </p>
             <p><span className="font-semibold">Booked At:</span> {new Date(appointment.bookedAt).toLocaleString()}</p>
-            <p><span className="font-semibold">Payment:</span> <span className="font-medium text-gray-700">{appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)'}</span></p>
-            <p><span className="font-semibold">Consultation Mode:</span> <span className="font-medium text-gray-700">{appointment.isAppointmentOffline ? '🏥 In-Clinic (Offline)' : '💻 Video / Online'}</span></p>
+            <p><span className="font-semibold">Payment:</span> <span className="font-medium text-foreground">{appointment.paymentMethod === 'ONLINE' ? 'Paid Online' : 'Pay at Clinic (Offline)'}</span></p>
+            <p><span className="font-semibold">Consultation Mode:</span> <span className="font-medium text-foreground">{appointment.isAppointmentOffline ? '🏥 In-Clinic (Offline)' : '💻 Video / Online'}</span></p>
             {appointment.transactionId && <p><span className="font-semibold">Transaction ID:</span> {appointment.transactionId}</p>}
             {appointment.notes && <p className="col-span-full"><span className="font-semibold">Notes:</span> {appointment.notes}</p>}
           </div>
 
           <div className="pt-4 border-t space-y-3">
-            <label className="text-sm font-semibold text-gray-700 block">Update Appointment Status</label>
+            <label className="text-sm font-semibold text-foreground block">Update Appointment Status</label>
             <div className="flex flex-wrap gap-2">
               {statusOptions.map((option) => (
                 <Button
@@ -239,7 +239,7 @@ export default function DoctorAppointmentDetailPage() {
                   onClick={() => setStatusValue(option)}
                   variant={statusValue === option ? "default" : "outline"}
                   size="sm"
-                  className={statusValue === option ? "bg-blue-600 hover:bg-blue-700 text-white" : ""}
+                  className={statusValue === option ? "bg-primary hover:bg-primary/90 text-primary-foreground" : ""}
                 >
                   {option}
                 </Button>
@@ -259,7 +259,7 @@ export default function DoctorAppointmentDetailPage() {
               type="button"
               onClick={applyChanges}
               disabled={saving}
-              className="bg-green-600 hover:bg-green-700"
+              className="bg-success hover:bg-success/90"
             >
               {saving ? 'Saving...' : 'Save changes'}
             </Button>

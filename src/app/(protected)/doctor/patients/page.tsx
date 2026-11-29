@@ -162,7 +162,7 @@ export default function DoctorPatientsPage() {
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalPatients}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-accent text-primary flex items-center justify-center">
               <Users className="w-5 h-5" />
             </div>
           </CardContent>
@@ -176,7 +176,7 @@ export default function DoctorPatientsPage() {
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalConsultations}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-success-soft text-success flex items-center justify-center">
               <CalendarCheck className="w-5 h-5" />
             </div>
           </CardContent>
@@ -190,7 +190,7 @@ export default function DoctorPatientsPage() {
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{patientsWithAllergies}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-danger-soft text-danger flex items-center justify-center">
               <AlertTriangle className="w-5 h-5" />
             </div>
           </CardContent>
@@ -204,7 +204,7 @@ export default function DoctorPatientsPage() {
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{patientsOnMedications}</p>
             </div>
-            <div className="w-11 h-11 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+            <div className="w-11 h-11 rounded-xl bg-info-soft text-info flex items-center justify-center">
               <Pill className="w-5 h-5" />
             </div>
           </CardContent>
@@ -265,11 +265,11 @@ export default function DoctorPatientsPage() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+              <Skeleton key={i} className="h-64 w-full rounded-xl" />
             ))}
           </div>
         ) : filteredPatients.length === 0 ? (
-          <Card className="rounded-2xl border-dashed">
+          <Card className="rounded-xl border-dashed">
             <CardContent className="p-12 text-center space-y-4">
               <div className="w-14 h-14 bg-muted rounded-full flex items-center justify-center mx-auto text-muted-foreground">
                 <Users className="w-7 h-7" />
@@ -311,7 +311,7 @@ export default function DoctorPatientsPage() {
               return (
                 <Card
                   key={patient.id}
-                  className="rounded-2xl border shadow-xs hover:shadow-md transition-all hover:border-primary/50 flex flex-col justify-between overflow-hidden bg-card"
+                  className="rounded-xl border shadow-xs hover:shadow-md transition-all hover:border-primary/50 flex flex-col justify-between overflow-hidden bg-card"
                 >
                   <CardHeader className="p-5 pb-3">
                     <div className="flex items-start justify-between gap-3">
@@ -355,7 +355,7 @@ export default function DoctorPatientsPage() {
                     <div className="space-y-2 bg-muted/30 p-2.5 rounded-xl border">
                       <div>
                         <span className="font-semibold text-foreground flex items-center gap-1 text-[11px]">
-                          <HeartPulse className="w-3 h-3 text-rose-500" />
+                          <HeartPulse className="w-3 h-3 text-danger" />
                           Medical History:
                         </span>
                         <p className="text-muted-foreground text-[11px] truncate mt-0.5">
@@ -365,11 +365,11 @@ export default function DoctorPatientsPage() {
 
                       {hasAllergies ? (
                         <div>
-                          <span className="font-semibold text-rose-600 dark:text-rose-400 flex items-center gap-1 text-[11px]">
+                          <span className="font-semibold text-danger flex items-center gap-1 text-[11px]">
                             <AlertTriangle className="w-3 h-3" />
                             Allergies:
                           </span>
-                          <p className="text-rose-700 dark:text-rose-300 font-medium text-[11px] truncate mt-0.5">
+                          <p className="text-danger font-medium text-[11px] truncate mt-0.5">
                             {allergiesStr}
                           </p>
                         </div>
@@ -382,7 +382,7 @@ export default function DoctorPatientsPage() {
 
                       <div>
                         <span className="font-semibold text-foreground flex items-center gap-1 text-[11px]">
-                          <Pill className="w-3 h-3 text-purple-500" />
+                          <Pill className="w-3 h-3 text-info" />
                           Medications:
                         </span>
                         <p className="text-muted-foreground text-[11px] truncate mt-0.5">
@@ -411,7 +411,7 @@ export default function DoctorPatientsPage() {
                         className="rounded-xl text-xs font-semibold gap-1"
                       >
                         <Link href={`/doctor/patients/history?patientId=${patient.id}`}>
-                          <Clock className="w-3.5 h-3.5 text-amber-600" /> History
+                          <Clock className="w-3.5 h-3.5 text-warning" /> History
                         </Link>
                       </Button>
                     </div>

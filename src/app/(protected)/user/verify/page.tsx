@@ -47,7 +47,7 @@ export default function VerifyPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="bg-card rounded-xl border shadow-sm p-8 text-center max-w-md w-full space-y-4">
-          <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950/50 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+          <div className="w-14 h-14 bg-success-soft rounded-full flex items-center justify-center mx-auto text-success">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h1 className="text-2xl font-semibold text-foreground">

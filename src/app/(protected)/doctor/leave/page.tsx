@@ -115,9 +115,9 @@ export default function DoctorLeaveManagementPage() {
   const getLeaveStatus = (leave: any) => {
     const start = new Date(leave.startDate);
     const end = new Date(leave.endDate);
-    if (now < start) return { label: "Upcoming", variant: "secondary" as const, color: "bg-blue-100 text-blue-800" };
-    if (now > end) return { label: "Past / Completed", variant: "outline" as const, color: "bg-gray-100 text-gray-700" };
-    return { label: "Active Now", variant: "default" as const, color: "bg-amber-100 text-amber-800" };
+    if (now < start) return { label: "Upcoming", variant: "secondary" as const, color: "bg-accent text-primary" };
+    if (now > end) return { label: "Past / Completed", variant: "outline" as const, color: "bg-muted text-foreground" };
+    return { label: "Active Now", variant: "default" as const, color: "bg-warning-soft text-warning" };
   };
 
   return (
@@ -170,7 +170,7 @@ export default function DoctorLeaveManagementPage() {
             <p className="text-muted-foreground py-6 text-center">Loading leaves...</p>
           ) : activeAndUpcoming.length === 0 ? (
             <div className="text-center py-8 border border-dashed rounded-lg">
-              <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-2" />
               <p className="font-semibold text-foreground">No active or upcoming leaves</p>
               <p className="text-sm text-muted-foreground mt-1">You are available for all regular schedule slots.</p>
             </div>
@@ -210,7 +210,7 @@ export default function DoctorLeaveManagementPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleEndLeaveEarly(leave)}
-                          className="flex items-center gap-1.5 text-amber-700 border-amber-300 hover:bg-amber-50"
+                          className="flex items-center gap-1.5 text-warning border-warning-line hover:bg-warning-soft"
                         >
                           <FastForward className="w-4 h-4" />
                           Return Early

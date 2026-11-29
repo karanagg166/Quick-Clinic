@@ -91,7 +91,7 @@ export function DoctorMedicalDocumentHeader({
         </div>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-lg border">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck className="w-4 h-4 text-success" />
           <span>Authorized Clinical Access (Read-Only)</span>
         </div>
       </div>

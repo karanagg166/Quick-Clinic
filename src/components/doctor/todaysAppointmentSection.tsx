@@ -50,7 +50,7 @@ export default function TodaysAppointmentSection({ doctorId }: { doctorId: strin
   return (
     <div className="space-y-4">
       {/* Header */}
-      <h2 className="text-2xl font-bold text-gray-900">Today's Appointments</h2>
+      <h2 className="text-2xl font-bold text-foreground">Today's Appointments</h2>
 
       {/* Loading State */}
       {loading && (
@@ -61,7 +61,7 @@ export default function TodaysAppointmentSection({ doctorId }: { doctorId: strin
 
       {/* Error State */}
       {error && !loading && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 flex items-center gap-3">
+        <div className="bg-danger-soft border border-danger-line rounded-lg p-4 text-danger flex items-center gap-3">
           <span className="text-xl">⚠️</span>
           <p>{error}</p>
         </div>

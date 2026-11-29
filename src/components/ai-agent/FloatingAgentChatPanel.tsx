@@ -100,9 +100,9 @@ export function FloatingAgentChatPanel({
         data-testid="floating-ai-chat-panel"
         role="dialog"
         aria-label={petTitle}
-        className="flex flex-col h-full w-full overflow-hidden py-0 gap-0 border border-emerald-500/25 shadow-2xl bg-card"
+        className="flex flex-col h-full w-full overflow-hidden py-0 gap-0 border border-success-line shadow-2xl bg-card"
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white">
+        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b text-white">
           <div className="flex items-center gap-2.5 min-w-0">
             <AiPetIcon size="sm" mood={isSending ? "thinking" : "excited"} showGlow />
             <div className="min-w-0">
@@ -113,14 +113,14 @@ export function FloatingAgentChatPanel({
                   className={cn(
                     "text-[10px] px-1.5 py-0 border",
                     mode === "live"
-                      ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/30"
-                      : "bg-indigo-500/15 text-indigo-200 border-indigo-400/30"
+                      ? "bg-success-soft text-success border-success-line"
+                      : "bg-accent text-primary border-primary/30"
                   )}
                 >
                   {mode === "live" ? "Live" : "Preview"}
                 </Badge>
               </div>
-              <p className="text-[11px] text-slate-300 truncate">
+              <p className="text-[11px] text-muted-foreground truncate">
                 {role === "DOCTOR"
                   ? "Schedule, clinical context & sign-offs"
                   : "Doctor slots, booking holds & records"}
@@ -136,12 +136,12 @@ export function FloatingAgentChatPanel({
               onClick={() => createThread()}
               aria-label="New chat"
               title="New chat"
-              className="text-slate-200 hover:text-white hover:bg-white/10"
+              className="text-muted-foreground hover:text-white hover:bg-card/10"
             >
               <MessageSquarePlus className="w-4 h-4" />
             </Button>
 
-            <Button asChild type="button" variant="ghost" size="icon-sm" className="text-slate-200 hover:text-white hover:bg-white/10">
+            <Button asChild type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-white hover:bg-card/10">
               <Link href={assistantHref} aria-label="Expand full workspace" title="Expand full workspace" onClick={onClose}>
                 <Maximize2 className="w-4 h-4" />
               </Link>
@@ -154,7 +154,7 @@ export function FloatingAgentChatPanel({
               onClick={onClose}
               aria-label="Close AI chat"
               title="Close AI chat"
-              className="text-slate-200 hover:text-white hover:bg-white/10"
+              className="text-muted-foreground hover:text-white hover:bg-card/10"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -162,8 +162,8 @@ export function FloatingAgentChatPanel({
         </div>
 
         {pendingApprovals.length > 0 && (
-          <div className="px-3.5 py-2 bg-amber-50 border-b border-amber-200 flex items-center gap-2 text-xs text-amber-900">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+          <div className="px-3.5 py-2 bg-warning-soft border-b border-warning-line flex items-center gap-2 text-xs text-warning">
+            <ShieldAlert className="w-4 h-4 text-warning shrink-0" />
             <span className="font-medium truncate">
               {pendingApprovals.length === 1
                 ? "1 action awaiting your approval below"
@@ -196,7 +196,7 @@ export function FloatingAgentChatPanel({
                     type="button"
                     disabled={isSending}
                     onClick={() => void sendMessage(starter.prompt)}
-                    className="w-full text-left rounded-xl border bg-card px-3 py-2.5 hover:border-emerald-500/40 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors disabled:opacity-50"
+                    className="w-full text-left rounded-xl border bg-card px-3 py-2.5 hover:border-success-line hover:bg-success-soft transition-colors disabled:opacity-50"
                   >
                     <p className="text-xs font-semibold text-foreground">{starter.title}</p>
                     <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{starter.description}</p>
@@ -219,8 +219,8 @@ export function FloatingAgentChatPanel({
           {isSending && (
             <div className="flex items-center gap-2.5">
               <AiPetIcon size="sm" mood="thinking" showGlow />
-              <div className="rounded-2xl rounded-bl-sm border bg-card px-3.5 py-2 text-xs text-muted-foreground flex items-center gap-2">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600" />
+              <div className="rounded-xl rounded-bl-sm border bg-card px-3.5 py-2 text-xs text-muted-foreground flex items-center gap-2">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-success" />
                 PulsePet is thinking...
               </div>
             </div>

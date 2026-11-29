@@ -15,15 +15,15 @@ export default function PatientCard({ patient }: { patient: Patient }) {
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
       case "COMPLETED":
-        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+        return "bg-success-soft text-success border-success-line";
       case "CONFIRMED":
-        return "bg-blue-100 text-blue-800 border-blue-300";
+        return "bg-accent text-primary border-primary";
       case "CANCELLED":
-        return "bg-rose-100 text-rose-800 border-rose-300";
+        return "bg-danger-soft text-danger border-danger-line";
       case "NO_SHOW":
-        return "bg-amber-100 text-amber-800 border-amber-300";
+        return "bg-warning-soft text-warning border-warning-line";
       default:
-        return "bg-gray-100 text-gray-800 border-gray-300";
+        return "bg-muted text-foreground border-border";
     }
   };
 

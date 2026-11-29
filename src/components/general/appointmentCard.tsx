@@ -144,7 +144,7 @@ export default function AppointmentCard({
                   variant="default"
                   size="sm"
                   onClick={() => onComplete && onComplete(appointment.id)}
-                  className="w-full bg-green-600 hover:bg-green-700"
+                  className="w-full bg-success hover:bg-success/90"
                 >
                   Mark as Completed
                 </Button>

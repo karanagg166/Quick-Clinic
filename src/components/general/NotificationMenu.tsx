@@ -51,33 +51,33 @@ export default function NotificationMenu() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         onMouseEnter={() => setOpen(true)}
-        className="relative rounded-lg p-2 transition-colors hover:bg-gray-100"
+        className="relative rounded-lg p-2 transition-colors hover:bg-muted"
         aria-label="Open notifications"
         aria-expanded={open}
       >
-        <Bell className="h-5 w-5 text-gray-600" />
-        {unreadCount > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-red-500" />}
+        <Bell className="h-5 w-5 text-muted-foreground" />
+        {unreadCount > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-danger" />}
       </button>
 
       {open && (
-        <section className="absolute right-0 top-full z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+        <section className="absolute right-0 top-full z-50 mt-2 w-[min(24rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-card shadow-xl">
           <header className="flex items-center justify-between border-b px-4 py-3">
             <div>
-              <p className="font-semibold text-gray-900">Recent notifications</p>
-              <p className="text-xs text-gray-500">Your latest five updates</p>
+              <p className="font-semibold text-foreground">Recent notifications</p>
+              <p className="text-xs text-muted-foreground">Your latest five updates</p>
             </div>
-            <Link href="/user/notifications" onClick={() => setOpen(false)} className="text-sm font-medium text-blue-600 hover:text-blue-700">
+            <Link href="/user/notifications" onClick={() => setOpen(false)} className="text-sm font-medium text-primary hover:text-primary">
               View all
             </Link>
           </header>
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-gray-500">No notifications yet.</p>
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">No notifications yet.</p>
             ) : notifications.map((notification) => (
-              <div key={notification.id} className={`border-b px-4 py-3 last:border-0 ${notification.isRead ? 'bg-white' : 'bg-blue-50/60'}`}>
-                <p className="text-sm leading-5 text-gray-800">{notification.message}</p>
+              <div key={notification.id} className={`border-b px-4 py-3 last:border-0 ${notification.isRead ? 'bg-card' : 'bg-accent'}`}>
+                <p className="text-sm leading-5 text-foreground">{notification.message}</p>
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <span className="text-xs text-gray-500">{new Date(notification.createdAt).toLocaleString()}</span>
+                  <span className="text-xs text-muted-foreground">{new Date(notification.createdAt).toLocaleString()}</span>
                   <div className="flex items-center gap-1">
                     {notification.actionHref && (
                       <Button asChild size="sm" variant="outline" onClick={() => markRead(notification.id)}>

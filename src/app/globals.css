@@ -1,28 +1,42 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Quick Clinic design tokens.
+ *
+ * The visual world is a well-run neighbourhood clinic's paper: a warm ivory
+ * ground, bottle-green ink for anything you can act on, hairline rules instead
+ * of heavy boxes, and a letterhead serif for page titles. Colour is spent on
+ * meaning (status), not decoration. Every text pair below is >= 4.5:1.
+ */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-ibm-plex), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
+
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, "Times New Roman", serif;
+
+  --color-sidebar-ring: var(--ring);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-accent-foreground: var(--accent-foreground);
+  --color-sidebar-accent: var(--accent);
+  --color-sidebar-primary-foreground: var(--primary-foreground);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar: var(--card);
+
   --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
-  --color-destructive: var(--destructive);
+  --color-destructive: var(--danger);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -35,98 +49,205 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+
+  /* Status colours. `-soft` is a tinted surface, `-line` its border,
+     the bare name is readable text and a solid fill, `-foreground` sits on the fill. */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-line: var(--success-line);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-line: var(--warning-line);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-line: var(--info-line);
+  --color-info-foreground: var(--info-foreground);
+  /* Clay: the one warm highlight, kept for "today" and the brand mark. */
+  --color-clay: var(--clay);
+
+  /* Radius scale: controls 8px, cards 12px, large surfaces 14px. Pills are for chips only. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 0.875rem;
+
+  /* Elevation: soft, offset, tinted by the ink. Cards use a border instead. */
+  --shadow-xs: 0 1px 1px oklch(0.25 0.02 170 / 0.05);
+  --shadow-sm: 0 1px 2px oklch(0.25 0.02 170 / 0.06), 0 1px 1px oklch(0.25 0.02 170 / 0.04);
+  --shadow-md: 0 4px 10px -2px oklch(0.25 0.02 170 / 0.08), 0 2px 4px -2px oklch(0.25 0.02 170 / 0.06);
+  --shadow-lg: 0 12px 28px -8px oklch(0.25 0.02 170 / 0.16), 0 4px 8px -4px oklch(0.25 0.02 170 / 0.08);
+  --shadow-xl: 0 24px 48px -12px oklch(0.25 0.02 170 / 0.22);
+  --shadow-2xl: 0 24px 48px -12px oklch(0.25 0.02 170 / 0.22);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.129 0.042 264.695);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --secondary: oklch(0.968 0.007 247.896);
-  --secondary-foreground: oklch(0.208 0.042 265.755);
-  --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.45 0.04 257.417);
-  --accent: oklch(0.968 0.007 247.896);
-  --accent-foreground: oklch(0.208 0.042 265.755);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.929 0.013 255.508);
-  --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --radius: 0.75rem;
+
+  --background: oklch(0.982 0.008 85);
+  --foreground: oklch(0.24 0.022 170);
+  --card: oklch(0.996 0.003 85);
+  --card-foreground: oklch(0.24 0.022 170);
+  --popover: oklch(0.996 0.003 85);
+  --popover-foreground: oklch(0.24 0.022 170);
+
+  --primary: oklch(0.43 0.075 165);
+  --primary-foreground: oklch(0.985 0.006 85);
+  --secondary: oklch(0.948 0.011 85);
+  --secondary-foreground: oklch(0.27 0.022 170);
+  --muted: oklch(0.952 0.01 85);
+  --muted-foreground: oklch(0.46 0.018 170);
+  --accent: oklch(0.945 0.024 165);
+  --accent-foreground: oklch(0.33 0.06 165);
+
+  --border: oklch(0.895 0.012 85);
+  --input: oklch(0.66 0.016 85);
+  --ring: oklch(0.52 0.09 165);
+
+  --success: oklch(0.45 0.1 150);
+  --success-soft: oklch(0.952 0.03 150);
+  --success-line: oklch(0.85 0.06 150);
+  --success-foreground: oklch(0.985 0.006 85);
+  --warning: oklch(0.48 0.095 65);
+  --warning-soft: oklch(0.96 0.04 85);
+  --warning-line: oklch(0.85 0.08 80);
+  --warning-foreground: oklch(0.985 0.006 85);
+  --danger: oklch(0.5 0.155 28);
+  --danger-soft: oklch(0.96 0.02 28);
+  --danger-line: oklch(0.86 0.06 28);
+  --danger-foreground: oklch(0.985 0.006 85);
+  --info: oklch(0.46 0.08 245);
+  --info-soft: oklch(0.955 0.02 245);
+  --info-line: oklch(0.86 0.04 245);
+  --info-foreground: oklch(0.985 0.006 85);
+  --clay: oklch(0.53 0.12 42);
+
+  --chart-1: oklch(0.43 0.075 165);
+  --chart-2: oklch(0.6 0.12 45);
+  --chart-3: oklch(0.46 0.08 245);
+  --chart-4: oklch(0.7 0.09 85);
+  --chart-5: oklch(0.55 0.04 170);
+
+  color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
-}
+  --background: oklch(0.185 0.012 170);
+  --foreground: oklch(0.945 0.008 85);
+  --card: oklch(0.215 0.013 170);
+  --card-foreground: oklch(0.945 0.008 85);
+  --popover: oklch(0.235 0.014 170);
+  --popover-foreground: oklch(0.945 0.008 85);
 
-.inputBox {
-  @apply w-full px-4 py-2 rounded-lg 
-         border-2 border-black      /* Always visible black outline */
-         bg-white text-black 
-         placeholder-gray-500 
-         focus:border-blue-600      /* Blue border on focus */
-         focus:ring-2 focus:ring-blue-300 
-         outline-none transition;
-}
+  --primary: oklch(0.8 0.085 165);
+  --primary-foreground: oklch(0.2 0.03 165);
+  --secondary: oklch(0.27 0.013 170);
+  --secondary-foreground: oklch(0.93 0.008 85);
+  --muted: oklch(0.26 0.013 170);
+  --muted-foreground: oklch(0.75 0.014 170);
+  --accent: oklch(0.29 0.035 165);
+  --accent-foreground: oklch(0.9 0.06 165);
 
+  --border: oklch(0.32 0.013 170);
+  --input: oklch(0.53 0.014 170);
+  --ring: oklch(0.72 0.09 165);
+
+  --success: oklch(0.8 0.1 150);
+  --success-soft: oklch(0.28 0.035 150);
+  --success-line: oklch(0.42 0.06 150);
+  --success-foreground: oklch(0.2 0.03 150);
+  --warning: oklch(0.83 0.1 80);
+  --warning-soft: oklch(0.29 0.035 75);
+  --warning-line: oklch(0.45 0.06 75);
+  --warning-foreground: oklch(0.21 0.03 75);
+  --danger: oklch(0.76 0.12 28);
+  --danger-soft: oklch(0.29 0.045 28);
+  --danger-line: oklch(0.45 0.08 28);
+  --danger-foreground: oklch(0.2 0.03 28);
+  --info: oklch(0.8 0.07 245);
+  --info-soft: oklch(0.28 0.03 245);
+  --info-line: oklch(0.42 0.05 245);
+  --info-foreground: oklch(0.2 0.03 245);
+  --clay: oklch(0.74 0.11 45);
+
+  --chart-1: oklch(0.8 0.085 165);
+  --chart-2: oklch(0.74 0.11 45);
+  --chart-3: oklch(0.8 0.07 245);
+  --chart-4: oklch(0.83 0.1 80);
+  --chart-5: oklch(0.65 0.03 170);
+
+  color-scheme: dark;
+}
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans;
+    caret-color: var(--primary);
+    accent-color: var(--primary);
+  }
+
+  /* Page and section titles carry the letterhead serif; UI labels stay in the sans. */
+  h1,
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  table,
+  time,
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklch, var(--primary) 22%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  * {
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 40%, transparent) transparent;
   }
 }
 
@@ -134,22 +255,18 @@
   background-color: var(--primary);
 }
 
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
+/* A form field that is not a shadcn <Input>. Same look, same focus ring. */
+.inputBox {
+  @apply w-full h-10 px-3 rounded-md border border-input bg-card text-foreground text-sm
+         placeholder:text-muted-foreground outline-none
+         transition-[border-color,box-shadow] duration-150
+         focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30;
 }
 
-/* Better focus styles */
-*:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-/* Custom animations */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -158,15 +275,23 @@ html {
 }
 
 .animate-fade-in {
-  animation: fade-in 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  animation: fade-in 220ms var(--ease-out) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: no-preference) {
   html {
-    scroll-behavior: auto;
-  }
-  .animate-fade-in {
-    animation: none;
+    scroll-behavior: smooth;
   }
 }
 
+/* Reduced motion: keep colour and opacity feedback, drop movement. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

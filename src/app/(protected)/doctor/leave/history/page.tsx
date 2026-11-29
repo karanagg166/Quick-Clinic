@@ -129,13 +129,13 @@ export default function DoctorLeaveHistory() {
     const start = new Date(leave.startDate);
     const end = new Date(leave.endDate);
 
-    if (now < start) return { label: "Upcoming", color: "bg-blue-100 text-blue-800" };
-    if (now > end) return { label: "Past", color: "bg-gray-100 text-gray-600" };
-    return { label: "Active", color: "bg-green-100 text-green-800" };
+    if (now < start) return { label: "Upcoming", color: "bg-accent text-primary" };
+    if (now > end) return { label: "Past", color: "bg-muted text-muted-foreground" };
+    return { label: "Active", color: "bg-success-soft text-success" };
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-4 sm:mt-8 p-4 sm:p-6 bg-white shadow-md rounded-lg space-y-6">
+    <div className="max-w-4xl mx-auto mt-4 sm:mt-8 p-4 sm:p-6 bg-card shadow-md rounded-lg space-y-6">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href="/doctor/leave">
@@ -186,7 +186,7 @@ export default function DoctorLeaveHistory() {
             type="submit"
             disabled={loading || !doctorReady}
             className={`flex-1 py-2 rounded text-white ${
-              loading || !doctorReady ? "bg-gray-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700"
+              loading || !doctorReady ? "bg-muted-foreground/40 cursor-not-allowed" : "bg-primary hover:bg-primary/90"
             }`}
           >
             {loading ? "Searching..." : "Search"}
@@ -199,7 +199,7 @@ export default function DoctorLeaveHistory() {
               setReason("");
               fetchLeaves();
             }}
-            className="px-4 py-2 rounded border text-gray-600 hover:bg-gray-50"
+            className="px-4 py-2 rounded border text-muted-foreground hover:bg-muted"
           >
             Reset
           </button>
@@ -207,11 +207,11 @@ export default function DoctorLeaveHistory() {
       </form>
 
       {errorMsg && (
-        <p className="text-red-600 mb-4 text-center">{errorMsg}</p>
+        <p className="text-danger mb-4 text-center">{errorMsg}</p>
       )}
 
       {loading && (
-        <p className="text-gray-500 text-center py-4">Loading leaves...</p>
+        <p className="text-muted-foreground text-center py-4">Loading leaves...</p>
       )}
 
       {!loading && results.length > 0 && (
@@ -229,9 +229,9 @@ export default function DoctorLeaveHistory() {
                 <div
                   key={leave.id}
                   className={`p-4 rounded-lg border ${
-                    isActive ? "border-green-300 bg-green-50" :
-                    isUpcoming ? "border-blue-300 bg-blue-50" :
-                    "border-gray-200 bg-gray-50"
+                    isActive ? "border-success-line bg-success-soft" :
+                    isUpcoming ? "border-primary bg-accent" :
+                    "border-border bg-muted"
                   }`}
                 >
                   <div className="flex items-start justify-between">
@@ -243,24 +243,24 @@ export default function DoctorLeaveHistory() {
                       </div>
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
-                          <p className="text-gray-500">Start</p>
+                          <p className="text-muted-foreground">Start</p>
                           <p className="font-medium">
                             {new Date(leave.startDate).toLocaleString()}
                           </p>
                         </div>
                         <div>
-                          <p className="text-gray-500">End</p>
+                          <p className="text-muted-foreground">End</p>
                           <p className="font-medium">
                             {new Date(leave.endDate).toLocaleString()}
                           </p>
                         </div>
                       </div>
                       <div className="mt-2 text-sm">
-                        <p className="text-gray-500">Reason</p>
+                        <p className="text-muted-foreground">Reason</p>
                         <p className="font-medium">{leave.reason || "-"}</p>
                       </div>
                       {leave.applyAt && (
-                        <p className="text-xs text-gray-400 mt-2">
+                        <p className="text-xs text-muted-foreground mt-2">
                           Applied: {new Date(leave.applyAt).toLocaleDateString()}
                         </p>
                       )}
@@ -270,7 +270,7 @@ export default function DoctorLeaveHistory() {
                       {isActive && (
                         <button
                           onClick={() => handleEndLeaveEarly(leave.id)}
-                          className="bg-orange-500 text-white px-3 py-1 rounded hover:bg-orange-600 text-sm whitespace-nowrap"
+                          className="bg-warning text-warning-foreground px-3 py-1 rounded hover:bg-warning/90 text-sm whitespace-nowrap"
                         >
                           End Leave Early
                         </button>
@@ -281,7 +281,7 @@ export default function DoctorLeaveHistory() {
                             setEditingLeave(leave);
                             setIsEditDialogOpen(true);
                           }}
-                          className="bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700 text-sm whitespace-nowrap"
+                          className="bg-primary text-primary-foreground px-3 py-1 rounded hover:bg-primary/90 text-sm whitespace-nowrap"
                         >
                           Edit Leave
                         </button>
@@ -289,7 +289,7 @@ export default function DoctorLeaveHistory() {
                       {(isActive || isUpcoming) && (
                         <button
                           onClick={() => handleCancelLeave(leave.id)}
-                          className="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600 text-sm whitespace-nowrap"
+                          className="bg-danger text-danger-foreground px-3 py-1 rounded hover:bg-danger/90 text-sm whitespace-nowrap"
                         >
                           Cancel Leave
                         </button>
@@ -318,7 +318,7 @@ export default function DoctorLeaveHistory() {
       )}
 
       {!loading && results.length === 0 && (
-        <p className="text-gray-500 text-center py-4">No leave records found</p>
+        <p className="text-muted-foreground text-center py-4">No leave records found</p>
       )}
     </div>
   );

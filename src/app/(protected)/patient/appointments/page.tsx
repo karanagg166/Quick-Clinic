@@ -135,7 +135,7 @@ export default function PatientAppointmentsPage() {
       {!loading && (
         <div className="space-y-4">
           {appointments.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <p>No appointments found</p>
             </div>
           ) : (

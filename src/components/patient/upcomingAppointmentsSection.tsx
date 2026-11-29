@@ -56,7 +56,7 @@ export default function UpcomingAppointmentsSection() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-gray-900">Upcoming Appointments</h2>
+      <h2 className="text-2xl font-bold text-foreground">Upcoming Appointments</h2>
 
       {loading && (
         <div className="flex items-center justify-center py-12">
@@ -65,7 +65,7 @@ export default function UpcomingAppointmentsSection() {
       )}
 
       {error && !loading && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 flex items-center gap-3">
+        <div className="bg-danger-soft border border-danger-line rounded-lg p-4 text-danger flex items-center gap-3">
           <span className="text-xl">⚠️</span>
           <p>{error}</p>
         </div>
