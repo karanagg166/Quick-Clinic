@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api", tags=["appointments"])
 @router.post("/appointments/hold", status_code=201)
 async def create_slot_hold(body: SlotHoldRequest, user=Depends(current_user), db=Depends(get_db)):
     patient = await require_patient_profile(db, user)
-    return await acquire_hold(db, body.slotId, body.doctorId, patient["id"])
+    return await acquire_hold(db, body.slotId, body.doctorId, patient["id"], reuse_own_hold=True)
 
 
 @router.post("/appointments/cancel-hold")
