@@ -29,10 +29,11 @@ async def list_messages(
     page: int = 1,
     limit: int = 50,
     order: str = "desc",
+    cursor: str | None = None,
     user=Depends(current_user),
     db=Depends(get_db),
 ):
-    return await service.list_messages(relationId, page, limit, order, user, db)
+    return await service.list_messages(relationId, page, limit, order, user, db, cursor)
 
 
 @router.post("/doctorpatientrelations/{relationId}/chats")

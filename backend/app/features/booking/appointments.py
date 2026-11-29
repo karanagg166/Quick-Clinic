@@ -35,8 +35,25 @@ async def list_appointments(db, filters: Mapping[str, str], model, owner_id):
     )
     doctor_view = model == "Doctor"
     participant_table = patient_table if doctor_view else doctor_table
+    # One joined query (no per-row detail loads): the listing needs only these columns.
+    columns = [
+        appointment_table.c.id,
+        appointment_table.c.status,
+        appointment_table.c.paymentMethod,
+        slot_table.c.date.label("_slot_date"),
+        slot_table.c.startTime.label("_slot_start"),
+        user_table.c.name.label("_name"),
+        user_table.c.email.label("_email"),
+        user_table.c.gender.label("_gender"),
+        user_table.c.age.label("_age"),
+        location_table.c.city.label("_city"),
+        location_table.c.state.label("_state"),
+    ]
+    if not doctor_view:
+        columns += [doctor_table.c.fees.label("_fees"), doctor_table.c.specialty.label("_specialty")]
     query = (
-        select(appointment_table)
+        select(*columns)
+        .select_from(appointment_table)
         .join(slot_table, slot_table.c.id == appointment_table.c.slotId)
         .join(
             participant_table,
@@ -108,32 +125,29 @@ async def list_appointments(db, filters: Mapping[str, str], model, owner_id):
         )
     ).mappings()
     result = []
-    for appointment in rows:
-        detail = await appointment_detail(db, appointment)
-        participant_profile = detail["patient" if doctor_view else "doctor"]
-        participant_user = participant_profile["user"]
+    for row in rows:
         item = dict(
-            id=appointment["id"],
-            status=appointment["status"],
-            appointmentDate=detail["slot"]["date"],
-            appointmentTime=detail["slot"]["startTime"],
-            city=participant_user["city"],
+            id=row["id"],
+            status=row["status"],
+            appointmentDate=row["_slot_date"],
+            appointmentTime=row["_slot_start"],
+            city=row["_city"] if row["_city"] is not None else "N/A",
         )
         if doctor_view:
             item.update(
-                patientName=participant_user["name"],
-                patientString=participant_user["email"],
-                gender=participant_user["gender"],
-                age=participant_user["age"],
-                paymentMethod=appointment["paymentMethod"],
+                patientName=row["_name"],
+                patientString=row["_email"],
+                gender=row["_gender"],
+                age=row["_age"],
+                paymentMethod=row["paymentMethod"],
             )
         else:
             item.update(
-                doctorName=participant_user["name"],
-                doctorEmail=participant_user["email"],
-                state=participant_user["state"],
-                fees=participant_profile["fees"],
-                specialty=participant_profile["specialty"],
+                doctorName=row["_name"],
+                doctorEmail=row["_email"],
+                state=row["_state"] if row["_state"] is not None else "N/A",
+                fees=row["_fees"],
+                specialty=row["_specialty"],
             )
         result.append(item)
     return result
