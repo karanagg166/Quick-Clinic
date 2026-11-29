@@ -188,7 +188,7 @@ export default function DoctorDetails() {
       </Button>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:items-start">
-        <div className="space-y-6">
+        <div className="space-y-6 lg:col-start-1">
           <Card>
             <CardContent className="space-y-6">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
@@ -223,6 +223,21 @@ export default function DoctorDetails() {
             </CardContent>
           </Card>
 
+        </div>
+
+        <Card className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:sticky lg:top-24">
+          <CardHeader>
+            <CardTitle className="text-lg">Book an Appointment</CardTitle>
+            <CardDescription>
+              Pick a date, then an open time. {formatRupees(doctor.fees)} consultation fee.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BookTimeSlot doctorId={doctorId} />
+          </CardContent>
+        </Card>
+
+        <div className="space-y-6 lg:col-start-1">
           <Card>
             <CardHeader>
               <CardTitle className="text-lg">About {name}</CardTitle>
@@ -274,17 +289,6 @@ export default function DoctorDetails() {
           />
         </div>
 
-        <Card className="lg:sticky lg:top-24">
-          <CardHeader>
-            <CardTitle className="text-lg">Book an Appointment</CardTitle>
-            <CardDescription>
-              Pick a date, then an open time. {formatRupees(doctor.fees)} consultation fee.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <BookTimeSlot doctorId={doctorId} />
-          </CardContent>
-        </Card>
       </div>
     </div>
   );
