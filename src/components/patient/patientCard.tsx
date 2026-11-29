@@ -28,7 +28,7 @@ export default function PatientCard({ patient }: { patient: Patient }) {
   };
 
   return (
-    <Card className="hover:shadow-md border">
+    <Card className="border">
       <CardHeader className="pb-3">
         <div className="flex items-start gap-4">
           <Avatar 

@@ -6,8 +6,10 @@ import { AdminStats } from "@/components/admin/profile/AdminStats";
 import { RecentLogsWidget } from "@/components/admin/dashboard/RecentLogsWidget";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Activity, Clock } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+import PageHeader from "@/components/general/PageHeader";
+import LoadingSpinner from "@/components/general/LoadingSpinner";
 
 interface AnalyticsData {
     users?: {
@@ -80,84 +82,67 @@ export default function AdminDashboardPage() {
         }
     }, [user]);
 
-    const recentLogins = analytics?.activity?.recentLogins24h;
+    const recentLogins = analyticsError ? null : analytics?.activity?.recentLogins24h;
 
     return (
         <div className="space-y-8">
-            <div className="flex items-center justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-                    <p className="text-muted-foreground">System Overview & Live Activity</p>
-                </div>
-                <div className="flex gap-2">
-                    <Link href="/admin/logs">
-                        <Button>View All Logs</Button>
-                    </Link>
-                </div>
-            </div>
+            <PageHeader
+                title="Dashboard"
+                description="Who is using the clinic today, and what they are doing."
+                actions={
+                    <Button asChild variant="outline">
+                        <Link href="/admin/logs">View All Logs</Link>
+                    </Button>
+                }
+            />
 
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-                <Card className="col-span-1">
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Recent Logins</CardTitle>
-                        <Clock className="h-4 w-4 text-muted-foreground" />
+            <AdminStats
+                recentLogins={recentLogins}
+                totalUsers={analyticsError ? null : analytics?.users?.total}
+                totalAppointments={analyticsError ? null : analytics?.appointments?.total}
+                completedAppointments={analyticsError ? null : analytics?.appointments?.completed}
+                loading={loadingAnalytics}
+            />
+            {analyticsError && (
+                <p role="status" className="-mt-4 text-sm text-muted-foreground">
+                    Analytics could not be loaded right now. The activity list below still works.
+                </p>
+            )}
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-7">
+                <Card className="lg:col-span-4">
+                    <CardHeader>
+                        <CardTitle className="text-lg">Recent Activity</CardTitle>
+                        <CardDescription>The latest entries from the audit log.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">
-                            {loadingAnalytics
-                                ? "--"
-                                : analyticsError || recentLogins === undefined
-                                ? "Unavailable"
-                                : recentLogins.toLocaleString()}
-                        </div>
-                        <p className="text-xs text-muted-foreground">Past 24 hours</p>
+                        {loadingLogs ? <LoadingSpinner label="Loading activity" className="py-10" /> : <RecentLogsWidget logs={logs} />}
                     </CardContent>
                 </Card>
-                <div className="col-span-1 sm:col-span-2 lg:col-span-3">
-                    <AdminStats
-                        totalUsers={analytics?.users?.total}
-                        totalAppointments={analytics?.appointments?.total}
-                        loading={loadingAnalytics}
-                    />
-                </div>
-            </div>
 
-            <div className="grid gap-4 grid-cols-1 lg:grid-cols-7">
-                <div className="col-span-1 lg:col-span-4">
-                    <Card className="h-full">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Activity className="h-5 w-5" />
-                                Live Activity Feed
-                            </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <RecentLogsWidget logs={logs} />
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="col-span-1 lg:col-span-3">
-                    <Card className="h-full">
-                        <CardHeader>
-                            <CardTitle>Quick Actions</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
-                            <Link href="/admin/onboarding" className="block">
-                                <div className="p-4 border rounded-lg hover:bg-muted transition-colors cursor-pointer">
-                                    <h3 className="font-semibold">Review Onboarding Requests</h3>
-                                    <p className="text-xs text-muted-foreground">Check pending admin approvals</p>
-                                </div>
-                            </Link>
-                            <Link href="/admin/logs" className="block">
-                                <div className="p-4 border rounded-lg hover:bg-muted transition-colors cursor-pointer">
-                                    <h3 className="font-semibold">Deep Dive Logs</h3>
-                                    <p className="text-xs text-muted-foreground">Filter by User, IP, or Action</p>
-                                </div>
-                            </Link>
-                        </CardContent>
-                    </Card>
-                </div>
+                <Card className="h-fit lg:col-span-3">
+                    <CardHeader>
+                        <CardTitle className="text-lg">Quick Actions</CardTitle>
+                    </CardHeader>
+                    <CardContent className="px-3">
+                        <ul className="space-y-0.5">
+                            {[
+                                { href: "/admin/onboarding", title: "Review Onboarding Requests", desc: "Approve new admins before they get access" },
+                                { href: "/admin/logs", title: "Search the logs", desc: "Filter by user, IP address or action" },
+                            ].map((item) => (
+                                <li key={item.href}>
+                                    <Link href={item.href} className="group flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-150 hover:bg-muted">
+                                        <span className="min-w-0 flex-1">
+                                            <span className="block text-sm font-medium text-foreground">{item.title}</span>
+                                            <span className="block text-xs text-muted-foreground">{item.desc}</span>
+                                        </span>
+                                        <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

@@ -290,7 +290,7 @@ export default function DoctorProfilePage() {
 			router.push("/doctor");
 		} catch (err: any) {
 			console.error("doctor-profile-save", err);
-			showToast.error(err?.message ?? "Something went wrong");
+			showToast.error(err?.message ?? "We could not save your changes. Try again in a moment.");
 		} finally {
 			setSaving(false);
 		}

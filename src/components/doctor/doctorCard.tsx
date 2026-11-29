@@ -17,7 +17,7 @@ import Avatar from "@/components/general/Avatar";
 
 export default function DoctorCard({ doctor }: { doctor: Doctor }) {
   return (
-    <Card className="hover:shadow-lg">
+    <Card>
       <CardHeader>
         <div className="flex items-start gap-4">
           <Avatar 

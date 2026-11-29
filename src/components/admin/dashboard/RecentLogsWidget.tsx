@@ -1,39 +1,47 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { format } from "date-fns";
+import { Activity } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { Log } from "@/types/admin"; // We will need to define this type or reuse
 
+function actionLabel(action: string) {
+    return String(action || "")
+        .toLowerCase()
+        .replace(/_/g, " ")
+        .replace(/^\w/, (c) => c.toUpperCase());
+}
+
+/** A scrolling list of the latest audit-log entries. Renders inside whatever card holds it. */
 export function RecentLogsWidget({ logs }: { logs: any[] }) {
+    if (logs.length === 0) {
+        return (
+            <div className="flex flex-col items-center py-10 text-center">
+                <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
+                    <Activity className="size-6 text-muted-foreground" aria-hidden="true" />
+                </span>
+                <p className="font-medium text-foreground">No recent activity.</p>
+                <p className="mt-1 text-sm text-muted-foreground">Sign-ins, bookings and record access will be listed here as they happen.</p>
+            </div>
+        );
+    }
+
     return (
-        <Card className="col-span-1 md:col-span-2">
-            <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <ScrollArea className="h-[300px] w-full pr-4">
-                    <div className="space-y-4">
-                        {logs.length === 0 ? (
-                            <p className="text-sm text-muted-foreground text-center py-4">No recent activity.</p>
-                        ) : (
-                            logs.map((log) => (
-                                <div key={log.id} className="flex items-center justify-between border-b pb-2 last:border-0 last:pb-0">
-                                    <div className="space-y-1">
-                                        <p className="text-sm font-medium leading-none">{log.action}</p>
-                                        <p className="text-xs text-muted-foreground">
-                                            {log.user?.email || "System"} • {format(new Date(log.createdAt), "PP p")}
-                                        </p>
-                                    </div>
-                                    <div className="text-xs text-muted-foreground text-right max-w-[120px] truncate">
-                                        {log.metadata ? "Audit" : "Access"}
-                                    </div>
-                                </div>
-                            ))
-                        )}
-                    </div>
-                </ScrollArea>
-            </CardContent>
-        </Card>
+        <ScrollArea className="h-[320px] w-full pr-3">
+            <ul className="divide-y">
+                {logs.map((log) => (
+                    <li key={log.id} className="flex items-center justify-between gap-4 py-3 first:pt-0">
+                        <div className="min-w-0 space-y-0.5">
+                            <p className="truncate text-sm font-medium text-foreground">{actionLabel(log.action)}</p>
+                            <p className="truncate text-xs text-muted-foreground">
+                                {log.user?.email || "System"} · <time dateTime={log.createdAt}>{format(new Date(log.createdAt), "PP p")}</time>
+                            </p>
+                        </div>
+                        <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground">
+                            {log.metadata ? "Audit" : "Access"}
+                        </span>
+                    </li>
+                ))}
+            </ul>
+        </ScrollArea>
     );
 }
