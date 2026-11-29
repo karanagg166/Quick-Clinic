@@ -12,6 +12,7 @@ class AgentState(TypedDict):
     input_guardrail: NotRequired[dict[str, Any]]
     semantic_route: NotRequired[dict[str, Any]]
     query_vector: NotRequired[list[float] | None]
+    embedding_attempted: NotRequired[bool]
     cache_status: NotRequired[str]
     has_history: NotRequired[bool]
     active_hitl: NotRequired[bool]
