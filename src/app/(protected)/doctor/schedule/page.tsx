@@ -391,12 +391,8 @@ export default function DoctorSchedulePage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link href="/doctor/schedule/weeklySchedule">
-            <Button size="sm" className="flex items-center gap-1.5 shadow-xs font-semibold">
-              <CalendarDays className="w-4 h-4" />
-              <span>Edit Weekly Schedule</span>
-            </Button>
-          </Link>
+          <Button asChild size="sm" className="flex items-center gap-1.5 shadow-xs font-semibold"><Link href="/doctor/schedule/weeklySchedule"><CalendarDays className="w-4 h-4" />
+              <span>Edit Weekly Schedule</span></Link></Button>
         </div>
       </div>
 

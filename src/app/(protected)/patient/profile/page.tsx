@@ -198,7 +198,7 @@ export default function PatientProfilePage() {
 			router.push("/patient");
 		} catch (err: any) {
 			console.error("profile-save", err);
-			showToast.error(err?.message ?? "Something went wrong");
+			showToast.error(err?.message ?? "We could not save your changes. Try again in a moment.");
 		} finally {
 			setSaving(false);
 		}

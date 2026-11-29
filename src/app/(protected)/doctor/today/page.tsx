@@ -409,11 +409,7 @@ export default function DoctorTodayAppointmentsPage() {
 
                   {/* Actions */}
                   <div className="flex items-center gap-2 flex-wrap md:flex-nowrap shrink-0 border-t md:border-t-0 pt-3 md:pt-0">
-                    <Link href={`/doctor/chat`}>
-                      <Button variant="outline" size="sm" className="rounded-xl gap-1.5 text-xs">
-                        <MessageSquare className="w-3.5 h-3.5 text-primary" /> Chat
-                      </Button>
-                    </Link>
+                    <Button asChild variant="outline" size="sm" className="rounded-xl gap-1.5 text-xs"><Link href={`/doctor/chat`}><MessageSquare className="w-3.5 h-3.5 text-primary" /> Chat</Link></Button>
 
                     {appt.status === "CONFIRMED" && (
                       <>

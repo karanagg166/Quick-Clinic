@@ -71,7 +71,7 @@ export function DoctorMedicalDocumentCard({
   const isPdf = document.mimeType.includes("pdf");
 
   return (
-    <Card className="hover:shadow-md transition-all duration-200 border bg-card flex flex-col justify-between overflow-hidden">
+    <Card className="transition-all duration-200 border bg-card flex flex-col justify-between overflow-hidden">
       <CardHeader className="p-4 pb-3">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
