@@ -88,13 +88,13 @@ export default function NotificationsPage(){
         <div className="min-h-screen p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-semibold mb-2">Notifications</h1>
-                    <p className="text-muted-foreground">Manage your notifications</p>
+                    <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Notifications</h1>
+                    <p className="text-muted-foreground">Booking updates, messages and reminders, newest first.</p>
                 </div>
                 <div className="flex items-center gap-2">
                     {isConnected ? (
                         <>
-                            <Wifi className="w-4 h-4 text-green-600" />
+                            <Wifi className="w-4 h-4 text-success" />
                             <span className="text-sm text-muted-foreground">Live updates active</span>
                         </>
                     ) : (
@@ -131,7 +131,7 @@ export default function NotificationsPage(){
 
                     <div className="space-y-3">
                         {visibleNotifications.map((n) => (
-                            <Card key={n.id} className={n.isRead ? "border bg-muted/50" : "border shadow-sm"}>
+                            <Card key={n.id} className={n.isRead ? "border bg-muted/50" : "border"}>
                                 <CardContent className="p-4">
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex-1">

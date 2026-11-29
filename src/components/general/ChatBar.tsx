@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, Loader, Wifi, WifiOff, AlertCircle, RefreshCw } from 'lucide-react';
+import { Send, Loader, Wifi, WifiOff, AlertCircle, RefreshCw, CalendarDays, MessageCircle, CheckCheck } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -162,31 +162,18 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
       const isManageAction = /manage|view|appointment/i.test(label);
 
       if (isInternal && (isCancelAction || isReviewAction || isFindOrBookAction || isManageAction)) {
-        let buttonVariant: 'default' | 'destructive' | 'outline' | 'secondary' = 'default';
-        let buttonClass = 'bg-primary text-primary-foreground hover:bg-primary/90';
-
-        if (isCancelAction) {
-          buttonVariant = 'destructive';
-          buttonClass = 'bg-red-600 hover:bg-red-700 text-white';
-        } else if (isReviewAction) {
-          buttonClass = 'bg-amber-600 hover:bg-amber-700 text-white';
-        } else if (isFindOrBookAction) {
-          buttonClass = 'bg-teal-600 hover:bg-teal-700 text-white';
-        } else if (isMe) {
-          buttonClass = 'bg-white text-gray-900 hover:bg-gray-100';
-        }
+        // Cancel reads as a quiet destructive action; everything else is a plain link-button.
+        // On the sender's own (green) bubble, buttons sit on a light card so they stay readable.
+        const buttonVariant: 'destructive-outline' | 'outline' | 'secondary' =
+          isCancelAction ? 'destructive-outline' : isMe ? 'secondary' : 'outline';
+        void isReviewAction;
+        void isFindOrBookAction;
 
         elements.push(
-          <span key={match.index} className="block my-2">
-            <Link href={url}>
-              <Button
-                variant={buttonVariant}
-                size="sm"
-                className={`text-xs font-semibold px-3 py-1.5 shadow-xs transition active:scale-95 ${buttonClass}`}
-              >
-                {label}
-              </Button>
-            </Link>
+          <span key={match.index} className="my-2 block">
+            <Button asChild variant={buttonVariant} size="sm">
+              <Link href={url}>{label}</Link>
+            </Button>
           </span>
         );
       } else if (isInternal) {
@@ -195,7 +182,7 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
             key={match.index}
             href={url}
             className={`font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity ${
-              isMe ? 'text-white' : 'text-primary'
+              isMe ? 'text-primary-foreground' : 'text-primary'
             }`}
           >
             {label}
@@ -209,7 +196,7 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
             target="_blank"
             rel="noopener noreferrer"
             className={`font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity ${
-              isMe ? 'text-white' : 'text-primary'
+              isMe ? 'text-primary-foreground' : 'text-primary'
             }`}
           >
             {label}
@@ -225,7 +212,7 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
           target="_blank"
           rel="noopener noreferrer"
           className={`font-semibold underline underline-offset-2 break-all hover:opacity-80 transition-opacity ${
-            isMe ? 'text-white' : 'text-primary'
+            isMe ? 'text-primary-foreground' : 'text-primary'
           }`}
         >
           {url}
@@ -242,16 +229,12 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
       const isAppointmentsRoute = route.includes('/appointments');
       if (isAppointmentsRoute) {
         elements.push(
-          <span key={match.index} className="block my-1.5">
-            <Link href={route}>
-              <Button
-                variant={isMe ? 'secondary' : 'default'}
-                size="sm"
-                className="text-xs font-semibold px-3 py-1 shadow-xs"
-              >
-                📋 View Appointments
-              </Button>
-            </Link>
+          <span key={match.index} className="my-1.5 block">
+            <Button asChild variant={isMe ? 'secondary' : 'outline'} size="sm">
+              <Link href={route}>
+                <CalendarDays aria-hidden="true" /> View Appointments
+              </Link>
+            </Button>
           </span>
         );
       } else {
@@ -261,8 +244,8 @@ function renderFormattedMessage(text: string, isMe: boolean, currentRole?: strin
             href={route}
             className={`inline-flex items-center gap-1 font-semibold underline underline-offset-2 px-1.5 py-0.5 rounded text-xs transition-colors ${
               isMe
-                ? 'bg-white/20 text-white hover:bg-white/30'
-                : 'bg-primary/15 text-primary hover:bg-primary/25'
+                ? 'bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25'
+                : 'bg-accent text-accent-foreground hover:bg-accent/80'
             }`}
           >
             {route}
@@ -823,39 +806,39 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-10rem)] min-h-[480px] max-h-[760px] bg-background border rounded-2xl shadow-xs overflow-hidden">
+    <div className="flex h-[calc(100vh-12rem)] min-h-[480px] max-h-[760px] flex-col overflow-hidden bg-card">
       {/* Header */}
-      <div className="border-b px-3.5 sm:px-6 py-3.5 sticky top-0 z-10 bg-background/95 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b bg-card px-4 py-3 sm:px-5">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg sm:text-xl font-semibold tracking-tight">Chat</h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Secure conversation with your provider</p>
+            <h2 className="text-lg text-foreground">Chat</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">Secure conversation with your provider</p>
           </div>
           <Badge
-            variant={connectionStatus === 'connected' ? 'default' : connectionStatus === 'recovery-failed' ? 'destructive' : 'secondary'}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 text-xs shrink-0"
+            variant={connectionStatus === 'connected' ? 'success' : connectionStatus === 'recovery-failed' ? 'destructive' : 'outline'}
+            className="flex shrink-0 items-center gap-1.5 px-2.5 py-1 text-xs"
           >
             {connectionStatus === 'connected' ? (
               <>
-                <Wifi className="w-3.5 h-3.5 text-green-500" />
+                <Wifi className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Live (Socket)</span>
                 <span className="sm:hidden">Live</span>
               </>
             ) : connectionStatus === 'connecting' ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-warning" />
                 <span className="hidden sm:inline">Connecting...</span>
                 <span className="sm:hidden">Connecting</span>
               </>
             ) : connectionStatus === 'reconnecting' ? (
               <>
-                <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-500" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-warning" />
                 <span className="hidden sm:inline">Reconnecting...</span>
                 <span className="sm:hidden">Reconnecting</span>
               </>
             ) : connectionStatus === 'recovery-failed' ? (
               <>
-                <AlertCircle className="w-3.5 h-3.5 text-white" />
+                <AlertCircle className="w-3.5 h-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Recovery Failed</span>
                 <span className="sm:hidden">Failed</span>
               </>
@@ -871,22 +854,22 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
       </div>
 
       {/* Messages Container */}
-      <div className="flex-1 overflow-y-auto px-3.5 sm:px-6 py-4 sm:py-6 space-y-3.5 scroll-smooth">
+      <div className="flex-1 space-y-3 overflow-y-auto bg-background px-4 py-5 sm:px-5">
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <Loader className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
-              <p className="text-muted-foreground font-medium text-sm">Loading messages...</p>
+              <Loader className="mx-auto mb-3 size-6 animate-spin text-primary" aria-hidden="true" />
+              <p className="text-sm text-muted-foreground">Loading messages...</p>
             </div>
           </div>
         ) : messages.length === 0 ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
-                <span className="text-2xl">💬</span>
-              </div>
-              <p className="text-foreground font-semibold text-base">No messages yet</p>
-              <p className="text-xs text-muted-foreground mt-1">Start the conversation by sending a message below</p>
+              <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
+                <MessageCircle className="size-6 text-muted-foreground" aria-hidden="true" />
+              </span>
+              <p className="font-medium text-foreground">No messages yet</p>
+              <p className="mt-1 max-w-xs text-sm text-muted-foreground">Write the first message below. You will see a reply here as soon as it is sent.</p>
             </div>
           </div>
         ) : (
@@ -898,16 +881,16 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                 className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
               >
                 <div
-                  className={`max-w-[75%] px-4 py-2.5 rounded-2xl shadow-xs transition-opacity ${
+                  className={`max-w-[80%] rounded-2xl px-3.5 py-2 transition-opacity sm:max-w-[70%] ${
                     message.status === 'pending' ? 'opacity-70' : ''
                   } ${
-                    message.status === 'failed' ? 'border-2 border-red-500 bg-red-50 dark:bg-red-950/20' : ''
+                    message.status === 'failed' ? 'border border-danger-line bg-danger-soft' : ''
                   } ${
                     isMe && message.status !== 'failed'
-                      ? 'bg-primary text-primary-foreground rounded-br-xs'
+                      ? 'bg-primary text-primary-foreground rounded-br-md'
                       : !isMe
-                      ? 'bg-muted text-foreground rounded-bl-xs'
-                      : 'text-foreground rounded-br-xs'
+                      ? 'border bg-card text-foreground rounded-bl-md'
+                      : 'text-foreground rounded-br-md'
                   }`}
                 >
                   {message.senderName && (
@@ -925,14 +908,14 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                     {renderFormattedMessage(message.text, isMe, currentRole)}
                   </div>
                   <div
-                    className={`flex items-center justify-end gap-1.5 mt-1 text-[10px] ${
+                    className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] tabular-nums ${
                       isMe && message.status !== 'failed'
                         ? 'text-primary-foreground/70'
                         : 'text-muted-foreground'
                     }`}
                   >
                     {message.status === 'pending' && (
-                      <span className="flex items-center gap-1 text-amber-500">
+                      <span className="flex items-center gap-1 text-warning">
                         <Loader className="w-3 h-3 animate-spin" /> Sending...
                       </span>
                     )}
@@ -940,9 +923,9 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                       <button
                         type="button"
                         onClick={() => handleRetry(message)}
-                        className="flex items-center gap-1 text-red-600 font-semibold hover:underline cursor-pointer"
+                        className="flex items-center gap-1 text-danger font-semibold hover:underline cursor-pointer"
                       >
-                        <AlertCircle className="w-3 h-3" /> Failed to send (Click to retry)
+                        <AlertCircle className="w-3 h-3" aria-hidden="true" /> Not sent. Tap to retry
                       </button>
                     )}
                     {(!message.status || message.status === 'sent') && (
@@ -954,8 +937,8 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
                           })}
                         </span>
                         {isMe && message.isRead && (
-                          <span className="text-[10px] text-primary-foreground/90 font-medium ml-0.5">
-                            ✓ Read
+                          <span className="ml-0.5 inline-flex items-center gap-0.5 font-medium text-primary-foreground/90">
+                            <CheckCheck className="size-3" aria-hidden="true" /> Read
                           </span>
                         )}
                       </span>
@@ -970,7 +953,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
         {/* Typing Indicator */}
         {typingUser && (
           <div className="flex justify-start">
-            <div className="bg-muted text-foreground px-4 py-2 rounded-2xl rounded-bl-xs shadow-xs">
+            <div className="rounded-2xl rounded-bl-md border bg-card px-3.5 py-2 text-foreground">
               <p className="text-xs text-muted-foreground mb-1">{typingUser} is typing...</p>
               <div className="flex gap-1">
                 <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full animate-pulse motion-reduce:animate-none" />
@@ -985,9 +968,9 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
       </div>
 
       {/* Input Area */}
-      <div className="border-t px-3.5 sm:px-6 py-3 sticky bottom-0 bg-background">
+      <div className="sticky bottom-0 border-t bg-card px-4 py-3 sm:px-5">
         <form onSubmit={handleSendMessage} className="flex gap-2 sm:gap-3">
-          <Textarea
+          <Textarea aria-label="Type a message (Shift+Enter for newline)"
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => {
@@ -998,14 +981,14 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
             placeholder="Type a message (Shift+Enter for newline)..."
             disabled={sending}
             rows={1}
-            className="flex-1 resize-none rounded-xl text-sm"
+            className="flex-1 resize-none text-sm"
           />
           <Button
             type="submit"
             disabled={sending || !inputValue.trim()}
             size="icon"
             aria-label="Send message"
-            className="rounded-xl shrink-0"
+            className="shrink-0"
           >
             {sending ? <Loader className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
           </Button>

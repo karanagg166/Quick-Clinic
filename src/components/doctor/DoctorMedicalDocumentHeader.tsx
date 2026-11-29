@@ -61,7 +61,7 @@ export function DoctorMedicalDocumentHeader({
 
           {accessiblePatients.length > 1 && (
             <Select value={currentPatientId} onValueChange={onPatientSwitch}>
-              <SelectTrigger className="w-[200px] text-xs h-8">
+              <SelectTrigger aria-label="Switch Patient" className="w-[200px] text-xs h-8">
                 <SelectValue placeholder="Switch Patient" />
               </SelectTrigger>
               <SelectContent>
@@ -91,13 +91,13 @@ export function DoctorMedicalDocumentHeader({
         </div>
 
         <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-lg border">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <ShieldCheck className="w-4 h-4 text-success" />
           <span>Authorized Clinical Access (Read-Only)</span>
         </div>
       </div>
 
       {/* Patient Header Banner */}
-      <Card className="border shadow-xs bg-card">
+      <Card className="border bg-card">
         <CardContent className="p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
@@ -112,7 +112,7 @@ export function DoctorMedicalDocumentHeader({
                     {patient?.name || "Patient Records"}
                   </h1>
                   {patient?.qualifyingAppointment && (
-                    <Badge variant="secondary" className="text-[10px] gap-1 font-semibold">
+                    <Badge variant="secondary" className="text-[11px] gap-1 font-semibold">
                       <CalendarCheck className="w-3 h-3 text-primary" />
                       {patient.qualifyingAppointment.status} Appointment
                     </Badge>

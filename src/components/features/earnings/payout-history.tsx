@@ -25,7 +25,7 @@ export default function PayoutHistory({ withdrawals, loadingWithdrawals }: {
   loadingWithdrawals: boolean;
 }) {
   return (
-    <Card className="border shadow-sm">
+    <Card className="border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <History className="w-5 h-5" />
@@ -55,7 +55,7 @@ export default function PayoutHistory({ withdrawals, loadingWithdrawals }: {
                     {new Date(withdrawal.createdAt).toLocaleString()}
                   </p>
                   {withdrawal.failureReason && (
-                    <p className="text-xs text-red-600 mt-1">
+                    <p className="text-xs text-danger mt-1">
                       Reason: {withdrawal.failureReason}
                     </p>
                   )}

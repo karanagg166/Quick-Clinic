@@ -15,20 +15,20 @@ export default function PatientCard({ patient }: { patient: Patient }) {
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
       case "COMPLETED":
-        return "bg-emerald-100 text-emerald-800 border-emerald-300";
+        return "bg-success-soft text-success border-success-line";
       case "CONFIRMED":
-        return "bg-blue-100 text-blue-800 border-blue-300";
+        return "bg-accent text-primary border-primary";
       case "CANCELLED":
-        return "bg-rose-100 text-rose-800 border-rose-300";
+        return "bg-danger-soft text-danger border-danger-line";
       case "NO_SHOW":
-        return "bg-amber-100 text-amber-800 border-amber-300";
+        return "bg-warning-soft text-warning border-warning-line";
       default:
-        return "bg-gray-100 text-gray-800 border-gray-300";
+        return "bg-muted text-foreground border-border";
     }
   };
 
   return (
-    <Card className="hover:shadow-md transition-shadow border">
+    <Card className="border">
       <CardHeader className="pb-3">
         <div className="flex items-start gap-4">
           <Avatar 
@@ -125,7 +125,7 @@ export default function PatientCard({ patient }: { patient: Patient }) {
                     className="p-2.5 rounded border bg-muted/30 text-xs space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${getStatusBadgeVariant(appt.status)}`}>
+                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${getStatusBadgeVariant(appt.status)}`}>
                         {appt.status}
                       </span>
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -147,7 +147,7 @@ export default function PatientCard({ patient }: { patient: Patient }) {
                         <p className="text-muted-foreground mt-0.5">{appt.notes}</p>
                       </div>
                     ) : (
-                      <p className="text-[10px] text-muted-foreground italic">No clinical notes recorded.</p>
+                      <p className="text-[11px] text-muted-foreground italic">No clinical notes recorded.</p>
                     )}
                   </div>
                 ))

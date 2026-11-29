@@ -21,29 +21,29 @@ interface ToolActivityProps {
 const RISK_LABEL: Record<ActionRiskLevel, { label: string; className: string }> = {
   LOW_AUTONOMOUS: {
     label: "Read-only",
-    className: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    className: "bg-success-soft text-success border-success-line",
   },
   MEDIUM_HUMAN_APPROVAL: {
     label: "Approval Required",
-    className: "bg-amber-50 text-amber-700 border-amber-200",
+    className: "bg-warning-soft text-warning border-warning-line",
   },
   HIGH_CLINICAL_RESTRICTED: {
     label: "Clinical Restricted",
-    className: "bg-rose-50 text-rose-700 border-rose-200",
+    className: "bg-danger-soft text-danger border-danger-line",
   },
 };
 
 function StatusIcon({ status }: { status: ToolExecutionStatus }) {
   switch (status) {
     case "running":
-      return <Loader2 className="w-3.5 h-3.5 text-indigo-600 animate-spin shrink-0" />;
+      return <Loader2 className="w-3.5 h-3.5 text-primary animate-spin shrink-0" />;
     case "completed":
-      return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />;
+      return <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />;
     case "awaiting_approval":
-      return <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />;
+      return <ShieldAlert className="w-3.5 h-3.5 text-warning shrink-0" />;
     case "failed":
     case "rejected":
-      return <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />;
+      return <XCircle className="w-3.5 h-3.5 text-danger shrink-0" />;
     default:
       return <Wrench className="w-3.5 h-3.5 text-muted-foreground shrink-0" />;
   }
@@ -79,7 +79,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
           {awaitingCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] px-1.5 py-0"
+              className="bg-warning-soft text-warning border-warning-line text-[11px] px-1.5 py-0"
             >
               Paused for approval
             </Badge>
@@ -110,7 +110,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
                   </div>
                   <Badge
                     variant="outline"
-                    className={cn("text-[10px] px-1.5 py-0", risk.className)}
+                    className={cn("text-[11px] px-1.5 py-0", risk.className)}
                   >
                     {risk.label}
                   </Badge>
@@ -123,7 +123,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
                     {Object.entries(activity.metadata).map(([key, value]) => (
                       <span
                         key={key}
-                        className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground font-mono"
+                        className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground font-mono"
                       >
                         {key}: {String(value)}
                       </span>

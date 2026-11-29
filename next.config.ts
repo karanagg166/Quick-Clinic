@@ -19,6 +19,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    // Short, guessable URLs people type by hand.
+    return [
+      { source: "/login", destination: "/auth/login", permanent: false },
+      { source: "/signup", destination: "/auth/signup", permanent: false },
+    ];
+  },
   async rewrites() {
     const backend = (process.env.BACKEND_URL || "http://localhost:4000").replace(/\/$/, "");
     return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
@@ -26,7 +33,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     proxyTimeout: 120_000,
-    optimizePackageImports: ["lucide-react", "framer-motion", "react-icons"],
+    optimizePackageImports: ["lucide-react", "react-icons"],
   },
   images: {
     remotePatterns: [

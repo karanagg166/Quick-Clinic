@@ -190,11 +190,11 @@ export default function DoctorAppointmentsPage() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Your Appointments</h1>
-            <p className="text-sm text-muted-foreground">Manage and filter your appointments</p>
+            <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Your Appointments</h1>
+            <p className="text-sm text-muted-foreground">Every booking with you, filtered by date, status or patient.</p>
           </div>
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${socketConnected ? 'bg-green-500' : 'bg-red-500'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${socketConnected ? 'bg-success' : 'bg-danger'}`}></div>
             <span className="text-sm text-muted-foreground">
               {socketConnected ? 'Live' : 'Offline'}
             </span>
@@ -203,24 +203,24 @@ export default function DoctorAppointmentsPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Filter Appointments</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            <Input
+            <Input aria-label="Patient Name"
               value={patientName}
               onChange={(e) => setPatientName(e.target.value)}
               placeholder="Patient Name"
             />
-            <Input
+            <Input aria-label="Patient Email"
               value={patientEmail}
               onChange={(e) => setPatientEmail(e.target.value)}
               placeholder="Patient Email"
             />
             <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Gender">
                 <SelectValue placeholder="Gender" />
               </SelectTrigger>
               <SelectContent>
@@ -230,43 +230,43 @@ export default function DoctorAppointmentsPage() {
                 <SelectItem value="BINARY">Other</SelectItem>
               </SelectContent>
             </Select>
-            <Input
+            <Input aria-label="City"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="City"
             />
-            <Input
+            <Input aria-label="Age"
               type="number"
               value={age}
               onChange={(e) => setAge(e.target.value)}
               placeholder="Age"
             />
-            <Input
+            <Input aria-label="Start Date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               placeholder="Start Date"
             />
-            <Input
+            <Input aria-label="Start Time"
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
               placeholder="Start Time"
             />
-            <Input
+            <Input aria-label="End Date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               placeholder="End Date"
             />
-            <Input
+            <Input aria-label="End Time"
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}
               placeholder="End Time"
             />
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Payment Method">
                 <SelectValue placeholder="Payment Method" />
               </SelectTrigger>
               <SelectContent>
@@ -277,7 +277,7 @@ export default function DoctorAppointmentsPage() {
               </SelectContent>
             </Select>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="All Status">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
@@ -307,7 +307,7 @@ export default function DoctorAppointmentsPage() {
       {!loading && (
         <div className="flex flex-col gap-4">
           {appointments.length === 0 ? (
-            <div className="text-center py-12 text-gray-500">
+            <div className="text-center py-12 text-muted-foreground">
               <p>No appointments found</p>
             </div>
           ) : (

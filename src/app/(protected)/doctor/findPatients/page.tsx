@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RotateCcw, Search, ChevronLeft, Users, FileText, Clock } from "lucide-react";
+import { RotateCcw, Search, ChevronLeft, Users, FileText } from "lucide-react";
 
 export default function FindPatientsPage() {
   const doctorId = useUserStore((s) => s.doctorId);
@@ -119,30 +119,27 @@ export default function FindPatientsPage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-          <Users className="w-7 h-7 text-primary" />
-          Find Clinic Patients
-        </h1>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Find patients</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Search patient records across the clinic using flexible age range, demographic, and location filters.
         </p>
       </div>
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Search Filters</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <Input
+            <Input aria-label="Name"
               type="text"
               placeholder="Name"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="All Genders" className="w-full">
                 <SelectValue placeholder="All Genders" />
               </SelectTrigger>
               <SelectContent>
@@ -152,7 +149,7 @@ export default function FindPatientsPage() {
                 <SelectItem value="BINARY">Other</SelectItem>
               </SelectContent>
             </Select>
-            <Input
+            <Input aria-label="Min Age (e.g. 18)"
               type="number"
               placeholder="Min Age (e.g. 18)"
               value={minAge}
@@ -160,7 +157,7 @@ export default function FindPatientsPage() {
               max={150}
               onChange={(e) => setMinAge(e.target.value)}
             />
-            <Input
+            <Input aria-label="Max Age (e.g. 65)"
               type="number"
               placeholder="Max Age (e.g. 65)"
               value={maxAge}
@@ -168,19 +165,19 @@ export default function FindPatientsPage() {
               max={150}
               onChange={(e) => setMaxAge(e.target.value)}
             />
-            <Input
+            <Input aria-label="Email"
               type="text"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Input
+            <Input aria-label="City"
               type="text"
               placeholder="City"
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />
-            <Input
+            <Input aria-label="State"
               type="text"
               placeholder="State"
               value={state}

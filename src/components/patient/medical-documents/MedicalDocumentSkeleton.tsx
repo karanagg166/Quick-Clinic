@@ -16,7 +16,7 @@ export function MedicalDocumentSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <Card
           key={`skeleton-${index}`}
-          className="overflow-hidden border shadow-xs flex flex-col justify-between"
+          className="overflow-hidden border flex flex-col justify-between"
         >
           <div>
             {/* Preview skeleton */}

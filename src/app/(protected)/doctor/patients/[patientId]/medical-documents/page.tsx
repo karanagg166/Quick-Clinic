@@ -185,12 +185,12 @@ export default function DoctorPatientMedicalDocumentsPage({ params }: RouteParam
 
 
       {/* Filter and Search Bar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-3.5 space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
+              <Input aria-label="Search document title, clinic, or notes"
                 placeholder="Search document title, clinic, or notes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -199,7 +199,7 @@ export default function DoctorPatientMedicalDocumentsPage({ params }: RouteParam
             </div>
 
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full sm:w-[170px] text-xs h-9">
+              <SelectTrigger aria-label="All Categories" className="w-full sm:w-[170px] text-xs h-9">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>

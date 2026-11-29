@@ -47,12 +47,10 @@ export default function VerifyPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <div className="bg-card rounded-xl border shadow-sm p-8 text-center max-w-md w-full space-y-4">
-          <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-950/50 rounded-full flex items-center justify-center mx-auto text-emerald-600">
+          <div className="w-14 h-14 bg-success-soft rounded-full flex items-center justify-center mx-auto text-success">
             <CheckCircle2 className="w-8 h-8" />
           </div>
-          <h1 className="text-2xl font-semibold text-foreground">
-            Account Verified
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Account Verified</h1>
           <p className="text-muted-foreground text-sm">
             Your account has already been verified successfully. You have full access to all features.
           </p>
@@ -87,9 +85,7 @@ export default function VerifyPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="bg-card border shadow-sm w-full max-w-md rounded-xl p-8">
-        <h1 className="text-2xl font-semibold text-center mb-6 text-foreground">
-          Verify Your Account
-        </h1>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Verify Your Account</h1>
 
         <div className="space-y-6">
           {/* Send OTP Section */}

@@ -7,7 +7,7 @@ import { showToast } from "@/lib/toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, PlusCircle, Trash2, Clock, CheckCircle2, AlertCircle, Edit3, FastForward, ArrowLeft } from "lucide-react";
+import { Calendar, PlusCircle, Trash2, Clock, CheckCircle2, Edit3, FastForward, ArrowLeft } from "lucide-react";
 import { EditLeaveDialog } from "@/components/doctor/EditLeaveDialog";
 
 export default function DoctorLeaveManagementPage() {
@@ -115,9 +115,9 @@ export default function DoctorLeaveManagementPage() {
   const getLeaveStatus = (leave: any) => {
     const start = new Date(leave.startDate);
     const end = new Date(leave.endDate);
-    if (now < start) return { label: "Upcoming", variant: "secondary" as const, color: "bg-blue-100 text-blue-800" };
-    if (now > end) return { label: "Past / Completed", variant: "outline" as const, color: "bg-gray-100 text-gray-700" };
-    return { label: "Active Now", variant: "default" as const, color: "bg-amber-100 text-amber-800" };
+    if (now < start) return { label: "Upcoming", variant: "secondary" as const, color: "bg-accent text-primary" };
+    if (now > end) return { label: "Past / Completed", variant: "outline" as const, color: "bg-muted text-foreground" };
+    return { label: "Active Now", variant: "default" as const, color: "bg-warning-soft text-warning" };
   };
 
   return (
@@ -133,9 +133,9 @@ export default function DoctorLeaveManagementPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Doctor Leave Management</h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Leave</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage your scheduled time off, modify leave dates, end leave early, and review past history.
+            Block out days off before patients book them, change upcoming leave, or end it early.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 sm:gap-3">
@@ -155,7 +155,7 @@ export default function DoctorLeaveManagementPage() {
       </div>
 
       {/* Active & Upcoming Leaves Section */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-5 h-5 text-primary" />
@@ -170,7 +170,7 @@ export default function DoctorLeaveManagementPage() {
             <p className="text-muted-foreground py-6 text-center">Loading leaves...</p>
           ) : activeAndUpcoming.length === 0 ? (
             <div className="text-center py-8 border border-dashed rounded-lg">
-              <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
+              <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-2" />
               <p className="font-semibold text-foreground">No active or upcoming leaves</p>
               <p className="text-sm text-muted-foreground mt-1">You are available for all regular schedule slots.</p>
             </div>
@@ -210,7 +210,7 @@ export default function DoctorLeaveManagementPage() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleEndLeaveEarly(leave)}
-                          className="flex items-center gap-1.5 text-amber-700 border-amber-300 hover:bg-amber-50"
+                          className="flex items-center gap-1.5 text-warning border-warning-line hover:bg-warning-soft"
                         >
                           <FastForward className="w-4 h-4" />
                           Return Early
@@ -261,7 +261,7 @@ export default function DoctorLeaveManagementPage() {
       )}
 
       {/* Past / Older Leaves Section */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl text-muted-foreground">
             <Clock className="w-5 h-5" />

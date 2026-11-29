@@ -3,43 +3,15 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { useUserStore } from "@/store/userStore";
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  User,
-  CalendarDays,
-  LayoutGrid,
-  CalendarRange,
-  ArrowRight,
-  Sparkles,
-  Phone,
-  Mail,
-} from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, Clock, CheckCircle2, AlertCircle, User, CalendarDays, LayoutGrid, CalendarRange, ArrowRight, Phone, Mail } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/lib/toast";
-import {
-  DEFAULT_CLINIC_TIMEZONE,
-  formatAppointmentTime,
-  getClinicYearMonth,
-  getTodayInClinicTimezone,
-  isLegacySlot,
-} from "@/lib/dateUtils";
+import { DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, getClinicYearMonth, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
 
 type SlotStatus = "AVAILABLE" | "HELD" | "BOOKED" | "UNAVAILABLE" | "CANCELLED" | "ON_LEAVE";
 
@@ -121,12 +93,12 @@ interface MonthDayItem {
 }
 
 const statusTone: Record<SlotStatus, { bg: string; text: string; border: string }> = {
-  AVAILABLE: { bg: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400", text: "text-emerald-600", border: "border-emerald-200 dark:border-emerald-800" },
-  HELD: { bg: "bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400", text: "text-amber-600", border: "border-amber-200 dark:border-amber-800" },
-  BOOKED: { bg: "bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400", text: "text-blue-600", border: "border-blue-200 dark:border-blue-800" },
-  UNAVAILABLE: { bg: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300", text: "text-slate-500", border: "border-slate-200 dark:border-slate-700" },
-  CANCELLED: { bg: "bg-rose-50 text-rose-700 dark:bg-rose-950/30 dark:text-rose-400", text: "text-rose-600", border: "border-rose-200 dark:border-rose-800" },
-  ON_LEAVE: { bg: "bg-purple-50 text-purple-700 dark:bg-purple-950/30 dark:text-purple-400", text: "text-purple-600", border: "border-purple-200 dark:border-purple-800" },
+  AVAILABLE: { bg: "bg-success-soft text-success", text: "text-success", border: "border-success-line" },
+  HELD: { bg: "bg-warning-soft text-warning", text: "text-warning", border: "border-warning-line" },
+  BOOKED: { bg: "bg-accent text-primary", text: "text-primary", border: "border-primary/30" },
+  UNAVAILABLE: { bg: "bg-muted text-foreground", text: "text-muted-foreground", border: "border-border" },
+  CANCELLED: { bg: "bg-danger-soft text-danger", text: "text-danger", border: "border-danger-line" },
+  ON_LEAVE: { bg: "bg-info-soft text-info", text: "text-info", border: "border-info-line" },
 };
 
 function formatTime(dateStr: string) {
@@ -381,27 +353,20 @@ export default function DoctorSchedulePage() {
       {/* Header & Controls */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <CalendarDays className="w-7 h-7 text-primary" />
-            Doctor Schedule & Availability
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Schedule</h1>
           <p className="text-sm text-muted-foreground mt-1">
             View your booked appointments, manage free consultation slots, and review weekly hours
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <Link href="/doctor/schedule/weeklySchedule">
-            <Button size="sm" className="flex items-center gap-1.5 shadow-xs font-semibold">
-              <CalendarDays className="w-4 h-4" />
-              <span>Edit Weekly Schedule</span>
-            </Button>
-          </Link>
+          <Button asChild size="sm" className="flex items-center gap-1.5 shadow-xs font-semibold"><Link href="/doctor/schedule/weeklySchedule"><CalendarDays className="w-4 h-4" />
+              <span>Edit Weekly Schedule</span></Link></Button>
         </div>
       </div>
 
       {/* View Switcher & Date Bar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* View Mode Buttons */}
           <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border/40">
@@ -514,7 +479,7 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Booked Appointments</p>
-                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                   </div>
                   <p className="text-2xl font-bold text-foreground mt-2">
                     {dayMetrics.bookedCount + dayMetrics.heldCount}
@@ -529,9 +494,9 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Free Time Available</p>
-                    <Clock className="w-4 h-4 text-emerald-500" />
+                    <Clock className="w-4 h-4 text-success" />
                   </div>
-                  <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2">
+                  <p className="text-2xl font-bold text-success mt-2">
                     {formatMinutesToHours(dayMetrics.freeMinutes)}
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -544,7 +509,7 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Working Hours</p>
-                    <CalendarDays className="w-4 h-4 text-slate-400" />
+                    <CalendarDays className="w-4 h-4 text-muted-foreground" />
                   </div>
                   <p className="text-2xl font-bold text-foreground mt-2">
                     {formatMinutesToHours(dayMetrics.totalWorkingMinutes)}
@@ -559,11 +524,11 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Day Status</p>
-                    <Sparkles className="w-4 h-4 text-primary" />
+                    <CalendarDays className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   </div>
                   <p className="text-lg font-bold text-foreground mt-2">
                     {dayMetrics.bookedCount + dayMetrics.heldCount === 0
-                      ? "Free Whole Day"
+                      ? "Nothing booked"
                       : `${dayMetrics.occupancyPercentage}% Booked`}
                   </p>
                   <div className="w-full bg-muted rounded-full h-1.5 mt-1.5 overflow-hidden">
@@ -578,20 +543,20 @@ export default function DoctorSchedulePage() {
           )}
 
           {/* Section 1: Booked Appointments */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3 border-b border-border/40">
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-blue-500" />
-                    <span>Booked Appointments Today</span>
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
+                    <span>Booked appointments</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Patient consultations scheduled for {selectedDateLabel}
                   </CardDescription>
                 </div>
                 {bookedSlots.length > 0 && (
-                  <Badge variant="secondary" className="bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 font-bold">
+                  <Badge variant="secondary" className="bg-accent text-primary font-bold">
                     {bookedSlots.length} Booked
                   </Badge>
                 )}
@@ -605,13 +570,13 @@ export default function DoctorSchedulePage() {
                   <Skeleton className="h-16 w-full rounded-xl" />
                 </div>
               ) : bookedSlots.length === 0 ? (
-                <div className="py-8 text-center bg-emerald-50/40 dark:bg-emerald-950/15 rounded-xl border border-emerald-200/60 dark:border-emerald-800/40">
-                  <Sparkles className="w-8 h-8 mx-auto text-emerald-500 mb-2 opacity-80" />
-                  <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                    Free Whole Day
+                <div className="rounded-lg border border-dashed py-8 text-center">
+                  <CalendarDays className="mx-auto mb-2 size-6 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm font-medium text-foreground">
+                    No appointments booked
                   </p>
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
-                    No patient appointments are booked for this date. All working hours are open as free slots.
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Every slot in your working hours is still open for patients to book.
                   </p>
                 </div>
               ) : (
@@ -623,7 +588,7 @@ export default function DoctorSchedulePage() {
                     return (
                       <div
                         key={slot.id}
-                        className="p-3.5 rounded-xl border bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800/70 flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs"
+                        className="p-3.5 rounded-xl border bg-accent border-primary/30 flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
@@ -633,10 +598,10 @@ export default function DoctorSchedulePage() {
                               </span>
                               <Badge
                                 variant="secondary"
-                                className={`text-[10px] uppercase font-bold px-2 py-0.2 rounded-md ${
+                                className={`text-[11px] uppercase font-bold px-2 py-0.2 rounded-md ${
                                   isHeld
-                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200"
-                                    : "bg-blue-200 text-blue-900 dark:bg-blue-900 dark:text-blue-200"
+                                    ? "bg-warning-soft text-warning"
+                                    : "bg-accent text-primary"
                                 }`}
                               >
                                 {isHeld ? "Held" : "Confirmed"}
@@ -668,7 +633,7 @@ export default function DoctorSchedulePage() {
                         </div>
 
                         {slot.appointment && (
-                          <div className="pt-2 border-t border-blue-200/60 dark:border-blue-800/40 flex justify-end">
+                          <div className="pt-2 border-t border-primary/30 flex justify-end">
                             <Link
                               href={`/doctor/appointments/${slot.appointment.id}`}
                               className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
@@ -687,20 +652,20 @@ export default function DoctorSchedulePage() {
           </Card>
 
           {/* Section 2: Free Time Slots (Open for Booking) */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3 border-b border-border/40">
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-emerald-500" />
-                    <span>Free Time Slots (Open for Consultations)</span>
+                    <Clock className="w-4 h-4 text-success" />
+                    <span>Open time</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Continuous free windows where you have no booked appointments
                   </CardDescription>
                 </div>
                 {dayMetrics && (
-                  <Badge variant="outline" className="text-xs font-semibold text-emerald-600 border-emerald-200">
+                  <Badge variant="outline" className="text-xs font-semibold text-success border-success-line">
                     {formatMinutesToHours(dayMetrics.freeMinutes)} Free Time
                   </Badge>
                 )}
@@ -722,10 +687,10 @@ export default function DoctorSchedulePage() {
                   {freeBlocks.map((block, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl border border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/50 dark:bg-emerald-950/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                      className="p-3.5 rounded-xl border border-success-line bg-success-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="w-2.5 h-8 rounded-full bg-emerald-500 shrink-0" />
+                        <div className="w-2.5 h-8 rounded-full bg-success shrink-0" />
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-bold text-foreground">
@@ -733,7 +698,7 @@ export default function DoctorSchedulePage() {
                             </span>
                             <Badge
                               variant="secondary"
-                              className="text-[10px] uppercase font-bold px-2 py-0.2 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
+                              className="text-[11px] uppercase font-bold px-2 py-0.2 rounded-md bg-success-soft text-success"
                             >
                               Free Time
                             </Badge>
@@ -744,7 +709,7 @@ export default function DoctorSchedulePage() {
                         </div>
                       </div>
 
-                      <span className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold self-start sm:self-auto">
+                      <span className="text-xs text-success font-semibold self-start sm:self-auto">
                         Available for Patient Bookings
                       </span>
                     </div>
@@ -755,9 +720,9 @@ export default function DoctorSchedulePage() {
           </Card>
 
           {/* Section 3: Full Individual Slot Breakdown */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">All Day Slots Breakdown</CardTitle>
+              <CardTitle className="text-base font-semibold">Every slot today</CardTitle>
               <CardDescription className="text-xs">
                 Click any slot if you wish to adjust its status manually
               </CardDescription>
@@ -787,7 +752,7 @@ export default function DoctorSchedulePage() {
                         <p className="text-xs font-bold text-foreground">
                           {formatTime(slot.startTime)}
                         </p>
-                        <p className="text-[10px] font-semibold opacity-80">
+                        <p className="text-[11px] font-semibold opacity-80">
                           {isBooked ? "Booked" : slot.status === "AVAILABLE" ? "Free" : slot.status}
                         </p>
                       </div>
@@ -807,7 +772,7 @@ export default function DoctorSchedulePage() {
         <div className="space-y-6 animate-fadeIn">
           {/* Week Summary Meter */}
           {weekMetrics && (
-            <Card className="border shadow-xs bg-muted/20">
+            <Card className="border bg-muted/20">
               <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">Week Summary</h3>
@@ -818,7 +783,7 @@ export default function DoctorSchedulePage() {
                 <div className="flex items-center gap-4">
                   <div className="text-right">
                     <p className="text-xs text-muted-foreground">Total Free Slots</p>
-                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                    <p className="text-lg font-bold text-success">
                       {weekMetrics.totalAvailable} slots
                     </p>
                   </div>
@@ -837,7 +802,7 @@ export default function DoctorSchedulePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-3">
             {loading ? (
               Array.from({ length: 7 }).map((_, i) => (
-                <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+                <Skeleton key={i} className="h-64 w-full rounded-xl" />
               ))
             ) : weekDays.length === 0 ? (
               <div className="col-span-full text-center py-10 text-muted-foreground">
@@ -854,28 +819,28 @@ export default function DoctorSchedulePage() {
                     key={dayItem.date}
                     className={`border transition-all hover:shadow-xs flex flex-col justify-between ${
                       isToday
-                        ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
+                        ? "border-primary/60 bg-primary/5"
                         : isSelected
                         ? "border-primary/40"
                         : "border-border"
                     }`}
                   >
                     <CardHeader className="p-3 pb-2 text-center border-b border-border/40">
-                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {dayItem.dayName.slice(0, 3)}
                       </p>
                       <p className={`text-base font-bold ${isToday ? "text-primary" : "text-foreground"}`}>
                         {new Date(`${dayItem.date}T00:00:00.000Z`).getUTCDate()}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">{dayItem.date.slice(5)}</p>
+                      <p className="text-[11px] text-muted-foreground">{dayItem.date.slice(5)}</p>
                     </CardHeader>
 
                     <CardContent className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
                       <div className="space-y-2 text-xs">
                         {isFreeWholeDay ? (
                           <div className="py-2 text-center">
-                            <Badge variant="secondary" className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 text-[10px] font-bold">
-                              Free Whole Day
+                            <Badge variant="secondary" className="bg-success-soft text-success text-[11px] font-bold">
+                              All free
                             </Badge>
                             <p className="text-[11px] text-muted-foreground mt-1">
                               {dayItem.availableCount} Free Slots
@@ -885,13 +850,13 @@ export default function DoctorSchedulePage() {
                           <>
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground">Appointments:</span>
-                              <span className="font-bold text-blue-600 dark:text-blue-400">
+                              <span className="font-bold text-primary">
                                 {dayItem.bookedCount}
                               </span>
                             </div>
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground">Free Slots:</span>
-                              <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="font-bold text-success">
                                 {dayItem.availableCount}
                               </span>
                             </div>
@@ -931,7 +896,7 @@ export default function DoctorSchedulePage() {
       {/* 3. MONTH VIEW */}
       {/* ==================================================================== */}
       {viewMode === "month" && (
-        <Card className="border shadow-xs animate-fadeIn">
+        <Card className="border animate-fadeIn">
           <CardHeader className="pb-3 border-b border-border/40">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
@@ -944,15 +909,15 @@ export default function DoctorSchedulePage() {
               {/* Legend */}
               <div className="flex items-center gap-3 text-xs flex-wrap">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-muted-foreground">Free Whole Day</span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-success" />
+                  <span className="text-muted-foreground">No appointments booked</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
                   <span className="text-muted-foreground">Booked Appointments</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-info" />
                   <span className="text-muted-foreground">On Leave</span>
                 </div>
               </div>
@@ -1002,12 +967,12 @@ export default function DoctorSchedulePage() {
                           }}
                           className={`min-h-[82px] p-2.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all hover:border-primary hover:shadow-xs ${
                             isToday
-                              ? "bg-primary/5 border-primary/70 dark:bg-primary/10 ring-1 ring-primary/40"
+                              ? "bg-primary/5 border-primary/70 ring-1 ring-primary/40"
                               : isLeave
-                              ? "bg-purple-50/80 dark:bg-purple-950/20 border-purple-200 dark:border-purple-800"
+                              ? "bg-info-soft border-info-line"
                               : isBooked
-                              ? "bg-blue-50/60 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800"
-                              : "bg-emerald-50/40 dark:bg-emerald-950/15 border-emerald-200/70 dark:border-emerald-800/60"
+                              ? "bg-accent border-primary/30"
+                              : "bg-success-soft border-success-line"
                           }`}
                         >
                           <div className="flex items-center justify-between">
@@ -1021,45 +986,45 @@ export default function DoctorSchedulePage() {
                             {isLeave ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200 border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-info-soft text-info border-none font-bold"
                               >
                                 Leave
                               </Badge>
                             ) : isBooked ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-accent text-primary border-none font-bold"
                               >
                                 {dayItem.bookedCount} Booked
                               </Badge>
                             ) : (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-success-soft text-success border-none font-bold"
                               >
-                                Free Whole Day
+                                No appointments booked
                               </Badge>
                             )}
                           </div>
 
                           <div className="space-y-0.5 text-[11px] font-medium">
                             {isLeave ? (
-                              <p className="text-purple-700 dark:text-purple-300 text-[10px] font-semibold">
+                              <p className="text-info text-[11px] font-semibold">
                                 On Leave
                               </p>
                             ) : isBooked ? (
                               <div>
-                                <p className="text-blue-700 dark:text-blue-300 font-bold truncate">
+                                <p className="text-primary font-bold truncate">
                                   {dayItem.bookedCount} Appointment{dayItem.bookedCount > 1 ? "s" : ""}
                                 </p>
                                 {dayItem.availableCount > 0 && (
-                                  <p className="text-muted-foreground text-[10px] truncate">
+                                  <p className="text-muted-foreground text-[11px] truncate">
                                     +{dayItem.availableCount} free slots
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
+                              <p className="text-success text-[11px] font-semibold">
                                 {dayItem.availableCount > 0
                                   ? `${dayItem.availableCount} Free Slots`
                                   : "Whole Day Free"}
@@ -1096,8 +1061,8 @@ export default function DoctorSchedulePage() {
               </div>
 
               {activeSlot.appointment && (
-                <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 space-y-1.5 text-xs">
-                  <p className="font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
+                <div className="p-3 rounded-xl bg-accent border border-primary/30 space-y-1.5 text-xs">
+                  <p className="font-bold text-primary flex items-center gap-1.5">
                     <User className="w-3.5 h-3.5" />
                     <span>Patient Consultation</span>
                   </p>

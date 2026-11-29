@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { CalendarDays, Users, Wallet, Clock3, PlusCircle, MessageCircle, FileText } from "lucide-react";
+import { CalendarDays, Clock3, PlusCircle, MessageCircle, FileText, Wallet, Compass, ArrowRight } from "lucide-react";
 import { useUserStore } from "@/store/userStore";
 import TodaysAppointmentSection from "@/components/doctor/todaysAppointmentSection";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { AiPetIcon } from "@/components/ai-agent/AiPetIcon";
+import PageHeader from "@/components/general/PageHeader";
+import StatStrip from "@/components/general/StatStrip";
+import { formatRupees } from "@/lib/utils";
 
 interface StatsData {
   todayAppointments: number;
@@ -46,182 +46,102 @@ export default function DoctorDashboard() {
     fetchStats();
   }, [doctorId]);
 
-  const stats = [
-    { 
-      label: "Today's Appointments", 
-      value: loading ? "--" : statsData?.todayAppointments.toString() || "0", 
-      icon: CalendarDays, 
-      bgColor: "bg-blue-50", 
-      textColor: "text-blue-600" 
-    },
-    { 
-      label: "Active Patients", 
-      value: loading ? "--" : statsData?.activePatients.toString() || "0", 
-      icon: Users, 
-      bgColor: "bg-emerald-50", 
-      textColor: "text-emerald-600" 
-    },
-    { 
-      label: "Pending Consults", 
-      value: loading ? "--" : statsData?.pendingConsults.toString() || "0", 
-      icon: Clock3, 
-      bgColor: "bg-amber-50", 
-      textColor: "text-amber-600" 
-    },
-    { 
-      label: "This Month's Earnings", 
-      value: loading ? "--" : `₹${statsData?.monthlyEarnings.toLocaleString() || "0"}`, 
-      icon: Wallet, 
-      bgColor: "bg-indigo-50", 
-      textColor: "text-indigo-600" 
-    },
+  const lastName = user?.name?.replace(/^dr\.?\s*/i, "").split(" ").slice(-1)[0];
+
+  const shortcuts = [
+    { href: "/doctor/schedule", icon: CalendarDays, title: "Manage schedule", desc: "Weekly hours, slots and days off" },
+    { href: "/doctor/leave/apply", icon: Clock3, title: "Request leave", desc: "Block dates before patients book them" },
+    { href: "/doctor/patients", icon: FileText, title: "Patient records", desc: "Documents for patients you are seeing" },
+    { href: "/doctor/chat", icon: MessageCircle, title: "Messages", desc: "Replies from your patients" },
+    { href: "/doctor/earnings", icon: Wallet, title: "Earnings", desc: "Payouts and consultation history" },
+    { href: "/doctor/assistant", icon: Compass, title: "AI Copilot", desc: "Look up your schedule in plain words" },
   ];
 
   return (
-    <div className="space-y-8 animate-fade-in">
-      {/* Hero */}
-      <div>
-        <Card className="border shadow-sm hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium">Welcome back</p>
-                <h1 className="text-2xl md:text-3xl font-bold leading-tight mt-1 text-foreground">
-                  {user?.name || "Doctor"}
-                </h1>
-                <p className="text-sm text-muted-foreground mt-1">Manage your day, patients, and earnings in one place.</p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild variant="outline" size="sm" className="group">
-                  <Link href="/doctor/schedule">
-                    <CalendarDays className="w-4 h-4 mr-2 group-hover:rotate-12 transition-transform" aria-hidden="true" /> View Schedule
-                  </Link>
-                </Button>
-                <Button asChild size="sm" className="group">
-                  <Link href="/doctor/appointments">
-                    <PlusCircle className="w-4 h-4 mr-2 group-hover:rotate-90 transition-transform" aria-hidden="true" /> Create Slot
-                  </Link>
-                </Button>
-              </div>
+    <div className="space-y-8">
+      <PageHeader
+        title={lastName ? `Good to see you, Dr. ${lastName}` : "Your clinic day"}
+        description="Today's queue first, then the rest of your week."
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/doctor/schedule">
+                <CalendarDays aria-hidden="true" /> View Schedule
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/doctor/schedule">
+                <PlusCircle aria-hidden="true" /> Create Slot
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      <StatStrip
+        loading={loading}
+        items={[
+          { label: "Appointments today", value: statsData?.todayAppointments ?? 0, href: "/doctor/today" },
+          { label: "Active patients", value: statsData?.activePatients ?? 0, href: "/doctor/patients" },
+          {
+            label: "Waiting for you",
+            value: statsData?.pendingConsults ?? 0,
+            hint: (statsData?.pendingConsults ?? 0) > 0 ? "Confirm or decline these" : undefined,
+            href: "/doctor/appointments",
+          },
+          { label: "Earned this month", value: formatRupees(statsData?.monthlyEarnings), href: "/doctor/earnings" },
+        ]}
+      />
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader className="flex flex-row items-start justify-between gap-4">
+            <div>
+              <CardTitle className="text-lg">Today&apos;s Appointments</CardTitle>
+              <CardDescription className="mt-1">In the order you will see them.</CardDescription>
             </div>
+            <Button asChild variant="link" size="sm">
+              <Link href="/doctor/today">
+                Open today <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent>
+            {doctorId ? (
+              <TodaysAppointmentSection doctorId={doctorId} />
+            ) : (
+              <p className="text-sm text-muted-foreground">We could not find your doctor profile. Sign out and sign in again.</p>
+            )}
           </CardContent>
         </Card>
-      </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {stats.map((card) => (
-          <div key={card.label}>
-            <Card className="border shadow-sm">
-              <CardContent className="p-5 flex items-start gap-3">
-                <div className={`p-2.5 rounded-lg ${card.bgColor} ${card.textColor}`}>
-                  <card.icon className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground font-medium">{card.label}</p>
-                  {loading ? (
-                    <Skeleton className="h-8 w-20 mt-1" />
-                  ) : (
-                    <p className="text-2xl font-bold mt-1 text-foreground tabular-nums">{card.value}</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        ))}
-      </div>
-
-      {/* Main grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Today section */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-          className="xl:col-span-2"
-        >
-          <Card className="border shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-xl font-bold">Today's Appointments</CardTitle>
-                  <CardDescription className="mt-1">See who you are meeting today</CardDescription>
-                </div>
-                <Button asChild variant="link" className="h-auto p-0 font-semibold">
-                  <Link href="/doctor/appointments" className="flex items-center gap-1">
-                    View all
-                    <CalendarDays className="w-4 h-4" />
+        <Card className="h-fit">
+          <CardHeader>
+            <CardTitle className="text-lg">Quick Actions</CardTitle>
+          </CardHeader>
+          <CardContent className="px-3">
+            <ul className="space-y-0.5">
+              {shortcuts.map(({ href, icon: Icon, title, desc }) => (
+                <li key={href + title}>
+                  <Link
+                    href={href}
+                    className="group flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-150 hover:bg-muted"
+                  >
+                    <Icon className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-medium text-foreground">{title}</span>
+                      <span className="block text-xs text-muted-foreground">{desc}</span>
+                    </span>
+                    <ArrowRight
+                      className="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                      aria-hidden="true"
+                    />
                   </Link>
-                </Button>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {doctorId ? (
-                <TodaysAppointmentSection doctorId={doctorId} />
-              ) : (
-                <div className="text-muted-foreground text-sm">No doctor ID found. Please log in again.</div>
-              )}
-            </CardContent>
-          </Card>
-        </motion.div>
-
-        {/* Quick actions / recent items */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          className="space-y-6"
-        >
-          <Card className="border shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader>
-              <CardTitle className="text-lg font-bold">Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {[
-                { href: "/doctor/schedule", icon: CalendarDays, title: "Manage schedule", desc: "Update availability and slots", color: "text-blue-600" },
-                { href: "/doctor/leave/apply", icon: Clock3, title: "Request leave", desc: "Plan time off", color: "text-amber-600" },
-                { href: "/doctor/earnings", icon: Wallet, title: "Earnings", desc: "Track payouts and history", color: "text-indigo-600" },
-                { href: "/doctor/assistant", icon: AiPetIcon, title: "AI Copilot", desc: "Inspect schedule & staged actions", color: "text-emerald-600" },
-              ].map((action, index) => (
-                <motion.div
-                  key={action.href}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.6 + index * 0.1 }}
-                >
-                  <Button asChild variant="ghost" className="w-full justify-start hover:bg-accent/50 transition-colors h-auto py-2.5">
-                    <Link href={action.href}>
-                      <action.icon className={`w-5 h-5 mr-3 shrink-0 ${action.color}`} />
-                      <div className="text-left">
-                        <p className="font-semibold text-sm">{action.title}</p>
-                        <p className="text-xs text-muted-foreground">{action.desc}</p>
-                      </div>
-                    </Link>
-                  </Button>
-                </motion.div>
+                </li>
               ))}
-            </CardContent>
-          </Card>
-
-          <Card className="border shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-lg font-bold">Recent Documents</CardTitle>
-              <FileText className="w-4 h-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col items-center justify-center py-6 text-center text-muted-foreground space-y-2">
-                <FileText className="w-8 h-8 text-muted-foreground/40" />
-                <p className="text-sm font-medium text-foreground">No recent documents</p>
-                <p className="text-xs max-w-xs text-muted-foreground">
-                  Clinical records and lab reports are managed directly within individual patient charts.
-                </p>
-                <Button asChild variant="outline" size="sm" className="mt-2 text-xs">
-                  <Link href="/doctor/patients">View Patient Records</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
+            </ul>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

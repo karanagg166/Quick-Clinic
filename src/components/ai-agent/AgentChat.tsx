@@ -91,7 +91,7 @@ export function AgentChat({ role, userId, userName }: AgentChatProps) {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <Card className="border shadow-sm overflow-hidden py-0 gap-0">
+      <Card className="border overflow-hidden py-0 gap-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b bg-card">
           <div className="flex items-center gap-3 min-w-0">
             <Button
@@ -106,31 +106,20 @@ export function AgentChat({ role, userId, userName }: AgentChatProps) {
             </Button>
 
             <div className="shrink-0">
-              <AiPetIcon size="md" mood={isSending ? "thinking" : "idle"} showGlow />
+              <AiPetIcon size="md" mood={isSending ? "thinking" : "idle"} />
             </div>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base sm:text-lg font-bold text-foreground truncate">
+                <h1 className="truncate text-lg text-foreground sm:text-xl">
                   {portalTitle}
                 </h1>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "text-[11px]",
-                    mode === "live"
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-indigo-50 text-indigo-700 border-indigo-200"
-                  )}
-                >
-                  {mode === "live" ? "Live Agent API" : "Preview Mode"}
+                <Badge variant={mode === "live" ? "success" : "outline"} className="text-[11px]">
+                  {mode === "live" ? "Live" : "Preview"}
                 </Badge>
-                <Badge
-                  variant="outline"
-                  className="hidden sm:inline-flex text-[11px] bg-muted/60 text-muted-foreground"
-                >
-                  <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                  HITL Guarded
+                <Badge variant="outline" className="hidden text-[11px] text-muted-foreground sm:inline-flex">
+                  <ShieldCheck className="size-3" aria-hidden="true" />
+                  Asks before acting
                 </Badge>
               </div>
               <p className="text-xs text-muted-foreground truncate hidden sm:block">
@@ -174,14 +163,14 @@ export function AgentChat({ role, userId, userName }: AgentChatProps) {
 
           <div className="flex-1 flex flex-col min-w-0">
             {pendingApprovals.length > 0 && (
-              <div className="px-4 py-2 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2 text-xs text-amber-900">
+              <div className="px-4 py-2 bg-warning-soft border-b border-warning-line flex items-center justify-between gap-2 text-xs text-warning">
                 <span className="flex items-center gap-2 font-medium">
-                  <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+                  <ShieldAlert className="w-4 h-4 text-warning shrink-0" />
                   {pendingApprovals.length === 1
                     ? "1 action is paused and awaiting your Human-in-the-Loop approval."
                     : `${pendingApprovals.length} actions are paused and awaiting your approval.`}
                 </span>
-                <span className="text-[11px] text-amber-700 hidden sm:inline">
+                <span className="text-[11px] text-warning hidden sm:inline">
                   Review card below
                 </span>
               </div>
@@ -211,8 +200,8 @@ export function AgentChat({ role, userId, userName }: AgentChatProps) {
 
               {isSending && (
                 <div className="flex items-center gap-3">
-                  <AiPetIcon size="sm" mood="thinking" showGlow />
-                  <div className="rounded-2xl rounded-bl-sm border bg-card px-4 py-2.5 text-xs text-muted-foreground flex items-center gap-2">
+                  <AiPetIcon size="sm" mood="thinking" />
+                  <div className="rounded-xl rounded-bl-sm border bg-card px-4 py-2.5 text-xs text-muted-foreground flex items-center gap-2">
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
                     Checking policies and clinic tools...
                   </div>

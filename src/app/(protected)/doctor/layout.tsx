@@ -6,6 +6,7 @@ import { useUserStore } from '@/store/userStore';
 import DoctorNavbar from '@/components/doctor/navbar';
 import DoctorSidebar from '@/components/doctor/sidebar';
 import Footer from '@/components/general/Footer';
+import LoadingSpinner from '@/components/general/LoadingSpinner';
 import { FloatingAgentWidget } from '@/components/ai-agent/FloatingAgentWidget';
 
 export default function DoctorDashboardLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -48,10 +49,7 @@ export default function DoctorDashboardLayout({ children }: Readonly<{ children:
   if (hasHydrated && doctorId && pathname !== '/doctor/schedule/weeklySchedule' && checkingSchedule) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-          <p className="text-muted-foreground font-medium animate-pulse">Verifying schedule configuration...</p>
-        </div>
+        <LoadingSpinner label="Checking your weekly schedule" />
       </div>
     );
   }
@@ -60,12 +58,10 @@ export default function DoctorDashboardLayout({ children }: Readonly<{ children:
     <div className="min-h-screen">
       <DoctorSidebar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />
       <DoctorNavbar isSidebarOpen={isSidebarOpen} setSidebarOpen={setSidebarOpen} />
-      <main className="p-4 sm:p-6 bg-background min-h-screen pt-20 sm:pt-24 max-w-full overflow-x-hidden">
-        {children}
-        <div className="mt-8">
-          <Footer />
-        </div>
+      <main id="main" className="min-h-screen bg-background pt-16">
+        <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">{children}</div>
       </main>
+      <Footer />
       <FloatingAgentWidget role="DOCTOR" />
     </div>
   );

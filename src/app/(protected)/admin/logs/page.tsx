@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import PageHeader from "@/components/general/PageHeader";
+import LoadingSpinner from "@/components/general/LoadingSpinner";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -16,9 +18,6 @@ import { showToast } from "@/lib/toast";
 import { LogFilters } from "@/components/admin/dashboard/LogFilters";
 import { useUserStore } from "@/store/userStore";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 type Log = {
     id: string;
@@ -97,27 +96,20 @@ export default function LogsPage() {
 
     return (
         <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
-            <div className="flex items-center justify-between">
-                <Button variant="ghost" size="sm" asChild className="gap-1.5">
-                    <Link href="/admin">
-                        <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-                    </Link>
-                </Button>
-            </div>
-
-            <div className="flex items-center justify-between">
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">System & Audit Logs</h1>
-            </div>
+            <PageHeader
+                title="System & Audit Logs"
+                description="Every sign-in, booking change and medical-record access, with who did it and when."
+            />
 
             <Card>
                 <CardHeader>
-                    <CardTitle>Log Entries</CardTitle>
-                    <div className="mt-4">
+                    <CardTitle className="text-lg">Log Entries</CardTitle>
+                    <div className="mt-2">
                         <LogFilters onFilterChange={handleFilterChange} loading={loading} />
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="rounded-md border overflow-x-auto">
+                    <div className="overflow-x-auto rounded-lg border">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -131,20 +123,20 @@ export default function LogsPage() {
                             <TableBody>
                                 {loading ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">
-                                            Loading logs...
+                                        <TableCell colSpan={5} className="h-28 text-center text-sm text-muted-foreground">
+                                            <LoadingSpinner label="Loading logs" />
                                         </TableCell>
                                     </TableRow>
                                 ) : logs.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={5} className="h-24 text-center">
-                                            No logs found matching criteria.
+                                        <TableCell colSpan={5} className="h-28 text-center text-sm text-muted-foreground">
+                                            No entries match these filters. Widen the date range or clear a filter.
                                         </TableCell>
                                     </TableRow>
                                 ) : (
                                     logs.map((log) => (
                                         <TableRow key={log.id}>
-                                            <TableCell className="whitespace-nowrap text-xs">
+                                            <TableCell className="whitespace-nowrap text-xs tabular-nums">
                                                 {format(new Date(log.createdAt), "PP p")}
                                             </TableCell>
                                             <TableCell>
@@ -152,10 +144,10 @@ export default function LogsPage() {
                                                     <span className="font-medium text-xs">
                                                         {log.user?.name || "System"}
                                                     </span>
-                                                    <span className="text-[11px] text-muted-foreground">
+                                                    <span className="text-xs text-muted-foreground">
                                                         {log.user?.email || "No email"}
                                                     </span>
-                                                    <Badge variant="outline" className="w-fit mt-1 text-[10px]">
+                                                    <Badge variant="secondary" className="mt-1 w-fit text-[11px]">
                                                         {log.user?.role || "SYSTEM"}
                                                     </Badge>
                                                 </div>
@@ -163,11 +155,7 @@ export default function LogsPage() {
                                             <TableCell>
                                                 <Badge
                                                     variant="outline"
-                                                    className={`text-[10px] ${
-                                                        log.tag === "MEDICAL_RECORD"
-                                                            ? "border-primary/50 text-primary font-semibold"
-                                                            : ""
-                                                    }`}
+                                                    className={`text-[11px] ${log.tag === "MEDICAL_RECORD" ? "border-primary/40 text-primary" : ""}`}
                                                 >
                                                     {log.tag || "SYSTEM"}
                                                 </Badge>
@@ -186,7 +174,7 @@ export default function LogsPage() {
                                                         Target ID: <span className="font-mono text-foreground">{log.targetId || "N/A"}</span>
                                                     </span>
                                                 ) : (
-                                                    <code className="text-[11px] bg-muted px-1.5 py-0.5 rounded break-all">
+                                                    <code className="break-all rounded bg-muted px-1.5 py-0.5 text-xs">
                                                         {typeof log.metadata === "string"
                                                             ? log.metadata
                                                             : JSON.stringify(log.metadata || {})}

@@ -12,6 +12,7 @@ import EarningsChart from "@/components/doctor/EarningsChart";
 import EmptyState from "@/components/general/EmptyState";
 import { Wallet, CreditCard, ArrowDownCircle } from "lucide-react";
 import EnhancedSkeleton from "@/components/general/EnhancedSkeleton";
+import { formatRupees } from "@/lib/utils";
 import EarningsSummaryCards from "@/components/features/earnings/earnings-summary-cards";
 import PayoutHistory, { type Withdrawal } from "@/components/features/earnings/payout-history";
 import WithdrawalForm from "@/components/features/earnings/withdrawal-form";
@@ -301,14 +302,14 @@ export default function DoctorEarnings() {
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Earnings & Wallet</h1>
-        <p className="text-sm text-muted-foreground">Manage your earnings, balance, and withdrawals</p>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Earnings</h1>
+        <p className="text-sm text-muted-foreground">What you have earned, what you can withdraw, and where it goes.</p>
       </div>
 
       <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />
 
       {/* Balance Card */}
-      <Card className="border shadow-sm bg-gradient-to-r from-green-50 to-blue-50">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Wallet className="w-5 h-5" />
@@ -321,8 +322,8 @@ export default function DoctorEarnings() {
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <p className="text-3xl sm:text-4xl font-bold text-green-700">
-                  ₹{balance !== null ? balance.toFixed(2) : '0.00'}
+                <p className="text-3xl sm:text-4xl font-bold text-success">
+                  {formatRupees(balance)}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Available for withdrawal
@@ -338,7 +339,7 @@ export default function DoctorEarnings() {
                   }
                 }}
                 disabled={!balance || balance < 100}
-                className="bg-green-600 hover:bg-green-700 w-full sm:w-auto"
+                className="bg-success hover:bg-success/90 w-full sm:w-auto"
               >
                 <ArrowDownCircle className="w-4 h-4 mr-2" />
                 Withdraw
@@ -349,7 +350,7 @@ export default function DoctorEarnings() {
       </Card>
 
       {/* Bank Details Card */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="w-5 h-5" />
@@ -400,7 +401,7 @@ export default function DoctorEarnings() {
 
           {/* Bank Details Form */}
           {showBankForm && (
-            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-gray-50">
+            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-muted">
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="bankName">Bank Name *</Label>
@@ -480,7 +481,7 @@ export default function DoctorEarnings() {
       <PayoutHistory withdrawals={withdrawals} loadingWithdrawals={loadingWithdrawals} />
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Filter Earnings</CardTitle>
         </CardHeader>
@@ -564,7 +565,7 @@ export default function DoctorEarnings() {
       {/* Stats and Charts */}
       {!loading && data && data.count > 0 && (
         <div className="space-y-6">
-          <Card className="border shadow-sm">
+          <Card className="border">
             <CardHeader>
               <CardTitle>Earnings Summary</CardTitle>
             </CardHeader>

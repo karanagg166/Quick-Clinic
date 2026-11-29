@@ -187,8 +187,8 @@ export default function DoctorWeeklySchedulePage() {
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Doctor Weekly Schedule</h1>
-        <p className="text-sm text-muted-foreground mt-1">Configure your recurring working days and consultation time blocks.</p>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Weekly hours</h1>
+        <p className="text-sm text-muted-foreground mt-1">Set the days and hours you see patients. Slots are generated from these hours.</p>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -211,7 +211,7 @@ export default function DoctorWeeklySchedulePage() {
 
         <button
           type="submit"
-          className="mt-6 bg-green-600 text-white px-4 py-2 rounded"
+          className="mt-6 bg-success text-success-foreground px-4 py-2 rounded"
           disabled={loading}
         >
           {loading ? "Saving..." : "Save schedule"}

@@ -2,7 +2,6 @@
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { motion } from "framer-motion";
 
 interface EnhancedSkeletonProps {
   variant?: "card" | "list" | "table" | "text" | "avatar" | "button";
@@ -64,14 +63,9 @@ export default function EnhancedSkeleton({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3 }}
-      className={cn(className)}
-    >
+    <div className={cn("animate-in fade-in duration-200", className)}>
       {content}
-    </motion.div>
+    </div>
   );
 }
 

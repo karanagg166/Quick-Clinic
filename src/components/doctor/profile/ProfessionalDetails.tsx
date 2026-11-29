@@ -148,7 +148,7 @@ export function ProfessionalDetails({
                                 <label key={qualification} className="flex items-center gap-2 text-sm cursor-pointer">
                                     <input
                                         type="checkbox"
-                                        className="h-4 w-4 rounded border-gray-300"
+                                        className="h-4 w-4 rounded border-border"
                                         checked={doctorData.qualifications.includes(qualification)}
                                         onChange={() => toggleQualification(qualification)}
                                     />

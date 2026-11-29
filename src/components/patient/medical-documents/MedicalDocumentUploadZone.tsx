@@ -216,12 +216,12 @@ export function MedicalDocumentUploadZone({
                 <ImageFilePreview file={selectedFile} />
               ) : isPdf ? (
                 <div className="flex flex-col items-center justify-center p-2 text-center">
-                  <div className="w-10 h-10 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-1">
+                  <div className="w-10 h-10 rounded-full bg-danger-soft text-danger flex items-center justify-center mb-1">
                     <FileText className="w-5 h-5" />
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900"
+                    className="text-[11px] font-bold text-danger border-danger-line"
                   >
                     PDF
                   </Badge>
@@ -237,7 +237,7 @@ export function MedicalDocumentUploadZone({
                 <Badge variant="outline" className="text-xs">
                   {selectedFile.type || "Document"}
                 </Badge>
-                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                <span className="text-xs font-medium text-success flex items-center gap-1">
                   Ready to upload
                 </span>
               </div>
