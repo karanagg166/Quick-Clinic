@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   experimental: {
     proxyTimeout: 120_000,
-    optimizePackageImports: ["lucide-react", "framer-motion", "react-icons"],
+    optimizePackageImports: ["lucide-react", "react-icons"],
   },
   images: {
     remotePatterns: [
