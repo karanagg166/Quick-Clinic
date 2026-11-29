@@ -90,7 +90,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="All Types" className="w-full h-9 text-sm">
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
               <SelectContent>
@@ -122,7 +122,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="All Files" className="w-full h-9 text-sm">
                 <SelectValue placeholder="All Files" />
               </SelectTrigger>
               <SelectContent>
@@ -154,7 +154,7 @@ export function MedicalDocumentFilters({
                 })
               }
             >
-              <SelectTrigger className="w-full h-9 text-sm">
+              <SelectTrigger aria-label="Sort by" className="w-full h-9 text-sm">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>

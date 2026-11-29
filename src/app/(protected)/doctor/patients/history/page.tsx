@@ -202,7 +202,7 @@ function DoctorPatientHistoryLogsContent() {
             </div>
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="rounded-xl text-sm">
+              <SelectTrigger aria-label="Status Filter" className="rounded-xl text-sm">
                 <SelectValue placeholder="Status Filter" />
               </SelectTrigger>
               <SelectContent>

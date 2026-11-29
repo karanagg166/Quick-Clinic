@@ -58,7 +58,7 @@ export function LogFilters({ onFilterChange, loading }: LogFiltersProps) {
             <div className="space-y-1.5 w-full sm:w-auto min-w-[130px]">
                 <Label className="text-xs font-medium">Log Type</Label>
                 <Select value={type} onValueChange={handleTypeChange}>
-                    <SelectTrigger className="w-full text-xs">
+                    <SelectTrigger aria-label="Type" className="w-full text-xs">
                         <SelectValue placeholder="Type" />
                     </SelectTrigger>
                     <SelectContent>
@@ -71,7 +71,7 @@ export function LogFilters({ onFilterChange, loading }: LogFiltersProps) {
             <div className="space-y-1.5 w-full sm:w-auto min-w-[130px]">
                 <Label className="text-xs font-medium">Scope</Label>
                 <Select value={scope} onValueChange={handleScopeChange}>
-                    <SelectTrigger className="w-full text-xs">
+                    <SelectTrigger aria-label="Scope" className="w-full text-xs">
                         <SelectValue placeholder="Scope" />
                     </SelectTrigger>
                     <SelectContent>
@@ -84,7 +84,7 @@ export function LogFilters({ onFilterChange, loading }: LogFiltersProps) {
             <div className="space-y-1.5 w-full sm:w-auto min-w-[160px]">
                 <Label className="text-xs font-medium">Category / Tag</Label>
                 <Select value={tag} onValueChange={handleTagChange}>
-                    <SelectTrigger className="w-full text-xs">
+                    <SelectTrigger aria-label="Filter by Tag" className="w-full text-xs">
                         <SelectValue placeholder="Filter by Tag" />
                     </SelectTrigger>
                     <SelectContent>
@@ -101,7 +101,7 @@ export function LogFilters({ onFilterChange, loading }: LogFiltersProps) {
             <div className="space-y-1.5 w-full sm:w-auto min-w-[180px]">
                 <Label className="text-xs font-medium">Action Preset</Label>
                 <Select onValueChange={handleActionSelect}>
-                    <SelectTrigger className="w-full text-xs">
+                    <SelectTrigger aria-label="Select Action Preset" className="w-full text-xs">
                         <SelectValue placeholder="Select Action Preset" />
                     </SelectTrigger>
                     <SelectContent>

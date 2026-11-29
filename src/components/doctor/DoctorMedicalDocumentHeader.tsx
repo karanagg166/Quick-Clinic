@@ -61,7 +61,7 @@ export function DoctorMedicalDocumentHeader({
 
           {accessiblePatients.length > 1 && (
             <Select value={currentPatientId} onValueChange={onPatientSwitch}>
-              <SelectTrigger className="w-[200px] text-xs h-8">
+              <SelectTrigger aria-label="Switch Patient" className="w-[200px] text-xs h-8">
                 <SelectValue placeholder="Switch Patient" />
               </SelectTrigger>
               <SelectContent>

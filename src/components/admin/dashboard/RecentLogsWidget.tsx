@@ -2,7 +2,6 @@
 
 import { format } from "date-fns";
 import { Activity } from "lucide-react";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 function actionLabel(action: string) {
     return String(action || "")
@@ -26,7 +25,7 @@ export function RecentLogsWidget({ logs }: { logs: any[] }) {
     }
 
     return (
-        <ScrollArea className="h-[320px] w-full pr-3">
+        <div tabIndex={0} role="region" aria-label="Recent activity" className="max-h-[320px] w-full overflow-y-auto rounded-md pr-3">
             <ul className="divide-y">
                 {logs.map((log) => (
                     <li key={log.id} className="flex items-center justify-between gap-4 py-3 first:pt-0">
@@ -42,6 +41,6 @@ export function RecentLogsWidget({ logs }: { logs: any[] }) {
                     </li>
                 ))}
             </ul>
-        </ScrollArea>
+        </div>
     );
 }

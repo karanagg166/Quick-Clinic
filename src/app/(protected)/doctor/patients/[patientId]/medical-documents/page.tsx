@@ -199,7 +199,7 @@ export default function DoctorPatientMedicalDocumentsPage({ params }: RouteParam
             </div>
 
             <Select value={typeFilter} onValueChange={setTypeFilter}>
-              <SelectTrigger className="w-full sm:w-[170px] text-xs h-9">
+              <SelectTrigger aria-label="All Categories" className="w-full sm:w-[170px] text-xs h-9">
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>

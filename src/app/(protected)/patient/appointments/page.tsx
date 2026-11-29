@@ -105,7 +105,7 @@ export default function PatientAppointmentsPage() {
               onChange={(e) => setDate(e.target.value)}
             />
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="All Status">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>

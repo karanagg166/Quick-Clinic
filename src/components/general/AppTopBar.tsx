@@ -113,7 +113,7 @@ export default function AppTopBar({
           <Link
             href={profileHref}
             className="ml-1 flex items-center gap-2 rounded-md p-1 transition-colors duration-150 hover:bg-muted sm:px-2"
-            aria-label="Your profile"
+            aria-label={`${user?.name || fallbackName}, profile`}
           >
             <Avatar src={user?.profileImageUrl} name={user?.name || fallbackName} size="sm" />
             <span className="hidden max-w-[140px] truncate text-sm font-medium text-foreground xl:block">

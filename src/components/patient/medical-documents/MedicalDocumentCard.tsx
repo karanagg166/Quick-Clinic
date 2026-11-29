@@ -130,7 +130,7 @@ export function MedicalDocumentCard({
 
           {/* Quick format chip in corner */}
           <div className="absolute top-2.5 left-2.5 pointer-events-none">
-            <span className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 text-foreground border shadow-2xs">
+            <span aria-hidden="true" className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 text-foreground border shadow-2xs">
               {fileExtension}
             </span>
           </div>

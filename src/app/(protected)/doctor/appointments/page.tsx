@@ -220,7 +220,7 @@ export default function DoctorAppointmentsPage() {
               placeholder="Patient Email"
             />
             <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Gender">
                 <SelectValue placeholder="Gender" />
               </SelectTrigger>
               <SelectContent>
@@ -266,7 +266,7 @@ export default function DoctorAppointmentsPage() {
               placeholder="End Time"
             />
             <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Payment Method">
                 <SelectValue placeholder="Payment Method" />
               </SelectTrigger>
               <SelectContent>
@@ -277,7 +277,7 @@ export default function DoctorAppointmentsPage() {
               </SelectContent>
             </Select>
             <Select value={status} onValueChange={setStatus}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="All Status">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
               <SelectContent>
