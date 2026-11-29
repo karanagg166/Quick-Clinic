@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.config import get_settings
 
 from ..graph.state import AgentState
+from ..models.fallback import PUBLIC_POLICY
 from ..models.providers import tier_models
 from ..security.egress import public_query
 from .semantic_cache import SemanticCache
@@ -28,7 +29,10 @@ def build_cache_callbacks(db: AsyncConnection, *, redis: Redis | None, role: str
             return None
         s = get_settings()
         models = tier_models(s, route["model_tier"])
-        version = hashlib.sha256(f"{system_prompt}:{models}:{s.ai_embedding_model}:public-v1".encode()).hexdigest()
+        # The generation policy and output cap are part of the key, so editing either retires old answers.
+        version = hashlib.sha256(
+            f"{system_prompt}:{PUBLIC_POLICY}:{s.ai_generation_max_tokens}:{models}:{s.ai_embedding_model}:public-v2".encode()
+        ).hexdigest()
         return {
             "scope": "global", "role": role.lower(), "user_id": None,
             "prompt": version, "corpus": "public-navigation-v1", "query": query,

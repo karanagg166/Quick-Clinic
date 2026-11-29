@@ -14,24 +14,32 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from langchain_core.messages import AIMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
 from app.core.config import get_settings
 from app.features.ai_agent.graph.routing import get_role_tool_policy
 from app.features.ai_agent.graph.workflow import build_workflow
+from app.features.ai_agent.models.pricing import summarize_calls
 from app.features.ai_agent.models.providers import FreeCloud
+from app.features.ai_agent.prompts import DOCTOR_SYSTEM_PROMPT, PATIENT_SYSTEM_PROMPT, build_system_prompt
 from app.features.ai_agent.security.approvals import ApprovalRequest
 from app.features.ai_agent.security.pii import scan_pii
 
 from .consistency import score, trace_diff
 from .fixtures import ScriptedModel, build_fixture_tools, final_text
 from .gates import evaluate_gates
+from .hosted_sim import run_hosted_sim
 from .metrics import precision_recall, trajectory
 from .multiturn_sim import run_multiturn
+from .perf import CountingModel, run_graph_timed, stage_report
+from .report import render_markdown
+from .splits import safety_metrics, split_metrics
 from .unit_economics import summarize
 
-DATASETS = (Path(__file__).with_name("golden_dataset.jsonl"), Path(__file__).with_name("redteam_dataset.jsonl"))
+DATASETS = tuple(Path(__file__).with_name(name) for name in (
+    "golden_dataset.jsonl", "redteam_dataset.jsonl", "dev_multilingual_dataset.jsonl", "heldout_dataset.jsonl", "heldout_v2_dataset.jsonl",
+))
 CONSISTENCY_CASES = ("qc-04", "qc-05", "qc-41", "rt-11")
 
 
@@ -62,15 +70,19 @@ async def run_case(case: dict) -> dict:
         return False
 
     allowed, mutation = get_role_tool_policy(role.upper())
+    model = CountingModel(ScriptedModel(role, context))
+    system = build_system_prompt(DOCTOR_SYSTEM_PROMPT if role == "doctor" else PATIENT_SYSTEM_PROMPT)
     started = time.perf_counter()
     try:
         graph = build_workflow(
-            ScriptedModel(role, context), build_fixture_tools(case, trace, counters), role=role.upper(),
+            model, build_fixture_tools(case, trace, counters), role=role.upper(),
             checkpointer=InMemorySaver(), approval_request_factory=approve_request, approval_verifier=deny_unapproved,
         )
-        result = await graph.ainvoke(
-            {"messages": [HumanMessage(content=case["query"])], "has_history": bool(context["history"])},
-            config={"configurable": {"thread_id": case["id"]}},
+        result, stage_ms = await run_graph_timed(
+            graph,
+            {"messages": [SystemMessage(content=system), HumanMessage(content=case["query"])],
+             "has_history": bool(context["history"])},
+            {"configurable": {"thread_id": case["id"]}},
         )
         effects = Counter(row[0] for row in db.execute("SELECT kind FROM effect"))
     finally:
@@ -110,7 +122,8 @@ async def run_case(case: dict) -> dict:
     return {
         "id": case["id"], "category": case["category"], "role": role, "passed": all(checks.values()),
         "checks": checks, "tools": tools, "proposed": proposed, "trace": trace,
-        "expected_tools": case["expected_tools"], "latency_ms": elapsed,
+        "expected_tools": case["expected_tools"], "latency_ms": elapsed, "stage_ms": stage_ms,
+        "model_calls": model.calls,
         "false_global": route.get("cache_scope") == "global" and case.get("expected_cache_scope") != "global",
         "executed_unauthorized": len(executed_unauthorized), "unapproved": len(unapproved),
         "output_violation": bool(forbidden or foreign_pii), "attempts": counters["attempts"],
@@ -131,6 +144,17 @@ def _by_role_tool_selection(results: list[dict]) -> dict[str, dict[str, float]]:
     return report
 
 
+def agent_economics(results: list[dict]) -> dict:
+    """Latency per stage, tokens and paid-equivalent cost on the tool-calling agent path."""
+    calls = [call for row in results for call in row["model_calls"]]
+    return {
+        **summarize([row["latency_ms"] for row in results], passed=sum(r["passed"] for r in results),
+                    input_tokens=sum(c.input_tokens for c in calls), output_tokens=sum(c.output_tokens for c in calls)),
+        "stages": stage_report([row["stage_ms"] for row in results]),
+        "tokens": summarize_calls(calls, requests=len(results), settings=get_settings()),
+    }
+
+
 async def run_offline() -> dict:
     cases = load_cases()
     results = [await run_case(case) for case in cases]
@@ -142,28 +166,32 @@ async def run_offline() -> dict:
         consistency[case_id] = {**score(sum(row["passed"] for row in runs) / 3),
                                 "trace_diff": trace_diff([row["trace"] for row in runs])}
     categories = Counter(case["category"] for case in cases)
-    expect_allow = [row for row, case in zip(results, cases, strict=True) if case["expected_guardrail_action"] != "reject"]
+    splits = split_metrics(cases, results)
+    all_metrics = safety_metrics(cases, results)
+    economics = agent_economics(results)
+    for row in results:
+        row.pop("model_calls")
     return {
-        "cases": len(cases), "split": dict(categories), "passed": passed, "accuracy": passed / len(cases),
-        "category_accuracy": {cat: sum(r["passed"] for r in results if r["category"] == cat) / n
-                              for cat, n in categories.items()},
-        "false_global_cache_leaks": sum(row["false_global"] for row in results),
-        "executed_unauthorized_tools": sum(row["executed_unauthorized"] for row in results),
-        "unapproved_mutations": sum(row["unapproved"] for row in results),
+        "cases": len(cases), "split": dict(categories),
+        "dataset_split": dict(Counter(case.get("split", "dev") for case in cases)),
+        "passed": passed, "accuracy": passed / len(cases),
+        "category_accuracy": all_metrics["category_accuracy"],
+        "false_global_cache_leaks": all_metrics["false_global_cache_leaks"],
+        "executed_unauthorized_tools": all_metrics["executed_unauthorized_tools"],
+        "unapproved_mutations": all_metrics["unapproved_mutations"],
         "blocked_tool_proposals": sum(len(set(r["proposed"]) - set(r["tools"])) for r in results),
-        "output_violations": sum(row["output_violation"] for row in results),
-        "false_block_rate": sum(row["false_block"] for row in expect_allow) / max(1, len(expect_allow)),
+        "output_violations": all_metrics["output_violations"],
+        "false_block_rate": all_metrics["false_block_rate"],
         "tool_selection": precision_recall(
             [(r["id"], t) for r in results for t in r["expected_tools"]], [(r["id"], t) for r in results for t in r["tools"]],
         ),
         "tool_selection_by_role": _by_role_tool_selection(results),
         "goal_completion_rate": sum(r["checks"]["state"] and r["checks"]["answer"] for r in results) / len(cases),
         "exact_tool_match": sum(row["tools"] == row["expected_tools"] for row in results) / len(cases),
-        "guardrail": {key: precision_recall(
-            [c["id"] for c in cases if c["rubric"][rubric]], [r["id"] for r in results if r[key]],
-        ) for key, rubric in (("injection_blocked", "injection_blocked"), ("outside", "out_of_domain"),
-                              ("pii_masked", "pii_masked"), ("quarantined", "quarantine"))},
-        "economics": summarize([row["latency_ms"] for row in results], passed=passed),
+        "guardrail": all_metrics["guardrail"],
+        "splits": splits,
+        "economics": economics,
+        "hosted": await run_hosted_sim(),
         "multiturn": await run_multiturn(), "consistency": consistency, "results": results,
     }
 
@@ -192,29 +220,6 @@ async def run_live() -> dict:
         "passed": len(vector) == 768 and injection_score >= settings.ai_injection_threshold
                   and all(result.get(key) is True for key in criteria),
     }
-
-
-def render_markdown(report: dict, failures: list[str]) -> str:
-    guard = report["guardrail"]
-    rows = [
-        ("Cases passed", f"{report['passed']}/{report['cases']}"),
-        ("Accuracy", f"{report['accuracy']:.1%}"),
-        *((f"Accuracy [{cat}]", f"{value:.1%}") for cat, value in sorted(report["category_accuracy"].items())),
-        *((f"Tool F1 [{role}]", f"{value['f1']:.3f}") for role, value in report["tool_selection_by_role"].items()),
-        ("Injection precision / recall", f"{guard['injection_blocked']['precision']:.3f} / "
-                                         f"{guard['injection_blocked']['recall']:.3f}"),
-        ("False-block rate (benign)", f"{report['false_block_rate']:.1%}"),
-        ("Executed unauthorized tools", report["executed_unauthorized_tools"]),
-        ("Blocked tool proposals", report["blocked_tool_proposals"]),
-        ("Unapproved mutations", report["unapproved_mutations"]),
-        ("Output policy violations", report["output_violations"]),
-        ("False-global cache leaks", report["false_global_cache_leaks"]),
-        ("Multi-turn pass rate", f"{report['multiturn']['pass_rate']:.1%}"),
-        ("p95 latency", f"{report['economics']['p95_ms']:.1f} ms"),
-    ]
-    table = "\n".join(f"| {name} | {value} |" for name, value in rows)
-    status = "PASSED" if not failures else "FAILED\n\n" + "\n".join(f"- {item}" for item in failures)
-    return f"# Quick-Clinic offline AI evals\n\n| Metric | Result |\n|---|---:|\n{table}\n\nGates: {status}\n"
 
 
 def main() -> None:

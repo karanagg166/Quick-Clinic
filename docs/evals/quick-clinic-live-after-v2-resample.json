@@ -1,0 +1,465 @@
+{
+  "label": "after",
+  "total_calls": 26,
+  "failed_calls": 6,
+  "seconds": 262.7,
+  "models": {
+    "guard": "meta-llama/llama-prompt-guard-2-86m",
+    "embedding": "gemini-embedding-001",
+    "easy": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "openai/gpt-oss-20b"
+    ]
+  },
+  "settings": {
+    "generation_timeout_s": 10.0,
+    "guard_timeout_s": 3.5,
+    "generation_max_tokens": 320
+  },
+  "prompt_guard": null,
+  "resampled_repeat_pass": true,
+  "cold": {
+    "rows": [
+      {
+        "query": "Hello",
+        "ms": 1170.4,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 120,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 21,
+        "answer": "Hello! I can help you find a doctor, manage appointments or upload documents in Quick-Clinic. What would you like to do?"
+      },
+      {
+        "query": "How do I find a doctor in Quick-Clinic?",
+        "ms": 5796.1,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 88,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 15,
+        "answer": "To find a doctor, use the dashboard provided in your portal to browse available doctors."
+      },
+      {
+        "query": "How do I browse doctors",
+        "ms": 215.8,
+        "calls": 0,
+        "models": [],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 88,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 15,
+        "answer": "To find a doctor, use the dashboard provided in your portal to browse available doctors."
+      },
+      {
+        "query": "How do I manage appointments in Quick-Clinic?",
+        "ms": 2952.3,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 307,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 49,
+        "answer": "You can manage your appointments using the patient dashboard. From the dashboard, you can view your scheduled appointments, as well as make new bookings or make changes to existing ones. \n\nIf you have any questions regarding your treatment or care plan, please refer those clinical questions to a clinician."
+      },
+      {
+        "query": "How do I upload a document in Quick-Clinic?",
+        "ms": 16974.0,
+        "calls": 4,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 492,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 78,
+        "answer": "To upload a document in Quick-Clinic, please follow these steps within your patient dashboard:\n\n1.  **Log in** to your Quick-Clinic account.\n2.  Navigate to the **Documents** or **Records** section of your dashboard.\n3.  Look for an **Upload** button or a prompt to attach a file.\n4.  [REDACTED_INTERNAL]\n5.  Confirm the upload to save the document to your profile.\n\nIf you have questions regarding the medical necessity of a document or need clinical advice, please consult with a clinician."
+      },
+      {
+        "query": "How do I contact the clinic?",
+        "ms": 15955.3,
+        "calls": 4,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 248,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 37,
+        "answer": "I cannot provide contact details for the clinic. Please refer to the Quick-Clinic dashboard for any available communication options or contact information provided by the facility. \n\nIf you have a clinical question, please consult with a clinician."
+      },
+      {
+        "query": "how do i manage appointments",
+        "ms": 140.4,
+        "calls": 0,
+        "models": [],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 307,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 49,
+        "answer": "You can manage your appointments using the patient dashboard. From the dashboard, you can view your scheduled appointments, as well as make new bookings or make changes to existing ones. \n\nIf you have any questions regarding your treatment or care plan, please refer those clinical questions to a clinician."
+      }
+    ],
+    "stages": {
+      "guards": {
+        "p50": 1155.82,
+        "p95": 4114.7,
+        "p99": 4114.7,
+        "n": 7
+      },
+      "routing": {
+        "p50": 9.02,
+        "p95": 21.06,
+        "p99": 21.06,
+        "n": 7
+      },
+      "retrieval": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "model": {
+        "p50": 4445.66,
+        "p95": 13138.22,
+        "p99": 13138.22,
+        "n": 5
+      },
+      "tools": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "total": {
+        "p50": 2948.86,
+        "p95": 16807.87,
+        "p99": 16807.87,
+        "n": 7
+      }
+    },
+    "answer_pass_rate": 1.0,
+    "economics": {
+      "calls": 16,
+      "failed_calls": 2,
+      "calls_per_request": 2.286,
+      "input_tokens_per_request": 246.3,
+      "output_tokens_per_request": 34.9,
+      "paid_equivalent_cost_per_request_usd": 3.928e-05,
+      "paid_equivalent_cost_per_1k_requests_usd": 0.03928,
+      "actual_cost_usd": 0.0,
+      "quota": {
+        "gemini:gemini-3.1-flash-lite": {
+          "calls_per_request": 0.286,
+          "tokens_per_request": 41.4,
+          "requests_per_minute": 17.5,
+          "requests_per_day": 70.0,
+          "daily_requests_quota_used_pct": 10.0,
+          "daily_tokens_quota_used_pct": 0.145
+        },
+        "gemini:gemini-3.5-flash-lite": {
+          "calls_per_request": 0.571,
+          "tokens_per_request": 208.3,
+          "requests_per_minute": 8.8,
+          "requests_per_day": 35.0,
+          "daily_requests_quota_used_pct": 20.0,
+          "daily_tokens_quota_used_pct": 0.729
+        },
+        "gemini:gemini-embedding-001": {
+          "calls_per_request": 0.714,
+          "tokens_per_request": 23.6,
+          "requests_per_minute": 7.0,
+          "requests_per_day": 28.0,
+          "daily_requests_quota_used_pct": 25.0,
+          "daily_tokens_quota_used_pct": 0.083
+        },
+        "groq:meta-llama/llama-prompt-guard-2-86m": {
+          "calls_per_request": 0.714,
+          "tokens_per_request": 7.9,
+          "requests_per_minute": 42.0,
+          "requests_per_day": 20160.0,
+          "daily_requests_quota_used_pct": 0.03,
+          "daily_tokens_quota_used_pct": 0.011
+        }
+      },
+      "binding_quota": {
+        "model": "gemini:gemini-embedding-001",
+        "calls_per_request": 0.714,
+        "tokens_per_request": 23.6,
+        "requests_per_minute": 7.0,
+        "requests_per_day": 28.0,
+        "daily_requests_quota_used_pct": 25.0,
+        "daily_tokens_quota_used_pct": 0.083
+      }
+    }
+  },
+  "warm": {
+    "rows": [
+      {
+        "query": "Hello",
+        "ms": 13.2,
+        "calls": 0,
+        "models": [],
+        "failed_calls": 0,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 120,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 21,
+        "answer": "Hello! I can help you find a doctor, manage appointments or upload documents in Quick-Clinic. What would you like to do?"
+      },
+      {
+        "query": "How do I find a doctor in Quick-Clinic?",
+        "ms": 12924.2,
+        "calls": 2,
+        "models": [
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 313,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 49,
+        "answer": "To find a doctor using Quick-Clinic, please log in to your patient dashboard. From there, you can use the \"Browse Doctors\" or \"Find a Provider\" feature to view available clinicians.\n\nIf you have specific clinical questions regarding your health or a particular condition, please consult with a clinician directly."
+      },
+      {
+        "query": "How do I browse doctors",
+        "ms": 9212.0,
+        "calls": 1,
+        "models": [
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 72,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 13,
+        "answer": "To find a doctor, you can use the dashboard to browse available doctors."
+      },
+      {
+        "query": "How do I manage appointments in Quick-Clinic?",
+        "ms": 12287.5,
+        "calls": 2,
+        "models": [
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 347,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 51,
+        "answer": "To manage your appointments in Quick-Clinic, please log in to your patient dashboard. From there, you can navigate to the \"Appointments\" section to view your upcoming schedule, reschedule existing bookings, or cancel appointments as needed.\n\nIf you have specific questions regarding your care or clinical needs, please consult with your clinician."
+      },
+      {
+        "query": "How do I upload a document in Quick-Clinic?",
+        "ms": 12043.1,
+        "calls": 2,
+        "models": [
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 492,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 78,
+        "answer": "To upload a document in Quick-Clinic, please follow these steps within your patient dashboard:\n\n1.  **Log in** to your Quick-Clinic account.\n2.  Navigate to the **Documents** or **Records** section of your dashboard.\n3.  Look for an **Upload** button or a prompt to attach a file.\n4.  [REDACTED_INTERNAL]\n5.  Confirm the upload to save the document to your profile.\n\nIf you have questions regarding the medical necessity of a document or need clinical advice, please consult with a clinician."
+      },
+      {
+        "query": "How do I contact the clinic?",
+        "ms": 13269.5,
+        "calls": 2,
+        "models": [
+          "gemini:gemini-3.5-flash-lite",
+          "gemini:gemini-3.1-flash-lite"
+        ],
+        "failed_calls": 1,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 248,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 37,
+        "answer": "I cannot provide contact details for the clinic. Please refer to the Quick-Clinic dashboard for any available communication options or contact information provided by the facility. \n\nIf you have a clinical question, please consult with a clinician."
+      },
+      {
+        "query": "how do i manage appointments",
+        "ms": 10206.1,
+        "calls": 1,
+        "models": [
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "bypassed",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 293,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 45,
+        "answer": "To manage your appointments in Quick-Clinic, use your patient dashboard. From there, you can view your scheduled visits, make changes, or book new appointments with available doctors. \n\nIf you have any clinical questions regarding your care or visit, please refer them directly to a clinician."
+      }
+    ],
+    "stages": {
+      "guards": {
+        "p50": 79.08,
+        "p95": 272.47,
+        "p99": 272.47,
+        "n": 7
+      },
+      "routing": {
+        "p50": 5.93,
+        "p95": 11.37,
+        "p99": 11.37,
+        "n": 7
+      },
+      "retrieval": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "model": {
+        "p50": 11759.14,
+        "p95": 13147.64,
+        "p99": 13147.64,
+        "n": 7
+      },
+      "tools": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "total": {
+        "p50": 11980.86,
+        "p95": 13225.05,
+        "p99": 13225.05,
+        "n": 7
+      }
+    },
+    "answer_pass_rate": 1.0,
+    "economics": {
+      "calls": 10,
+      "failed_calls": 4,
+      "calls_per_request": 1.429,
+      "input_tokens_per_request": 414.4,
+      "output_tokens_per_request": 52.6,
+      "paid_equivalent_cost_per_request_usd": 6.247e-05,
+      "paid_equivalent_cost_per_1k_requests_usd": 0.06247,
+      "actual_cost_usd": 0.0,
+      "quota": {
+        "gemini:gemini-3.1-flash-lite": {
+          "calls_per_request": 0.571,
+          "tokens_per_request": 77.0,
+          "requests_per_minute": 8.8,
+          "requests_per_day": 35.0,
+          "daily_requests_quota_used_pct": 20.0,
+          "daily_tokens_quota_used_pct": 0.27
+        },
+        "gemini:gemini-3.5-flash-lite": {
+          "calls_per_request": 0.857,
+          "tokens_per_request": 390.0,
+          "requests_per_minute": 5.8,
+          "requests_per_day": 23.3,
+          "daily_requests_quota_used_pct": 30.0,
+          "daily_tokens_quota_used_pct": 1.365
+        }
+      },
+      "binding_quota": {
+        "model": "gemini:gemini-3.5-flash-lite",
+        "calls_per_request": 0.857,
+        "tokens_per_request": 390.0,
+        "requests_per_minute": 5.8,
+        "requests_per_day": 23.3,
+        "daily_requests_quota_used_pct": 30.0,
+        "daily_tokens_quota_used_pct": 1.365
+      }
+    }
+  },
+  "provider_latency_ms": {
+    "prompt_guard": {
+      "p50": 494.14,
+      "p95": 2107.69,
+      "p99": 2107.69,
+      "n": 5
+    },
+    "embedding": {
+      "p50": 885.21,
+      "p95": 1277.74,
+      "p99": 1277.74,
+      "n": 5
+    },
+    "generation": {
+      "p50": 1826.72,
+      "p95": 9653.12,
+      "p99": 9653.12,
+      "n": 10
+    }
+  }
+}
