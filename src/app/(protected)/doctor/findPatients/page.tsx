@@ -119,10 +119,7 @@ export default function FindPatientsPage() {
 
       {/* Header */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-          <Users className="w-7 h-7 text-primary" />
-          Find Clinic Patients
-        </h1>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Find patients</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Search patient records across the clinic using flexible age range, demographic, and location filters.
         </p>

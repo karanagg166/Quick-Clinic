@@ -135,10 +135,7 @@ function DoctorPatientHistoryLogsContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <HistoryIcon className="w-7 h-7 text-primary" />
-            Patient Interaction & Consultation History Logs
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Consultation history</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Audit log of all patient appointments, attendance outcomes, consultation completions, and care timelines.
           </p>

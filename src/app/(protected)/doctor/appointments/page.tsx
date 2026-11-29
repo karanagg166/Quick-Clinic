@@ -190,8 +190,8 @@ export default function DoctorAppointmentsPage() {
       <div>
         <div className="flex items-center justify-between mb-2">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Your Appointments</h1>
-            <p className="text-sm text-muted-foreground">Manage and filter your appointments</p>
+            <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Your Appointments</h1>
+            <p className="text-sm text-muted-foreground">Every booking with you, filtered by date, status or patient.</p>
           </div>
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${socketConnected ? 'bg-success' : 'bg-danger'}`}></div>

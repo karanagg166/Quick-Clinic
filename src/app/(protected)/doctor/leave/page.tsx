@@ -133,9 +133,9 @@ export default function DoctorLeaveManagementPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Doctor Leave Management</h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Leave</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage your scheduled time off, modify leave dates, end leave early, and review past history.
+            Block out days off before patients book them, change upcoming leave, or end it early.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 sm:gap-3">

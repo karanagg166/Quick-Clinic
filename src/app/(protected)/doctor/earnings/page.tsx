@@ -301,8 +301,8 @@ export default function DoctorEarnings() {
       </div>
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-semibold mb-2">Earnings & Wallet</h1>
-        <p className="text-sm text-muted-foreground">Manage your earnings, balance, and withdrawals</p>
+        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Earnings</h1>
+        <p className="text-sm text-muted-foreground">What you have earned, what you can withdraw, and where it goes.</p>
       </div>
 
       <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />

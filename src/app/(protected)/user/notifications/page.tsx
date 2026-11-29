@@ -88,8 +88,8 @@ export default function NotificationsPage(){
         <div className="min-h-screen p-6 space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-semibold mb-2">Notifications</h1>
-                    <p className="text-muted-foreground">Manage your notifications</p>
+                    <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Notifications</h1>
+                    <p className="text-muted-foreground">Booking updates, messages and reminders, newest first.</p>
                 </div>
                 <div className="flex items-center gap-2">
                     {isConnected ? (

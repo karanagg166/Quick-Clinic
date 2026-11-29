@@ -185,10 +185,7 @@ function DoctorPatientReportsContent() {
       {/* Header (Hidden in Print) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 print:hidden">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-            <FileText className="w-7 h-7 text-primary" />
-            Patient Clinical & Medical Reports
-          </h1>
+          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Patient reports</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Generate, review, and print comprehensive medical reports, consultation histories, and health summaries.
           </p>
