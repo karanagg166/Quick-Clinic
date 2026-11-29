@@ -112,7 +112,7 @@ export function DoctorMedicalDocumentHeader({
                     {patient?.name || "Patient Records"}
                   </h1>
                   {patient?.qualifyingAppointment && (
-                    <Badge variant="secondary" className="text-[10px] gap-1 font-semibold">
+                    <Badge variant="secondary" className="text-[11px] gap-1 font-semibold">
                       <CalendarCheck className="w-3 h-3 text-primary" />
                       {patient.qualifyingAppointment.status} Appointment
                     </Badge>

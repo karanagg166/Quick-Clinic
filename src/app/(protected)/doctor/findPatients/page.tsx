@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RotateCcw, Search, ChevronLeft, Users, FileText, Clock } from "lucide-react";
+import { RotateCcw, Search, ChevronLeft, Users, FileText } from "lucide-react";
 
 export default function FindPatientsPage() {
   const doctorId = useUserStore((s) => s.doctorId);

@@ -7,7 +7,6 @@ import LoadingSpinner from "@/components/general/LoadingSpinner";
 import EmptyState from "@/components/general/EmptyState";
 import PageHeader from "@/components/general/PageHeader";
 import ConversationList from "@/components/general/ConversationList";
-import { doctorDisplayName } from "@/lib/utils";
 
 interface ChatListItem {
   id: string;

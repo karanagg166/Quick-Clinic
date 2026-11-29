@@ -5,30 +5,14 @@ import Link from "next/link";
 import { useUserStore } from "@/store/userStore";
 import type { Patient } from "@/types/patient";
 import { showToast } from "@/lib/toast";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Avatar from "@/components/general/Avatar";
-import {
-  Users,
-  Search,
-  RotateCcw,
-  FileText,
-  Clock,
-  MessageCircle,
-  AlertTriangle,
-  Pill,
-  MapPin,
-  ChevronLeft,
-  CalendarCheck,
-  HeartPulse,
-  Activity,
-  ArrowRight,
-  ShieldCheck
-} from "lucide-react";
+import { Users, Search, RotateCcw, FileText, Clock, MessageCircle, AlertTriangle, Pill, MapPin, ChevronLeft, CalendarCheck, HeartPulse, Activity, ShieldCheck } from "lucide-react";
 
 export default function DoctorPatientsPage() {
   const doctorId = useUserStore((s) => s.doctorId);
@@ -328,7 +312,7 @@ export default function DoctorPatientsPage() {
                           )}
                         </div>
                       </div>
-                      <Badge variant="secondary" className="text-[10px] font-semibold shrink-0">
+                      <Badge variant="secondary" className="text-[11px] font-semibold shrink-0">
                         {patient.gender || "Patient"} • {patient.age || "--"}y
                       </Badge>
                     </div>
@@ -343,7 +327,7 @@ export default function DoctorPatientsPage() {
                           {[patient.city, patient.state].filter(Boolean).join(", ") || "Clinic Visit"}
                         </span>
                       </div>
-                      <Badge variant="outline" className="text-[10px] font-medium shrink-0">
+                      <Badge variant="outline" className="text-[11px] font-medium shrink-0">
                         {apptCount} Visit{apptCount !== 1 ? "s" : ""}
                       </Badge>
                     </div>

@@ -3,38 +3,16 @@
 import { useEffect, useState, useCallback } from "react";
 import { useUserStore } from "@/store/userStore";
 import type { DoctorAppointment } from "@/types/doctor";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatusBadge from "@/components/general/StatusBadge";
 import { showToast } from "@/lib/toast";
-import {
-  Calendar as CalendarIcon,
-  CheckCircle2,
-  UserX,
-  MessageSquare,
-  Clock,
-  User,
-  Phone,
-  MapPin,
-  CreditCard,
-  ChevronLeft,
-  ChevronRight,
-  RotateCcw,
-  Sparkles,
-  Search,
-} from "lucide-react";
+import { Calendar as CalendarIcon, CheckCircle2, UserX, MessageSquare, Clock, User, MapPin, CreditCard, ChevronLeft, ChevronRight, RotateCcw, Sparkles, Search } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
-import {
-  addDaysToDateString,
-  DEFAULT_CLINIC_TIMEZONE,
-  formatAppointmentTime,
-  formatCalendarDate,
-  getTodayInClinicTimezone,
-  isLegacySlot,
-} from "@/lib/dateUtils";
+import { addDaysToDateString, DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, formatCalendarDate, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
 
 export default function DoctorTodayAppointmentsPage() {
   const doctorId = useUserStore((s) => s.doctorId);

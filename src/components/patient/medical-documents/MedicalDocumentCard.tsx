@@ -107,7 +107,7 @@ export function MedicalDocumentCard({
                 <div className="w-12 h-1 bg-muted/50 rounded" />
                 <Badge
                   variant="outline"
-                  className="mt-2 text-[10px] font-bold text-danger border-danger-line px-1.5 py-0"
+                  className="mt-2 text-[11px] font-bold text-danger border-danger-line px-1.5 py-0"
                 >
                   PDF
                 </Badge>

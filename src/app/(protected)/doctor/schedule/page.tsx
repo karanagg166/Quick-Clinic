@@ -3,43 +3,15 @@
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
 import { useUserStore } from "@/store/userStore";
-import {
-  Calendar as CalendarIcon,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CheckCircle2,
-  AlertCircle,
-  User,
-  CalendarDays,
-  LayoutGrid,
-  CalendarRange,
-  ArrowRight,
-  Sparkles,
-  Phone,
-  Mail,
-} from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
+import { ChevronLeft, ChevronRight, Clock, CheckCircle2, AlertCircle, User, CalendarDays, LayoutGrid, CalendarRange, ArrowRight, Phone, Mail } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/lib/toast";
-import {
-  DEFAULT_CLINIC_TIMEZONE,
-  formatAppointmentTime,
-  getClinicYearMonth,
-  getTodayInClinicTimezone,
-  isLegacySlot,
-} from "@/lib/dateUtils";
+import { DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, getClinicYearMonth, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
 
 type SlotStatus = "AVAILABLE" | "HELD" | "BOOKED" | "UNAVAILABLE" | "CANCELLED" | "ON_LEAVE";
 
@@ -552,11 +524,11 @@ export default function DoctorSchedulePage() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <p className="text-xs font-medium text-muted-foreground">Day Status</p>
-                    <Sparkles className="w-4 h-4 text-primary" />
+                    <CalendarDays className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   </div>
                   <p className="text-lg font-bold text-foreground mt-2">
                     {dayMetrics.bookedCount + dayMetrics.heldCount === 0
-                      ? "Free Whole Day"
+                      ? "Nothing booked"
                       : `${dayMetrics.occupancyPercentage}% Booked`}
                   </p>
                   <div className="w-full bg-muted rounded-full h-1.5 mt-1.5 overflow-hidden">
@@ -577,7 +549,7 @@ export default function DoctorSchedulePage() {
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-primary" />
-                    <span>Booked Appointments Today</span>
+                    <span>Booked appointments</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Patient consultations scheduled for {selectedDateLabel}
@@ -598,13 +570,13 @@ export default function DoctorSchedulePage() {
                   <Skeleton className="h-16 w-full rounded-xl" />
                 </div>
               ) : bookedSlots.length === 0 ? (
-                <div className="py-8 text-center bg-success-soft rounded-xl border border-success-line">
-                  <Sparkles className="w-8 h-8 mx-auto text-success mb-2 opacity-80" />
-                  <p className="text-sm font-bold text-success">
-                    Free Whole Day
+                <div className="rounded-lg border border-dashed py-8 text-center">
+                  <CalendarDays className="mx-auto mb-2 size-6 text-muted-foreground" aria-hidden="true" />
+                  <p className="text-sm font-medium text-foreground">
+                    No appointments booked
                   </p>
-                  <p className="text-xs text-success mt-1">
-                    No patient appointments are booked for this date. All working hours are open as free slots.
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Every slot in your working hours is still open for patients to book.
                   </p>
                 </div>
               ) : (
@@ -626,7 +598,7 @@ export default function DoctorSchedulePage() {
                               </span>
                               <Badge
                                 variant="secondary"
-                                className={`text-[10px] uppercase font-bold px-2 py-0.2 rounded-md ${
+                                className={`text-[11px] uppercase font-bold px-2 py-0.2 rounded-md ${
                                   isHeld
                                     ? "bg-warning-soft text-warning"
                                     : "bg-accent text-primary"
@@ -686,7 +658,7 @@ export default function DoctorSchedulePage() {
                 <div>
                   <CardTitle className="text-base font-semibold flex items-center gap-2">
                     <Clock className="w-4 h-4 text-success" />
-                    <span>Free Time Slots (Open for Consultations)</span>
+                    <span>Open time</span>
                   </CardTitle>
                   <CardDescription className="text-xs">
                     Continuous free windows where you have no booked appointments
@@ -726,7 +698,7 @@ export default function DoctorSchedulePage() {
                             </span>
                             <Badge
                               variant="secondary"
-                              className="text-[10px] uppercase font-bold px-2 py-0.2 rounded-md bg-success-soft text-success"
+                              className="text-[11px] uppercase font-bold px-2 py-0.2 rounded-md bg-success-soft text-success"
                             >
                               Free Time
                             </Badge>
@@ -750,7 +722,7 @@ export default function DoctorSchedulePage() {
           {/* Section 3: Full Individual Slot Breakdown */}
           <Card className="border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">All Day Slots Breakdown</CardTitle>
+              <CardTitle className="text-base font-semibold">Every slot today</CardTitle>
               <CardDescription className="text-xs">
                 Click any slot if you wish to adjust its status manually
               </CardDescription>
@@ -780,7 +752,7 @@ export default function DoctorSchedulePage() {
                         <p className="text-xs font-bold text-foreground">
                           {formatTime(slot.startTime)}
                         </p>
-                        <p className="text-[10px] font-semibold opacity-80">
+                        <p className="text-[11px] font-semibold opacity-80">
                           {isBooked ? "Booked" : slot.status === "AVAILABLE" ? "Free" : slot.status}
                         </p>
                       </div>
@@ -860,15 +832,15 @@ export default function DoctorSchedulePage() {
                       <p className={`text-base font-bold ${isToday ? "text-primary" : "text-foreground"}`}>
                         {new Date(`${dayItem.date}T00:00:00.000Z`).getUTCDate()}
                       </p>
-                      <p className="text-[10px] text-muted-foreground">{dayItem.date.slice(5)}</p>
+                      <p className="text-[11px] text-muted-foreground">{dayItem.date.slice(5)}</p>
                     </CardHeader>
 
                     <CardContent className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
                       <div className="space-y-2 text-xs">
                         {isFreeWholeDay ? (
                           <div className="py-2 text-center">
-                            <Badge variant="secondary" className="bg-success-soft text-success text-[10px] font-bold">
-                              Free Whole Day
+                            <Badge variant="secondary" className="bg-success-soft text-success text-[11px] font-bold">
+                              All free
                             </Badge>
                             <p className="text-[11px] text-muted-foreground mt-1">
                               {dayItem.availableCount} Free Slots
@@ -938,7 +910,7 @@ export default function DoctorSchedulePage() {
               <div className="flex items-center gap-3 text-xs flex-wrap">
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-success" />
-                  <span className="text-muted-foreground">Free Whole Day</span>
+                  <span className="text-muted-foreground">No appointments booked</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-primary" />
@@ -1014,30 +986,30 @@ export default function DoctorSchedulePage() {
                             {isLeave ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-info-soft text-info border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-info-soft text-info border-none font-bold"
                               >
                                 Leave
                               </Badge>
                             ) : isBooked ? (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-accent text-primary border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-accent text-primary border-none font-bold"
                               >
                                 {dayItem.bookedCount} Booked
                               </Badge>
                             ) : (
                               <Badge
                                 variant="secondary"
-                                className="text-[9px] px-1.5 py-0 bg-success-soft text-success border-none font-bold"
+                                className="text-[11px] px-1.5 py-0 bg-success-soft text-success border-none font-bold"
                               >
-                                Free Whole Day
+                                No appointments booked
                               </Badge>
                             )}
                           </div>
 
                           <div className="space-y-0.5 text-[11px] font-medium">
                             {isLeave ? (
-                              <p className="text-info text-[10px] font-semibold">
+                              <p className="text-info text-[11px] font-semibold">
                                 On Leave
                               </p>
                             ) : isBooked ? (
@@ -1046,13 +1018,13 @@ export default function DoctorSchedulePage() {
                                   {dayItem.bookedCount} Appointment{dayItem.bookedCount > 1 ? "s" : ""}
                                 </p>
                                 {dayItem.availableCount > 0 && (
-                                  <p className="text-muted-foreground text-[10px] truncate">
+                                  <p className="text-muted-foreground text-[11px] truncate">
                                     +{dayItem.availableCount} free slots
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <p className="text-success text-[10px] font-semibold">
+                              <p className="text-success text-[11px] font-semibold">
                                 {dayItem.availableCount > 0
                                   ? `${dayItem.availableCount} Free Slots`
                                   : "Whole Day Free"}
