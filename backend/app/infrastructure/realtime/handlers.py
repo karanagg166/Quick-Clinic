@@ -4,7 +4,7 @@ import time
 from fastapi import HTTPException
 from sqlalchemy import and_, or_, select, update
 from app.infrastructure.database import tables, utcnow
-from app.features.messaging.service import message_page, message_view, persist_message
+from app.features.messaging.service import message_page, message_views, persist_message
 from app.features.scheduling.validation import parse_datetime
 from .server import sio, encode, _limits
 from .sessions import checked_event
@@ -45,7 +45,7 @@ async def sync_messages(sid, data, db, session):
     result = encode(
         {
             "success": True,
-            "messages": [await message_view(db, row) for row in rows],
+            "messages": await message_views(db, rows),
             "hasMore": len(rows) == limit,
         }
     )

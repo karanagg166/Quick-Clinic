@@ -11,7 +11,7 @@ COPY scripts ./scripts
 RUN useradd --uid 10001 --create-home clinic && mkdir -p /app/data/medical-documents && chown -R clinic:clinic /app
 USER clinic
 EXPOSE 4000
-CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-4000} --no-proxy-headers"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-4000} --no-proxy-headers --timeout-graceful-shutdown 25"]
 FROM base AS development
 USER root
 RUN uv sync --locked
