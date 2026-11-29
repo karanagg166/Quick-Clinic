@@ -7,7 +7,7 @@ import { showToast } from "@/lib/toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, PlusCircle, Trash2, Clock, CheckCircle2, AlertCircle, Edit3, FastForward, ArrowLeft } from "lucide-react";
+import { Calendar, PlusCircle, Trash2, Clock, CheckCircle2, Edit3, FastForward, ArrowLeft } from "lucide-react";
 import { EditLeaveDialog } from "@/components/doctor/EditLeaveDialog";
 
 export default function DoctorLeaveManagementPage() {

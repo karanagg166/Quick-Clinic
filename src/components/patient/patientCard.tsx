@@ -125,7 +125,7 @@ export default function PatientCard({ patient }: { patient: Patient }) {
                     className="p-2.5 rounded border bg-muted/30 text-xs space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${getStatusBadgeVariant(appt.status)}`}>
+                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${getStatusBadgeVariant(appt.status)}`}>
                         {appt.status}
                       </span>
                       <span className="text-[11px] text-muted-foreground flex items-center gap-1">
@@ -147,7 +147,7 @@ export default function PatientCard({ patient }: { patient: Patient }) {
                         <p className="text-muted-foreground mt-0.5">{appt.notes}</p>
                       </div>
                     ) : (
-                      <p className="text-[10px] text-muted-foreground italic">No clinical notes recorded.</p>
+                      <p className="text-[11px] text-muted-foreground italic">No clinical notes recorded.</p>
                     )}
                   </div>
                 ))

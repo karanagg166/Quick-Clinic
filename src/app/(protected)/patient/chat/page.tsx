@@ -4,8 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/userStore";
-import { Button } from "@/components/ui/button";
-import { MessageCircle, AlertCircle, Stethoscope } from "lucide-react";
+import { MessageCircle, AlertCircle } from "lucide-react";
 import LoadingSpinner from "@/components/general/LoadingSpinner";
 import EmptyState from "@/components/general/EmptyState";
 import PageHeader from "@/components/general/PageHeader";

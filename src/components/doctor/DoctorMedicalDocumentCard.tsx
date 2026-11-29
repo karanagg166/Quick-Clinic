@@ -92,7 +92,7 @@ export function DoctorMedicalDocumentCard({
             </div>
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1">
-            <Badge variant="outline" className={`text-[10px] font-medium border ${getTypeBadgeVariant(document.type)}`}>
+            <Badge variant="outline" className={`text-[11px] font-medium border ${getTypeBadgeVariant(document.type)}`}>
               {document.type.replace(/_/g, " ")}
             </Badge>
           </div>

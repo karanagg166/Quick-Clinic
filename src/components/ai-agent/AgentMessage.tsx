@@ -2,14 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import {
-  AlertCircle,
-  ArrowUpRight,
-  Check,
-  Copy,
-  RefreshCw,
-  User,
-} from "lucide-react";
+import { AlertCircle, ArrowUpRight, Check, Copy, RefreshCw, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { AgentMessage as AgentMessageType, ApprovalStatus } from "@/lib/ai-agent/types";

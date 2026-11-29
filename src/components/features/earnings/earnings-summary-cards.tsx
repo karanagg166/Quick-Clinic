@@ -1,35 +1,20 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp, CalendarDays } from "lucide-react";
+import StatStrip from "@/components/general/StatStrip";
+import { formatRupees } from "@/lib/utils";
 
+/** Earnings for today, this week, this month and this year, as one ruled strip. */
 export default function EarningsSummaryCards({ summaryData, loadingSummary }: {
   summaryData: { today: number; week: number; month: number; year: number };
   loadingSummary: boolean;
 }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      {[
-        { label: "Today", value: summaryData.today, icon: <TrendingUp className="w-5 h-5 text-primary" /> },
-        { label: "This Week", value: summaryData.week, icon: <CalendarDays className="w-5 h-5 text-success" /> },
-        { label: "This Month", value: summaryData.month, icon: <CalendarDays className="w-5 h-5 text-info" /> },
-        { label: "This Year", value: summaryData.year, icon: <CalendarDays className="w-5 h-5 text-warning" /> },
-      ].map((stat, i) => (
-        <Card key={i} className="border">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              {stat.label}
-            </CardTitle>
-            {stat.icon}
-          </CardHeader>
-          <CardContent>
-            {loadingSummary ? (
-              <Skeleton className="h-8 w-24" />
-            ) : (
-              <div className="text-2xl font-bold">₹{stat.value.toLocaleString()}</div>
-            )}
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+    <StatStrip
+      loading={loadingSummary}
+      items={[
+        { label: "Today", value: formatRupees(summaryData.today) },
+        { label: "This Week", value: formatRupees(summaryData.week) },
+        { label: "This Month", value: formatRupees(summaryData.month) },
+        { label: "This Year", value: formatRupees(summaryData.year) },
+      ]}
+    />
   );
 }

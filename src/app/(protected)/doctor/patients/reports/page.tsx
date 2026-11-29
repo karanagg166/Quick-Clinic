@@ -12,28 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import Avatar from "@/components/general/Avatar";
-import {
-  FileText,
-  Printer,
-  ChevronLeft,
-  Search,
-  AlertTriangle,
-  HeartPulse,
-  Pill,
-  Calendar,
-  Clock,
-  User,
-  MapPin,
-  Phone,
-  Mail,
-  ShieldAlert,
-  CheckCircle2,
-  Share2,
-  Stethoscope,
-  Building2,
-  MessageSquare,
-  FileCheck2
-} from "lucide-react";
+import { FileText, Printer, ChevronLeft, Search, HeartPulse, Pill, Calendar, User, ShieldAlert, CheckCircle2, Stethoscope, Building2, MessageSquare, FileCheck2 } from "lucide-react";
 
 function DoctorPatientReportsContent() {
   const searchParams = useSearchParams();
@@ -250,7 +229,7 @@ function DoctorPatientReportsContent() {
                           )}
                         </div>
                         <p className="text-[11px] text-muted-foreground truncate">{p.email}</p>
-                        <p className="text-[10px] text-muted-foreground">
+                        <p className="text-[11px] text-muted-foreground">
                           {p.gender || "Patient"} • {p.age || "--"} yrs • {p.appointments?.length || 0} visits
                         </p>
                       </div>
@@ -284,7 +263,7 @@ function DoctorPatientReportsContent() {
                     <span className="font-extrabold text-xl tracking-tight text-foreground">
                       Quick-Clinic
                     </span>
-                    <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider ml-1">
+                    <Badge variant="outline" className="text-[11px] uppercase font-bold tracking-wider ml-1">
                       Official Medical Report
                     </Badge>
                   </div>
@@ -298,7 +277,7 @@ function DoctorPatientReportsContent() {
                     Attending: Dr. {user?.name || "Practitioner"}
                   </p>
                   <p>Report Date: {new Date().toLocaleDateString("en-US", { dateStyle: "long" })}</p>
-                  <p className="text-[10px] text-muted-foreground">REF: QC-REP-{selectedPatient.id.slice(-6).toUpperCase()}</p>
+                  <p className="text-[11px] text-muted-foreground">REF: QC-REP-{selectedPatient.id.slice(-6).toUpperCase()}</p>
                 </div>
               </div>
 
@@ -306,7 +285,7 @@ function DoctorPatientReportsContent() {
                 {/* Patient Profile Demographics */}
                 <div className="p-4 rounded-xl bg-muted/40 border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Patient Full Name
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -315,7 +294,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Age / Gender
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -324,7 +303,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Contact Phone / Email
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block truncate">
@@ -336,7 +315,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[10px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
                       Location / Address
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block">
@@ -356,7 +335,7 @@ function DoctorPatientReportsContent() {
                       <p className="text-xs text-danger mt-1 font-semibold">
                         {allergiesStr}
                       </p>
-                      <p className="text-[10px] text-danger mt-0.5">
+                      <p className="text-[11px] text-danger mt-0.5">
                         Verify allergy interactions before prescribing or administering medication.
                       </p>
                     </div>
@@ -418,7 +397,7 @@ function DoctorPatientReportsContent() {
                                 {appt.slot?.date || new Date(appt.bookedAt).toLocaleDateString()}
                               </td>
                               <td className="p-2.5">
-                                <span className={`px-2 py-0.5 rounded-full font-semibold text-[10px] ${getStatusColor(appt.status)}`}>
+                                <span className={`px-2 py-0.5 rounded-full font-semibold text-[11px] ${getStatusColor(appt.status)}`}>
                                   {appt.status}
                                 </span>
                               </td>
@@ -447,7 +426,7 @@ function DoctorPatientReportsContent() {
                   <p className="text-xs text-muted-foreground leading-relaxed">
                     Patient has been evaluated per standard clinic protocol. Ongoing adherence to prescribed treatments and routine follow-ups are advised. Contact clinic immediately in case of acute flare-ups.
                   </p>
-                  <div className="pt-4 flex items-center justify-between text-muted-foreground text-[10px] border-t mt-3">
+                  <div className="pt-4 flex items-center justify-between text-muted-foreground text-[11px] border-t mt-3">
                     <span>Generated by Quick-Clinic Healthcare EMR</span>
                     <span className="font-semibold text-foreground">Doctor Signature: __________________</span>
                   </div>

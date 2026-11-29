@@ -6,31 +6,14 @@ import { useSearchParams } from "next/navigation";
 import { useUserStore } from "@/store/userStore";
 import type { DoctorAppointment } from "@/types/doctor";
 import { showToast } from "@/lib/toast";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import StatusBadge from "@/components/general/StatusBadge";
-import {
-  Clock,
-  ChevronLeft,
-  Search,
-  RotateCcw,
-  Calendar,
-  CheckCircle2,
-  UserX,
-  XCircle,
-  MessageSquare,
-  FileText,
-  CreditCard,
-  MapPin,
-  User,
-  ArrowRight,
-  Filter,
-  History as HistoryIcon
-} from "lucide-react";
+import { Clock, ChevronLeft, Search, RotateCcw, Calendar, CheckCircle2, UserX, XCircle, MessageSquare, FileText, MapPin, User, History as HistoryIcon } from "lucide-react";
 
 function DoctorPatientHistoryLogsContent() {
   const searchParams = useSearchParams();
@@ -340,7 +323,7 @@ function DoctorPatientHistoryLogsContent() {
                             {log.patientName}
                           </h3>
                           <StatusBadge status={log.status} />
-                          <Badge variant="outline" className="text-[10px] font-normal">
+                          <Badge variant="outline" className="text-[11px] font-normal">
                             {log.paymentMethod === "ONLINE" ? "Online Paid" : "Pay at Clinic"}
                           </Badge>
                         </div>

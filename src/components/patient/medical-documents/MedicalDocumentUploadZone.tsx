@@ -221,7 +221,7 @@ export function MedicalDocumentUploadZone({
                   </div>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-bold text-danger border-danger-line"
+                    className="text-[11px] font-bold text-danger border-danger-line"
                   >
                     PDF
                   </Badge>

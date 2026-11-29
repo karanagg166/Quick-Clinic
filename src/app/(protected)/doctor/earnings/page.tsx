@@ -12,6 +12,7 @@ import EarningsChart from "@/components/doctor/EarningsChart";
 import EmptyState from "@/components/general/EmptyState";
 import { Wallet, CreditCard, ArrowDownCircle } from "lucide-react";
 import EnhancedSkeleton from "@/components/general/EnhancedSkeleton";
+import { formatRupees } from "@/lib/utils";
 import EarningsSummaryCards from "@/components/features/earnings/earnings-summary-cards";
 import PayoutHistory, { type Withdrawal } from "@/components/features/earnings/payout-history";
 import WithdrawalForm from "@/components/features/earnings/withdrawal-form";
@@ -322,7 +323,7 @@ export default function DoctorEarnings() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <p className="text-3xl sm:text-4xl font-bold text-success">
-                  ₹{balance !== null ? balance.toFixed(2) : '0.00'}
+                  {formatRupees(balance)}
                 </p>
                 <p className="text-sm text-muted-foreground mt-1">
                   Available for withdrawal
