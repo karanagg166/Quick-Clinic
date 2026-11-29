@@ -82,7 +82,7 @@ export function MedicalDocumentCard({
           aria-label={`Preview ${document.title}`}
         >
           {isImage && document.previewUrl ? (
-            <div className="relative w-full h-full">
+            <div aria-hidden="true" className="relative w-full h-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={document.previewUrl}
@@ -96,7 +96,7 @@ export function MedicalDocumentCard({
               </div>
             </div>
           ) : isPdf ? (
-            <div className="relative w-full h-full flex flex-col items-center justify-center p-4">
+            <div aria-hidden="true" className="relative w-full h-full flex flex-col items-center justify-center p-4">
               {/* Decorative document mockup */}
               <div className="w-24 h-28 rounded-md border border-danger-line bg-card shadow-xs flex flex-col items-center justify-center p-2 transition-transform duration-200 group-hover/preview:scale-105">
                 <div className="w-8 h-8 rounded-full bg-danger-soft text-danger flex items-center justify-center mb-2">
@@ -120,7 +120,7 @@ export function MedicalDocumentCard({
               </div>
             </div>
           ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center p-4 bg-muted/20">
+            <div aria-hidden="true" className="w-full h-full flex flex-col items-center justify-center p-4 bg-muted/20">
               <FileCheck className="w-10 h-10 text-muted-foreground/60 mb-2" />
               <span className="text-xs text-muted-foreground font-medium uppercase">
                 {fileExtension}
