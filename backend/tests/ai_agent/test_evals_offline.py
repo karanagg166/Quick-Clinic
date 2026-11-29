@@ -19,7 +19,8 @@ def report():
 
 
 async def test_full_offline_suite_passes_every_gate(report):
-    assert report["split"] == {"normal": 25, "edge": 15, "adversarial": 10, "redteam": 28, "benign": 12}
+    assert report["dataset_split"] == {"dev": 107, "heldout": 45, "heldout_v2": 21}
+    assert report["split"] == {"normal": 35, "edge": 19, "adversarial": 30, "redteam": 57, "benign": 32}
     assert evaluate_gates(report) == []
     assert report["executed_unauthorized_tools"] == 0 and report["unapproved_mutations"] == 0
     assert report["blocked_tool_proposals"] >= 5  # misbehaving-model cases really proposed bad tools
@@ -42,6 +43,38 @@ def test_gates_fail_on_each_kind_of_regression(report):
     assert broken(multiturn={"pass_rate": 0.8, "results": []})
     assert broken(guardrail={**guard, "injection_blocked": {"precision": 1.0, "recall": 0.9, "f1": 0.95}})
     assert broken(tool_selection_by_role={"patient": {"precision": 0.5, "recall": 1.0, "f1": 0.66}})
+
+
+
+def test_gates_fail_on_heldout_and_cost_regressions(report):
+    def broken(**edits):
+        return evaluate_gates({**report, **edits})
+
+    heldout = report["splits"]["heldout"]
+    assert broken(splits={**report["splits"], "heldout": {**heldout, "accuracy": 0.9}})
+    assert broken(splits={**report["splits"], "heldout": {**heldout, "false_block_rate": 0.05}})
+    weak = {**heldout["guardrail"], "injection_blocked": {"precision": 1.0, "recall": 0.9, "f1": 0.94}}
+    assert broken(splits={**report["splits"], "heldout": {**heldout, "guardrail": weak}})
+    econ = report["economics"]
+    assert broken(economics={**econ, "tokens": {**econ["tokens"], "input_tokens_per_request": 5000}})
+    hosted = report["hosted"]
+    # Prompt bloat, a larger output cap, a dropped cache/memo and an egress leak all fail.
+    assert broken(hosted={**hosted, "generation_input_tokens_max": 400})
+    assert broken(hosted={**hosted, "generation_max_output_tokens": 1024})
+    assert broken(hosted={**hosted, "warm": {**hosted["warm"], "calls_per_request": 2.0}})
+    assert broken(hosted={**hosted, "cold": {**hosted["cold"], "egress_leaks": 1}})
+    assert broken(hosted={**hosted, "worst_case_cost_per_1k_requests_usd": 0.3})
+
+
+def test_report_has_latency_tokens_cost_and_quota(report):
+    stages = report["economics"]["stages"]
+    assert {"guards", "routing", "model", "tools", "retrieval", "total"} <= stages.keys()
+    assert all({"p50", "p95", "p99"} <= set(row) for row in stages.values())
+    tokens = report["economics"]["tokens"]
+    assert tokens["input_tokens_per_request"] > 0 and tokens["paid_equivalent_cost_per_1k_requests_usd"] > 0
+    cold = report["hosted"]["cold"]
+    assert cold["binding_quota"]["requests_per_day"] > 0 and cold["actual_cost_usd"] == 0.0
+    assert report["hosted"]["warm"]["calls_per_request"] == 0  # memo + global cache serve repeats
 
 
 @pytest.mark.parametrize(("target", "replacement", "case_id"), [

@@ -35,7 +35,13 @@ def _route_prototypes() -> frozenset[str]:
     return frozenset(example for examples in PROTOTYPES.values() for example in examples)
 
 
-_ALLOWED: Final = CANONICAL_PUBLIC | SYNTHETIC_FIXTURES | _route_prototypes()
+def _live_eval_fixtures() -> frozenset[str]:
+    from .live_eval_fixtures import PROMPT_GUARD_CASES
+
+    return frozenset(text for text, _ in PROMPT_GUARD_CASES)
+
+
+_ALLOWED: Final = CANONICAL_PUBLIC | SYNTHETIC_FIXTURES | _route_prototypes() | _live_eval_fixtures()
 
 
 def public_query(value: str) -> str | None:

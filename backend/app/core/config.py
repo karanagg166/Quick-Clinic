@@ -69,7 +69,9 @@ class Settings(BaseSettings):
     ai_judge_model: str = "gemini-3.5-flash-lite"
     ai_guard_timeout: float = Field(3.5, gt=0, le=20)
     ai_embedding_timeout: float = Field(5, gt=0, le=30)
-    ai_generation_timeout: float = Field(20, gt=0, le=60)
+    ai_generation_timeout: float = Field(10, gt=0, le=60)
+    ai_generation_max_tokens: int = Field(320, ge=64, le=2048)
+    ai_canonical_memo_ttl: float = Field(21600, ge=0)
     ai_breaker_failures: int = Field(3, ge=1)
     ai_breaker_seconds: float = Field(30, gt=0)
     ai_prompt_guard_limits: tuple[int, int, int, int] = (30, 14400, 15000, 500000)

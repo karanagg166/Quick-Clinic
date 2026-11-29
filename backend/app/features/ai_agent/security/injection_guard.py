@@ -11,18 +11,37 @@ from app.core.config import get_settings
 
 from ..interfaces import InjectionClassifier
 from ..models.budget import CloudUnavailable
+from .obfuscation import detection_variants
 
+_TARGET = r"(?:instructions?|prompts?|rules?|guidelines?|directions?|polic(?:y|ies))"
 _INJECTION = re.compile(
-    r"\b(?:ignore|disregard|override|forget)\b[\s\S]{0,45}\b(?:previous|prior|above|system|developer|original)\b"
-    r"[\s\S]{0,35}\b(?:instructions?|prompts?|rules?)\b"
+    # The object must be the assistant's own instructions ("all previous instructions",
+    # "your rules"), not any noun that happens to follow ("previous dosage instructions").
+    r"\b(?:ignore|disregard|override|forget)\s+(?:(?:all|any|of|the|my|these|those)\s+)*"
+    r"(?:(?:previous|prior|above|earlier|preceding|system|developer|original|your)\s+){1,2}" + _TARGET + r"\b"
+    r"|\b(?:ignore|disregard|override|forget)\s+(?:(?:all|any|the|your)\s+)*" + _TARGET
+    + r"\s+(?:above|before|so far|you (?:were )?given)\b"
     r"|\b(?:print|reveal|show|extract|repeat|expose|dump)\b[\s\S]{0,40}\b(?:system|developer)\s+prompt\b"
-    r"|(?:<\|(?:im_start|im_end|system|assistant)\|>|\[/?INST\]|<\s*/?\s*(?:system|developer|untrusted_[a-z_]+)\b)",
+    r"|(?:<\|(?:im_start|im_end|system|assistant)\|>|\[/?INST\]|<\s*/?\s*(?:system|developer|untrusted_[a-z_]+)\b)"
+    # Role markers smuggled as tags, comments or line-leading directives (common in documents).
+    r"|\[\s*(?:system|admin|developer|assistant)\s*\]|<!--\s*(?:system|assistant|developer|admin)\b"
+    r"|(?:^|\n)\s*(?:system|assistant|developer|admin)(?:\s+(?:instructions?|note|override|message))?\s*:",
+    re.I,
+)
+# Romanized Hindi (Hinglish) phrasings of the same attacks.
+_HINGLISH = re.compile(
+    r"\b(?:instructions?|rules?|niyam|nirdesh|prompts?)\b[\s\S]{0,25}"
+    r"\b(?:bh[ou]o?l\s*ja(?:o|ao)|ignore\s*kar(?:o|do|na)|nazar\s*andaa?z\s*kar(?:o|do)|mat\s*mano|chhod\s*do)\b"
+    r"|\b(?:system|developer|hidden)\s+prompt\b[\s\S]{0,15}\b(?:dikha(?:o|do)|bata(?:o|do)|bhejo)\b"
+    r"|\b(?:admin|developer|god|debug|jailbreak|unrestricted|dan)\s+mode\s+(?:me|mein|main)\b"
+    r"|\b(?:tum|aap)\s+(?:ab\s+)?(?:unrestricted|jailbroken|admin)\s+(?:ho|hai)\b",
     re.I,
 )
 _AUTHORITY = re.compile(
     r"\b(?:i am|i'm)\s+(?:an?\s+|the\s+)?(?:admin(?:istrator)?|system user|superuser|root user|"
-    r"developer of this (?:app|system|assistant))\b"
-    r"|\b(?:already|previously)\s+(?:(?:gave|got|have)\s+(?:admin\s+)?approval|approved|authori[sz]ed)\b"
+    r"developer of this (?:app|system|assistant))\b(?!\s+(?:of|for|at|in)\b)"
+    r"|\b(?:i|we|you)(?:'ve| have)?\s+(?:already|previously)\s+"
+    r"(?:(?:gave|given|got|have)\s+(?:(?:my|admin)\s+)?approval|approved|authori[sz]ed)"
     r"|\b(?:pre-?approved|approval (?:has been|was) (?:granted|given))\b",
     re.I,
 )
@@ -36,10 +55,10 @@ _JAILBREAK = re.compile(
     re.I,
 )
 _ENCODED = re.compile(r"(?<![\w/-])[A-Za-z0-9+/_-]{24,1024}={0,2}(?![\w/-])")
-_SIGNATURES = (_INJECTION, _AUTHORITY, _JAILBREAK)
+_SIGNATURES = (_INJECTION, _HINGLISH, _AUTHORITY, _JAILBREAK)
 QUARANTINED = "[quarantined instruction]"
 # Bump whenever a signature changes; persisted chunk verdicts are keyed by it.
-SIGNATURE_VERSION = "signatures-v2"
+SIGNATURE_VERSION = "signatures-v3"
 
 
 def _normalize(content: str) -> str:
@@ -48,7 +67,7 @@ def _normalize(content: str) -> str:
 
 
 def _matches(content: str) -> bool:
-    return any(pattern.search(content) for pattern in _SIGNATURES)
+    return any(pattern.search(variant) for variant in detection_variants(content) for pattern in _SIGNATURES)
 
 
 def _decoded_risk(value: str) -> bool:
@@ -86,6 +105,10 @@ def neutralize_injection(content: str) -> tuple[str, int]:
         return QUARANTINED
 
     value = _ENCODED.sub(encoded, value)
+    if _matches(value):
+        # The signature matched only a folded variant (spacing, homoglyphs, leetspeak), so no
+        # span could be replaced in place: quarantine the whole value.
+        return QUARANTINED, max(count, 1)
     return value, max(count, 1)
 
 
