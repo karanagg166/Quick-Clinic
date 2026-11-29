@@ -152,7 +152,8 @@ async def test_download_provider_errors_do_not_disclose_body_or_follow_redirects
         await object_storage.download_object(configured.supabase_document_bucket, "a")
     assert error.value.status_code == expected
     assert configured.supabase_secret_key not in str(error.value.detail)
-    assert len(calls) == 1
+    # Idempotent reads retry transient provider throttling (429) only; nothing else repeats.
+    assert len(calls) == (3 if status == 429 else 1)
 
 
 @pytest.mark.parametrize("length", ["10000000", "-1", "invalid"])

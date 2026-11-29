@@ -3,6 +3,7 @@
 from fastapi import HTTPException
 from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
+from app.core import authz
 from app.core.clock import today_clinic
 from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import new_id, tables, utcnow
@@ -19,24 +20,11 @@ async def get_patient_record(db: AsyncConnection, patient_id: str):
 
 
 async def authorize_patient_access(db: AsyncConnection, patient: dict, user: dict, allow_doctor=False):
-    if user["role"] == "ADMIN" or (user["role"] == "PATIENT" and patient["userId"] == user["id"]):
+    """``patient#manage`` (self or admin) or, for clinical reads, ``patient#read_record``."""
+    permission = "read_record" if allow_doctor else "manage"
+    seeds = [("patient", patient["id"], "self", [authz.user(patient["userId"])])]
+    if await authz.allowed(db, user, permission, "patient", patient["id"], seeds=seeds):
         return
-    if allow_doctor and user["role"] == "DOCTOR":
-        doctor, appointment = (tables["Doctor"], tables["Appointment"])
-        allowed = (
-            await db.execute(
-                select(appointment.c.id)
-                .select_from(appointment.join(doctor, appointment.c.doctorId == doctor.c.id))
-                .where(
-                    doctor.c.userId == user["id"],
-                    appointment.c.patientId == patient["id"],
-                    appointment.c.status.in_(["CONFIRMED", "COMPLETED"]),
-                )
-                .limit(1)
-            )
-        ).first()
-        if allowed:
-            return
     raise HTTPException(403, "Forbidden")
 
 

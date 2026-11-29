@@ -7,6 +7,8 @@ from datetime import datetime, timedelta
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy import delete, func, insert, or_, select, update
+from app.core import authz
+from app.core.authz import user as user_subject
 from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import new_id, tables
 from .schemas import DocumentFilters, DocumentRename, DocumentType, DocumentUpload
@@ -43,9 +45,17 @@ async def record_access(database, actor, target_id, action):
     )
 
 
-async def require_doctor_record_access(database, actor, patient_id):
+async def require_doctor_record_access(database, actor, patient_id, *, evidence=False):
+    """Doctor reads of a patient's record need ``patient#treating_doctor`` (ReBAC).
+
+    With ``evidence=True`` the most recent qualifying appointment is returned.
+    """
     if actor["role"] != "DOCTOR":
         raise HTTPException(403, "Doctor access required")
+    if not await authz.allowed(database, actor, "treating_doctor", "patient", patient_id):
+        raise HTTPException(403, "An eligible confirmed or completed appointment is required")
+    if not evidence:
+        return None
     doctors = tables["Doctor"]
     query = (
         select(appointments)
@@ -59,7 +69,7 @@ async def require_doctor_record_access(database, actor, patient_id):
     appointment = (
         (await database.execute(query.order_by(appointments.c.bookedAt.desc()).limit(1))).mappings().first()
     )
-    if not appointment:
+    if not appointment:  # revoked between the check and this read
         raise HTTPException(403, "An eligible confirmed or completed appointment is required")
     return appointment
 
@@ -195,15 +205,15 @@ async def upload_patient_document(
 async def get_owned_document(database, actor, document_id):
     patient = await get_patient_owner(database, actor)
     document = (
-        (
-            await database.execute(
-                select(documents).where(documents.c.id == document_id, documents.c.patientId == patient["id"])
-            )
-        )
-        .mappings()
-        .first()
+        (await database.execute(select(documents).where(documents.c.id == document_id))).mappings().first()
     )
-    if not document:
+    # Rows already loaded are shared with the engine; the decision is still ReBAC.
+    seeds = [("patient", patient["id"], "self", [user_subject(patient["userId"])])]
+    if document is not None:
+        seeds.append(("medical_document", document_id, "owner", [authz.SubjectRef("patient", document["patientId"])]))
+    if document is None or not await authz.allowed(
+        database, actor, "manage", "medical_document", document_id, seeds=seeds
+    ):
         raise HTTPException(404, "Document not found")
     return document
 
@@ -266,23 +276,19 @@ async def download_patient_file(database, actor, document, action):
 async def list_accessible_patients(database, actor):
     if actor["role"] != "DOCTOR":
         raise HTTPException(403, "Doctor access required")
-    doctors = tables["Doctor"]
+    patient_ids = await authz.lookup_resources(database, actor, "treating_doctor", "patient")
+    if not patient_ids:
+        return []
     query = (
         select(patients.c.id, users.c.name, users.c.age, users.c.gender, users.c.profileImageUrl)
         .join(users, users.c.id == patients.c.userId)
-        .where(
-            patients.c.id.in_(
-                select(appointments.c.patientId)
-                .join(doctors, doctors.c.id == appointments.c.doctorId)
-                .where(doctors.c.userId == actor["id"], appointments.c.status.in_(["CONFIRMED", "COMPLETED"]))
-            )
-        )
+        .where(patients.c.id.in_(patient_ids))
     )
     return [dict(row, relationship="CONFIRMED") for row in (await database.execute(query)).mappings()]
 
 
 async def list_doctor_documents(database, actor, patient_id, filters):
-    appointment = await require_doctor_record_access(database, actor, patient_id)
+    appointment = await require_doctor_record_access(database, actor, patient_id, evidence=True)
     summary = (
         (
             await database.execute(
