@@ -1,30 +1,24 @@
-
-"use client";
-
-import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 
 export default function UnauthorizedPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-6 py-12">
-      <Card className="w-full max-w-md text-center border">
-        <CardHeader>
-          <Badge variant="destructive" className="mx-auto mb-2">Access Denied</Badge>
-          <CardTitle className="text-3xl font-semibold">Error 403: Unauthorized</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <p className="text-muted-foreground">
-            You do not have permission to view this page. If you believe this is an error, try signing in again or reach out to support.
-          </p>
-          <Button asChild className="w-full">
-            <Link href="/">
-              Go back home
-            </Link>
-          </Button>
-        </CardContent>
-      </Card>
+    <div className="mx-auto flex max-w-2xl flex-col justify-center px-4 py-16 sm:px-6">
+      <ShieldAlert className="size-8 text-muted-foreground" aria-hidden="true" />
+      <h1 className="mt-4 text-3xl text-foreground sm:text-4xl">This page is for a different account type.</h1>
+      <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
+        You are signed in, but your role does not have access here (Error 403). If you have a patient and a doctor account,
+        sign out and sign in with the other one.
+      </p>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Button asChild size="lg">
+          <Link href="/">Go back home</Link>
+        </Button>
+        <Button asChild size="lg" variant="outline">
+          <Link href="/auth/login">Sign in again</Link>
+        </Button>
+      </div>
     </div>
   );
 }
