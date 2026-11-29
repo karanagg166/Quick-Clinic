@@ -96,7 +96,13 @@ async def request_guards(request: Request, call_next):
             return JSONResponse(
                 {"error": "Too many requests"}, status_code=429, headers={"Retry-After": "60"}
             )
-    response = await call_next(request)
+    from app.core.authz import begin_request_scope, end_request_scope
+
+    scope = begin_request_scope()  # one memoized authorization context per request
+    try:
+        response = await call_next(request)
+    finally:
+        end_request_scope(scope)
     response.headers["X-Request-ID"] = request_id
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")

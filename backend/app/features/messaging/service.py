@@ -5,6 +5,7 @@ from fastapi import HTTPException
 from sqlalchemy import func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
+from app.core import authz
 from app.infrastructure.database import new_id, tables, utcnow
 from app.core.security import issue_token, SOCKET_AUDIENCE
 from app.core.config import get_settings
@@ -21,13 +22,11 @@ async def checked_relation(db, relation_id, user, lock=False):
     row = (await db.execute(stmt)).mappings().first()
     if not row:
         raise HTTPException(404, "Relation not found")
-    if user["role"] != "ADMIN" and (
-        not (
-            user["role"] == "DOCTOR"
-            and row["doctorsUserId"] == user["id"]
-            or (user["role"] == "PATIENT" and row["patientsUserId"] == user["id"])
-        )
-    ):
+    seeds = [
+        ("chat_room", relation_id, "doctor", [authz.user(row["doctorsUserId"])]),
+        ("chat_room", relation_id, "patient", [authz.user(row["patientsUserId"])]),
+    ]
+    if not await authz.allowed(db, user, "participate", "chat_room", relation_id, seeds=seeds):
         raise HTTPException(403, "Forbidden")
     return dict(row)
 

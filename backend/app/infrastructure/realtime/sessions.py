@@ -24,7 +24,7 @@ async def authenticate(db, token, relation_id=None, claimed_id=None):
     row = (await db.execute(select(users).where(users.c.id == claims["id"]))).mappings().first()
     if not row or not row["isActive"] or row["role"] != claims["role"]:
         raise HTTPException(401, "Account inactive or identity changed")
-    user = {key: row[key] for key in ("id", "name", "role", "email")}
+    user = {key: row[key] for key in ("id", "name", "role", "email", "isActive")}
     if relation_id:
         await checked_relation(db, relation_id, user)
     return {"user": user, "relationId": relation_id, "token": token, "exp": claims["exp"]}
