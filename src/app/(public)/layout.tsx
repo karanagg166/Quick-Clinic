@@ -1,4 +1,5 @@
 import Footer from "@/components/general/Footer";
+import PublicHeader from "@/components/general/PublicHeader";
 
 export default function PublicLayout({
     children,
@@ -6,8 +7,9 @@ export default function PublicLayout({
     children: React.ReactNode;
 }>) {
     return (
-        <div className="flex flex-col min-h-screen">
-            <main className="flex-grow">
+        <div className="flex min-h-screen flex-col bg-background">
+            <PublicHeader />
+            <main id="main" className="flex-grow">
                 {children}
             </main>
             <Footer />

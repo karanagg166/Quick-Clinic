@@ -47,7 +47,7 @@ export default function TestUseRefPage() {
         </button>
         <button
           onClick={clearInput}
-          className="bg-foreground text-white px-4 py-2 rounded"
+          className="bg-foreground text-background px-4 py-2 rounded"
         >
           Clear & Focus
         </button>

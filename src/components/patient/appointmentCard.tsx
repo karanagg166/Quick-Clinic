@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PatientAppointment } from "@/types/patient";
 import Link from "next/link";
+import { doctorDisplayName, formatRupees } from '@/lib/utils';
 import StatusBadge from "@/components/general/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useUserStore } from "@/store/userStore";
@@ -54,7 +55,7 @@ export default function AppointmentCard({
 
     if (!patientId || cancelling) return;
 
-    if (!confirm('Are you sure you want to cancel this appointment? If you paid online, a refund will be processed.')) {
+    if (!confirm('Cancel this appointment? If you paid online, the fee is refunded to the same payment method.')) {
       return;
     }
 
@@ -77,8 +78,8 @@ export default function AppointmentCard({
       
       showToast.success(
         data.refundProcessed 
-          ? 'Appointment cancelled successfully. Refund will be processed to your original payment method.'
-          : 'Appointment cancelled successfully'
+          ? 'Appointment cancelled. Your refund is on its way to the original payment method.'
+          : 'Appointment cancelled.'
       );
 
       // Call callback to refresh appointments list
@@ -94,61 +95,46 @@ export default function AppointmentCard({
     }
   };
 
+  const details: Array<[string, string]> = [
+    ['Date', dateText],
+    ['Time', timeText],
+    ...(appointment.city ? ([['City', appointment.city]] as Array<[string, string]>) : []),
+    ['Fee', formatRupees(appointment.fees)],
+  ];
+
   return (
-    <div className="p-5 bg-card rounded-xl shadow border hover:shadow-lg transition">
-      <Link href={`/patient/appointments/${appointment.id}`} className="block">
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <p className="text-sm text-muted-foreground">Appointment</p>
-            <h2 className="text-lg font-semibold text-foreground hover:text-primary transition">
-              Dr. {appointment.doctorName}
-            </h2>
-            <p className="text-sm text-muted-foreground">{appointment.specialty}</p>
+    <article className="rounded-xl border bg-card p-5 transition-[border-color] duration-150 hover:border-input">
+      <Link href={`/patient/appointments/${appointment.id}`} className="group block rounded-md">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-semibold text-foreground underline-offset-4 group-hover:underline">
+              {doctorDisplayName(appointment.doctorName)}
+            </h3>
+            <p className="mt-0.5 text-sm text-muted-foreground">{appointment.specialty}</p>
           </div>
-          <StatusBadge 
-            status={appointment.status.toLowerCase()} 
-            showIcon={true}
-          />
+          <StatusBadge status={appointment.status.toLowerCase()} showIcon={true} />
         </div>
 
-        <div className="flex flex-wrap gap-4 text-sm text-foreground mb-4">
-          <div>
-            <p className="text-xs text-muted-foreground">Date</p>
-            <p className="font-medium">{dateText}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Time</p>
-            <p className="font-medium">{timeText}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">City</p>
-            <p className="font-medium">{appointment.city}</p>
-          </div>
-          <div>
-            <p className="text-xs text-muted-foreground">Fees</p>
-            <p className="font-medium">₹{appointment.fees}</p>
-          </div>
-        </div>
+        <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:flex sm:flex-wrap">
+          {details.map(([label, value]) => (
+            <div key={label}>
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="mt-0.5 font-medium tabular-nums text-foreground">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </Link>
 
-      {/* Action buttons */}
-      <div className="pt-3 border-t flex flex-col sm:flex-row gap-2">
-        <Link href={`/patient/appointments/${appointment.id}`} className="flex-1">
-          <Button variant="outline" className="w-full text-xs sm:text-sm">
-            View Details
-          </Button>
-        </Link>
+      <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
+        <Button asChild variant="outline" size="sm">
+          <Link href={`/patient/appointments/${appointment.id}`}>View Details</Link>
+        </Button>
         {canCancel && (
-          <Button
-            onClick={handleCancel}
-            disabled={cancelling}
-            variant="destructive"
-            className="flex-1 text-xs sm:text-sm"
-          >
+          <Button onClick={handleCancel} disabled={cancelling} variant="destructive-outline" size="sm">
             {cancelling ? 'Cancelling...' : 'Cancel Appointment'}
           </Button>
         )}
       </div>
-    </div>
+    </article>
   );
 }
