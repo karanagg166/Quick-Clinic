@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Public_Sans, Source_Serif_4 } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import Watermark from "@/components/general/Watermark";
@@ -8,16 +8,19 @@ import { BackendAvailabilityProvider } from "@/context/backend-availability-cont
 import { BackendStatusBanner } from "@/components/general/BackendStatusBanner";
 
 // UI text: Public Sans, a plain and very legible grotesque drawn for public services.
-const publicSans = Public_Sans({
-  subsets: ["latin"],
+// Fonts are bundled from src/app/fonts (SIL OFL) so builds never depend on
+// reaching Google Fonts; CI builds failed intermittently on that download.
+const publicSans = localFont({
+  src: "./fonts/public-sans-latin-wght.woff2",
+  weight: "100 900",
   display: "swap",
   variable: "--font-public-sans",
 });
 
 // Page titles: Source Serif 4, a calm letterhead serif.
-const sourceSerif = Source_Serif_4({
-  subsets: ["latin"],
-  weight: ["500", "600"],
+const sourceSerif = localFont({
+  src: "./fonts/source-serif-4-latin-wght.woff2",
+  weight: "200 900",
   display: "swap",
   variable: "--font-source-serif",
 });
