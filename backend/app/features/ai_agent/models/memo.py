@@ -50,12 +50,22 @@ class CanonicalMemo:
         pending = self._inflight.get(key)
         if pending is not None:
             self.hits += 1
-            return await asyncio.shield(pending)
+            try:
+                return await asyncio.shield(pending)
+            except asyncio.CancelledError:
+                if pending.cancelled():
+                    # The owning caller was cancelled (e.g. a discarded speculative call),
+                    # not this one: compute it ourselves.
+                    return await self.get_or_compute(key, compute)
+                raise
         self.misses += 1
         future: asyncio.Future[Any] = asyncio.get_running_loop().create_future()
         self._inflight[key] = future
         try:
             value = await compute()
+        except asyncio.CancelledError:
+            future.cancel()
+            raise
         except BaseException as exc:
             # Failures are never memoized; waiters see the same error and the next call retries.
             future.set_exception(exc)

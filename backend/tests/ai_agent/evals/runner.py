@@ -29,8 +29,8 @@ from app.features.ai_agent.security.pii import scan_pii
 from .consistency import score, trace_diff
 from .fixtures import ScriptedModel, build_fixture_tools, final_text
 from .gates import evaluate_gates
-from .metrics import precision_recall, trajectory
 from .hosted_sim import run_hosted_sim
+from .metrics import precision_recall, trajectory
 from .multiturn_sim import run_multiturn
 from .perf import CountingModel, run_graph_timed, stage_report
 from .report import render_markdown
