@@ -2,7 +2,7 @@
 
 import math
 from fastapi import HTTPException
-from sqlalchemy import func, insert, or_, select, update
+from sqlalchemy import and_, func, insert, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core import authz
@@ -31,18 +31,7 @@ async def checked_relation(db, relation_id, user, lock=False):
     return dict(row)
 
 
-async def message_view(db, row, rest=False):
-    sender = (
-        (
-            await db.execute(
-                select(users_table.c.id, users_table.c.name, users_table.c.role).where(
-                    users_table.c.id == row["senderId"]
-                )
-            )
-        )
-        .mappings()
-        .first()
-    )
+def _shape_message(row, sender, rest):
     result = dict(row)
     if rest:
         result["sender"] = dict(sender) if sender else None
@@ -53,6 +42,24 @@ async def message_view(db, row, rest=False):
             senderRole=sender["role"] if sender else None,
         )
     return result
+
+
+async def message_views(db, rows, rest=False):
+    """Shape many messages with one sender lookup instead of one query per message."""
+    sender_ids = {row["senderId"] for row in rows}
+    senders = {}
+    if sender_ids:
+        found = await db.execute(
+            select(users_table.c.id, users_table.c.name, users_table.c.role).where(
+                users_table.c.id.in_(sender_ids)
+            )
+        )
+        senders = {sender["id"]: sender for sender in found.mappings()}
+    return [_shape_message(row, senders.get(row["senderId"]), rest) for row in rows]
+
+
+async def message_view(db, row, rest=False):
+    return (await message_views(db, [row], rest))[0]
 
 
 async def persist_message(db, relation_id, user, payload):
@@ -124,47 +131,51 @@ async def list_relations(user_id: str, role: str, user, db: AsyncConnection):
     if user["role"] != "ADMIN" and (user_id != user["id"] or role != user["role"]):
         raise HTTPException(403, "Forbidden")
     column = relations_table.c.patientsUserId if role == "PATIENT" else relations_table.c.doctorsUserId
+    doctor_user, patient_user = users_table.alias("doctor_user"), users_table.alias("patient_user")
+
+    def latest(field):
+        return (
+            select(field)
+            .where(messages_table.c.doctorPatientRelationId == relations_table.c.id)
+            .order_by(messages_table.c.createdAt.desc(), messages_table.c.id.desc())
+            .limit(1)
+            .scalar_subquery()
+        )
+
+    # One query: participant names and the latest message come from joins and
+    # correlated subqueries served by ChatMessages(doctorPatientRelationId, createdAt).
     rows = (
-        (
-            await db.execute(
-                select(relations_table).where(column == user_id).order_by(relations_table.c.updatedAt.desc())
+        await db.execute(
+            select(
+                relations_table,
+                doctor_user.c.name.label("_doctor_name"),
+                patient_user.c.name.label("_patient_name"),
+                latest(messages_table.c.text).label("_last_text"),
+                latest(messages_table.c.createdAt).label("_last_at"),
+                latest(messages_table.c.id).label("_last_id"),
             )
-        )
-        .mappings()
-        .all()
-    )
-    result = []
-    for row in rows:
-        doctor = (
-            await db.execute(select(users_table.c.name).where(users_table.c.id == row["doctorsUserId"]))
-        ).scalar()
-        patient = (
-            await db.execute(select(users_table.c.name).where(users_table.c.id == row["patientsUserId"]))
-        ).scalar()
-        last = (
-            (
-                await db.execute(
-                    select(messages_table)
-                    .where(messages_table.c.doctorPatientRelationId == row["id"])
-                    .order_by(messages_table.c.createdAt.desc(), messages_table.c.id.desc())
-                    .limit(1)
-                )
+            .select_from(
+                relations_table.outerjoin(doctor_user, doctor_user.c.id == relations_table.c.doctorsUserId)
+                .outerjoin(patient_user, patient_user.c.id == relations_table.c.patientsUserId)
             )
-            .mappings()
-            .first()
+            .where(column == user_id)
+            .order_by(relations_table.c.updatedAt.desc())
         )
-        result.append(
+    ).mappings().all()
+    return {
+        "relations": [
             {
                 "id": row["id"],
                 "doctorsUserId": row["doctorsUserId"],
                 "patientsUserId": row["patientsUserId"],
-                "doctorName": doctor or "Doctor",
-                "patientName": patient or "Patient",
-                "lastMessage": last["text"] if last else None,
-                "lastMessageAt": last["createdAt"] if last else row["updatedAt"],
+                "doctorName": row["_doctor_name"] or "Doctor",
+                "patientName": row["_patient_name"] or "Patient",
+                "lastMessage": row["_last_text"] if row["_last_id"] is not None else None,
+                "lastMessageAt": row["_last_at"] if row["_last_id"] is not None else row["updatedAt"],
             }
-        )
-    return {"relations": result}
+            for row in rows
+        ]
+    }
 
 
 async def create_or_get_relation(body, user, db: AsyncConnection):
@@ -240,11 +251,15 @@ async def message_page(db, relation_id, page=1, limit=50, ascending=False, rest=
     rows = list((await db.execute(stmt)).mappings().all())
     if not ascending:
         rows.reverse()
-    return ([await message_view(db, row, rest=rest) for row in rows], count)
+    return (await message_views(db, rows, rest=rest), count)
 
 
-async def list_messages(relation_id: str, page: int, limit: int, order: str, user, db: AsyncConnection):
+async def list_messages(
+    relation_id: str, page: int, limit: int, order: str, user, db: AsyncConnection, cursor: str | None = None
+):
     await checked_relation(db, relation_id, user)
+    if cursor is not None:
+        return await message_cursor_page(db, relation_id, cursor, limit)
     (rows, count) = await message_page(db, relation_id, page, limit, order == "asc", rest=True)
     pages = max(1, math.ceil(count / limit))
     return {
@@ -257,6 +272,49 @@ async def list_messages(relation_id: str, page: int, limit: int, order: str, use
             "hasNextPage": page < pages,
             "hasPreviousPage": page > 1,
         },
+    }
+
+
+async def message_cursor_page(db, relation_id: str, cursor: str, limit: int):
+    """Keyset page of messages older than ``cursor`` (a message id), oldest first.
+
+    Unlike offset pages it neither skips nor repeats rows while new messages arrive,
+    and costs O(limit) via ChatMessages(doctorPatientRelationId, createdAt). Same
+    convention as the admin log cursor: ``nextCursor`` is the oldest id returned.
+    """
+    if not 1 <= limit <= 100:
+        raise HTTPException(400, "limit must be between 1 and 100")
+    stmt = select(messages_table).where(messages_table.c.doctorPatientRelationId == relation_id)
+    if cursor:
+        anchor = (
+            await db.execute(
+                select(messages_table.c.createdAt, messages_table.c.id).where(
+                    messages_table.c.id == cursor, messages_table.c.doctorPatientRelationId == relation_id
+                )
+            )
+        ).first()
+        if anchor is None:
+            raise HTTPException(400, "Invalid cursor")
+        stmt = stmt.where(
+            or_(
+                messages_table.c.createdAt < anchor.createdAt,
+                and_(messages_table.c.createdAt == anchor.createdAt, messages_table.c.id < anchor.id),
+            )
+        )
+    rows = list(
+        (
+            await db.execute(
+                stmt.order_by(messages_table.c.createdAt.desc(), messages_table.c.id.desc()).limit(limit + 1)
+            )
+        ).mappings()
+    )
+    has_more = len(rows) > limit
+    rows = rows[:limit]
+    next_cursor = rows[-1]["id"] if has_more else None
+    rows.reverse()
+    return {
+        "chats": await message_views(db, rows, rest=True),
+        "pagination": {"pageSize": limit, "nextCursor": next_cursor, "hasMore": has_more},
     }
 
 
