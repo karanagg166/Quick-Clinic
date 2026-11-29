@@ -164,6 +164,25 @@ Index(
 )
 
 
+# Mirrors alembic 0004_hot_path_indexes (EXPLAIN-driven; see docs/architecture/lld.md).
+Index("Appointment_patientId_status_idx", tables["Appointment"].c.patientId, tables["Appointment"].c.status)
+_outbox = tables["NotificationOutbox"]
+Index(
+    "NotificationOutbox_targetUserId_createdAt_undelivered_idx",
+    _outbox.c.targetUserId,
+    _outbox.c.createdAt,
+    postgresql_where=text("\"status\" <> 'DELIVERED'"),
+    sqlite_where=text("\"status\" <> 'DELIVERED'"),
+)
+Index(
+    "NotificationOutbox_dispatch_idx",
+    _outbox.c.createdAt,
+    _outbox.c.id,
+    postgresql_where=text("\"status\" IN ('PENDING', 'PROCESSING', 'FAILED')"),
+    sqlite_where=text("\"status\" IN ('PENDING', 'PROCESSING', 'FAILED')"),
+)
+
+
 def database_url() -> str:
     url = get_settings().database_url
     if url.startswith("postgres://"):
