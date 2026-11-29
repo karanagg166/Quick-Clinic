@@ -129,7 +129,7 @@ export default function AdminProfileForm() {
                         <div className="space-y-2">
                             <Label>Gender</Label>
                             <Select value={formData.gender} onValueChange={handleGenderChange}>
-                                <SelectTrigger>
+                                <SelectTrigger aria-label="Select gender">
                                     <SelectValue placeholder="Select gender" />
                                 </SelectTrigger>
                                 <SelectContent>

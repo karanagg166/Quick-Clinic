@@ -34,7 +34,6 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
           onClick={() => setIsOpen(true)}
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          aria-label="Ask AI Assistant"
           data-testid="floating-ai-pet-trigger"
           className={cn(
             "flex h-12 items-center gap-2 rounded-full pl-2 pr-4",

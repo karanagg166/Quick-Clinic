@@ -207,7 +207,7 @@ export default function DoctorPatientsPage() {
             </div>
 
             <Select value={genderFilter} onValueChange={setGenderFilter}>
-              <SelectTrigger className="rounded-xl text-sm">
+              <SelectTrigger aria-label="Gender Filter" className="rounded-xl text-sm">
                 <SelectValue placeholder="Gender Filter" />
               </SelectTrigger>
               <SelectContent>

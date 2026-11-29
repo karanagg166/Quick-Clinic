@@ -139,7 +139,7 @@ export default function FindPatientsPage() {
               onChange={(e) => setName(e.target.value)}
             />
             <Select value={gender} onValueChange={setGender}>
-              <SelectTrigger className="w-full">
+              <SelectTrigger aria-label="All Genders" className="w-full">
                 <SelectValue placeholder="All Genders" />
               </SelectTrigger>
               <SelectContent>
