@@ -1,0 +1,66 @@
+// Quick-Clinic relationship-based authorization schema (SpiceDB/Zed subset).
+//
+// Every relation below is resolved from an existing source table by a relation
+// provider (app/core/authz/providers.py); there is no separately written tuple
+// store that could drift from the clinical data.
+
+definition user {}
+
+// The single clinic tenant. Role relations come from "User".role/"isActive".
+definition platform {
+    relation administrator: user
+    relation doctor: user
+    relation patient: user
+    relation deactivated: user
+}
+
+definition patient {
+    relation platform: platform
+    // "Patient"."userId"
+    relation self: user
+    // Doctor users with a CONFIRMED or COMPLETED appointment with this patient.
+    relation care_doctor: user
+
+    permission own = (self & platform->patient) - platform->deactivated
+    permission treating_doctor = (care_doctor & platform->doctor) - platform->deactivated
+    permission administer = platform->administrator - platform->deactivated
+
+    // Profile edits and statistics: the patient themself or an administrator.
+    permission manage = own + administer
+    // Clinical profile reads additionally allow a treating doctor.
+    permission read_record = own + administer + treating_doctor
+    // Medical documents are managed only by the patient themself.
+    permission manage_documents = own
+}
+
+definition medical_document {
+    relation platform: platform
+    // "MedicalDocument"."patientId"
+    relation owner: patient
+    // Active, unexpired, unrevoked "MedicalAccessGrant" rows for this document.
+    relation consented_doctor: user
+
+    permission manage = owner->manage_documents
+    permission doctor_read = owner->treating_doctor
+    permission view = manage + doctor_read
+    // Document-scoped consent. Never widens to whole-patient reads.
+    permission view_with_consent = view + ((consented_doctor & platform->doctor) - platform->deactivated)
+}
+
+// "DoctorPatientRelation": the human doctor/patient chat room.
+definition chat_room {
+    relation platform: platform
+    relation doctor: user
+    relation patient: user
+
+    permission participate = ((doctor & platform->doctor) + (patient & platform->patient) + platform->administrator) - platform->deactivated
+}
+
+definition appointment {
+    relation platform: platform
+    // Users behind "Appointment"."doctorId" / "patientId".
+    relation doctor: user
+    relation patient: user
+
+    permission view = ((doctor & platform->doctor) + (patient & platform->patient) + platform->administrator) - platform->deactivated
+}

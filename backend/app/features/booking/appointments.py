@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from fastapi import HTTPException
 from sqlalchemy import select, update
 
+from app.core import authz
 from app.core.clock import (
     clinic_datetime_to_utc,
     clinic_day_bounds_utc,
@@ -150,11 +151,11 @@ async def get_authorized_appointment(db, user, model, owner_id, appointment_id, 
     if not appointment:
         raise HTTPException(404, "Appointment not found")
     detail = await appointment_detail(db, appointment)
-    permitted = user["role"] == "ADMIN" or any(
-        user["role"] == role.upper() and detail[role]["userId"] == user["id"]
+    seeds = [
+        ("appointment", appointment["id"], role, [authz.user(detail[role]["userId"])])
         for role in ("doctor", "patient")
-    )
-    if not permitted:
+    ]
+    if not await authz.allowed(db, user, "view", "appointment", appointment["id"], seeds=seeds):
         raise HTTPException(403, "Forbidden")
     if write:
         await require_profile_owner(db, user, model, owner_id)
