@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Plus,
@@ -310,10 +309,8 @@ export default function MedicalDocumentsPage() {
         <MedicalDocumentSkeleton count={6} />
       ) : documents.length === 0 ? (
         /* Empty State */
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="rounded-xl border border-dashed p-10 sm:p-16 text-center bg-card flex flex-col items-center justify-center space-y-4"
+        <div
+          className="animate-fade-in rounded-xl border border-dashed p-10 sm:p-16 text-center bg-card flex flex-col items-center justify-center space-y-4"
         >
           <div className="w-14 h-14 rounded-full bg-muted flex items-center justify-center text-muted-foreground">
             <FileQuestion className="w-7 h-7" />
@@ -343,7 +340,7 @@ export default function MedicalDocumentsPage() {
               </Link>
             </Button>
           </div>
-        </motion.div>
+        </div>
       ) : (
         /* Grid */
         <div className="grid gap-4 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
