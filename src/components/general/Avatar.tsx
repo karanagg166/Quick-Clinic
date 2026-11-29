@@ -55,7 +55,7 @@ export default function Avatar({ src, name = "User", size = "md", className = ""
 
   return (
     <div
-      className={`${sizeClass} rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0 ${className}`}
+      className={`${sizeClass} rounded-full flex items-center justify-center bg-accent text-accent-foreground font-semibold flex-shrink-0 ${className}`}
     >
       {initials}
     </div>

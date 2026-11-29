@@ -4,11 +4,13 @@ import { useUserStore } from '@/store/userStore';
 import type { PatientAppointment } from '@/types/patient';
 import AppointmentCard from '@/components/patient/appointmentCard';
 import EmptyState from '@/components/general/EmptyState';
-import { CalendarDays } from 'lucide-react';
+import { AlertCircle, CalendarDays } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import LoadingSpinner from '@/components/general/LoadingSpinner';
 
 export default function UpcomingAppointmentsSection() {
   const { patientId } = useUserStore();
+  const router = useRouter();
   const [appointments, setAppointments] = useState<Array<PatientAppointment>>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,18 +58,16 @@ export default function UpcomingAppointmentsSection() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold text-foreground">Upcoming Appointments</h2>
-
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <LoadingSpinner />
+        <div className="flex items-center justify-center py-10">
+          <LoadingSpinner label="Loading your appointments" />
         </div>
       )}
 
       {error && !loading && (
-        <div className="bg-danger-soft border border-danger-line rounded-lg p-4 text-danger flex items-center gap-3">
-          <span className="text-xl">⚠️</span>
-          <p>{error}</p>
+        <div role="alert" className="flex items-start gap-3 rounded-lg border border-danger-line bg-danger-soft p-4 text-sm text-danger">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <p>We could not load your appointments. Refresh the page to try again.</p>
         </div>
       )}
 
@@ -75,7 +75,9 @@ export default function UpcomingAppointmentsSection() {
         <EmptyState
           icon={CalendarDays}
           title="No upcoming appointments"
-          description="You currently have no appointments scheduled. Browse doctors to book your next appointment."
+          description="When you book a visit it will show up here, with the time and the doctor's clinic."
+          actionLabel="Find a doctor"
+          onAction={() => router.push('/patient/findDoctors')}
         />
       )}
 

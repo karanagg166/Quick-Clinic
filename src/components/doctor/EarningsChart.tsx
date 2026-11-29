@@ -297,7 +297,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
                 {/* Floating Tooltip */}
                 {hoveredIndex !== null && points[hoveredIndex] && (
-                  <div className="absolute top-2 right-4 bg-foreground text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
+                  <div className="absolute top-2 right-4 bg-foreground text-background text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
                     <p className="font-semibold text-success">{points[hoveredIndex].date}</p>
                     <p className="font-bold text-sm">₹{points[hoveredIndex].earnings.toLocaleString()}</p>
                     <p className="text-muted-foreground text-[11px]">{points[hoveredIndex].count} appointment(s)</p>
@@ -407,7 +407,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
                 {/* Floating Tooltip */}
                 {hoveredIndex !== null && points[hoveredIndex] && (
-                  <div className="absolute top-2 right-4 bg-foreground text-white text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
+                  <div className="absolute top-2 right-4 bg-foreground text-background text-xs px-3 py-2 rounded-lg shadow-lg pointer-events-none animate-in fade-in zoom-in-95">
                     <p className="font-semibold text-primary">{points[hoveredIndex].date}</p>
                     <p className="font-bold text-sm">₹{points[hoveredIndex].earnings.toLocaleString()}</p>
                     <p className="text-muted-foreground text-[11px]">{points[hoveredIndex].count} appointment(s)</p>

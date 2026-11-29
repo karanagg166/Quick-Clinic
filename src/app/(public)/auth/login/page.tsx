@@ -4,18 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/userStore";
-import { Card, CardContent, CardHeader, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Eye, EyeOff, LogIn, Mail, Lock } from "lucide-react";
-import dynamic from "next/dynamic";
+import { Eye, EyeOff, UserRound, Stethoscope, ShieldCheck } from "lucide-react";
 import { showToast } from "@/lib/toast";
 
-const ParticlesBackground = dynamic(
-  () => import("@/components/general/Particles"),
-  { ssr: false }
-);
+const DEMO_ROLES = [
+  { email: "patient@gmail.com", label: "Patient", icon: UserRound },
+  { email: "doctor@gmail.com", label: "Doctor", icon: Stethoscope },
+  { email: "admin@gmail.com", label: "Admin", icon: ShieldCheck },
+] as const;
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
@@ -25,6 +24,7 @@ export default function Home() {
   const [email, setEmail] = useState(IS_DEV ? "patient@gmail.com" : "");
   const [password, setPassword] = useState(IS_DEV ? "karan166" : "");
   const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleRoleSelect = (roleEmail: string) => {
     setEmail(roleEmail);
@@ -35,6 +35,8 @@ export default function Home() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
 
     try {
       const response = await fetch("/api/user/login", {
@@ -66,134 +68,98 @@ export default function Home() {
           router.push("/admin");
         }
       } else {
-        showToast.error(data.error || "Login failed");
+        showToast.error(data.error || "That email and password do not match an account.");
+        setSubmitting(false);
       }
     } catch (err: unknown) {
       const errorMessage = err instanceof Error ? err.message : "An unknown error occurred";
       console.error("Login Error:", errorMessage);
-      showToast.error("Login error: " + errorMessage);
+      showToast.error("We could not reach the server. Check your connection and try again.");
+      setSubmitting(false);
     }
   };
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center bg-background px-4 py-10 overflow-hidden">
-      <ParticlesBackground />
-      
-      <div className="relative z-10 w-full max-w-md">
-        <Card className="border shadow-lg backdrop-blur-sm bg-card/95">
-          <CardHeader className="text-center space-y-2">
-            <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-              <LogIn className="w-6 h-6 text-primary" aria-hidden="true" />
+    <div className="flex min-h-[calc(100vh-4rem)] items-start justify-center px-4 py-12 sm:items-center sm:py-16">
+      <div className="w-full max-w-sm">
+        <h1 className="text-3xl text-foreground">Sign in</h1>
+        <p className="mt-2 text-muted-foreground">Welcome back. Use the email you registered with.</p>
+
+        <fieldset className="mt-8">
+          <legend className="text-sm font-medium text-foreground">Try a demo account</legend>
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg border bg-muted p-1">
+            {DEMO_ROLES.map(({ email: roleEmail, label, icon: Icon }) => {
+              const active = email === roleEmail;
+              return (
+                <button
+                  key={roleEmail}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleRoleSelect(roleEmail)}
+                  className={`flex h-10 items-center justify-center gap-1.5 rounded-md text-sm font-medium transition-[color,background-color,box-shadow] duration-150 ${
+                    active
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="size-4" aria-hidden="true" />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <form onSubmit={handleLogin} className="mt-6 flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="Your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="pr-11"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-0 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+              </button>
             </div>
-            <h1 className="text-3xl font-bold tracking-tight leading-none">Welcome Back</h1>
-            <CardDescription className="text-base">
-              Select your role or enter credentials to sign in
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {/* Quick Role Selector */}
-            <div className="grid grid-cols-3 gap-2 p-1.5 bg-muted/60 rounded-xl mb-5 border">
-              <button
-                type="button"
-                onClick={() => handleRoleSelect("patient@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
-                  email === "patient@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-background/60"
-                }`}
-              >
-                <span className="text-base" aria-hidden="true">🩺</span>
-                <span>Patient</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleSelect("doctor@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
-                  email === "doctor@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-background/60"
-                }`}
-              >
-                <span className="text-base" aria-hidden="true">👨‍⚕️</span>
-                <span>Doctor</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleRoleSelect("admin@gmail.com")}
-                className={`py-2 px-2.5 rounded-lg text-xs font-semibold flex flex-col items-center gap-1 transition-[color,background-color,box-shadow] duration-150 ease-out ${
-                  email === "admin@gmail.com"
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-background/60"
-                }`}
-              >
-                <span className="text-base" aria-hidden="true">🛡️</span>
-                <span>Admin</span>
-              </button>
-            </div>
+          </div>
 
-            <form onSubmit={handleLogin} className="flex flex-col gap-5">
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="email" className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" aria-hidden="true" />
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="transition-[border-color,box-shadow] duration-150"
-                />
-              </div>
+          <Button type="submit" size="lg" className="mt-1 w-full" disabled={submitting}>
+            {submitting ? "Signing in..." : "Login"}
+          </Button>
+        </form>
 
-              <div className="flex flex-col gap-2">
-                <Label htmlFor="password" className="flex items-center gap-2">
-                  <Lock className="w-4 h-4" aria-hidden="true" />
-                  Password
-                </Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pr-11 transition-[border-color,box-shadow] duration-150"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-                    aria-label={showPassword ? "Hide password" : "Show password"}
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <Button type="submit" size="lg" className="w-full mt-2 group">
-                  <LogIn className="w-4 h-4 mr-2 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-                  Login
-                </Button>
-              </div>
-            </form>
-
-            <p className="text-center mt-5 text-sm text-muted-foreground">
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/auth/signup"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                Sign up
-              </Link>
-            </p>
-          </CardContent>
-        </Card>
+        <p className="mt-6 text-sm text-muted-foreground">
+          New to Quick Clinic?{" "}
+          <Link href="/auth/signup" className="font-medium text-primary underline underline-offset-4 hover:no-underline">
+            Sign up
+          </Link>
+        </p>
       </div>
-    </main>
+    </div>
   );
 }
