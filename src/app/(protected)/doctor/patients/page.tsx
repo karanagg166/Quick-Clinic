@@ -198,7 +198,7 @@ export default function DoctorPatientsPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div className="relative md:col-span-2">
               <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
+              <Input aria-label="Search patient by name, email, city, condition, or allergy"
                 placeholder="Search patient by name, email, city, condition, or allergy..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

@@ -137,7 +137,7 @@ export function EditLeaveDialog({
         <form onSubmit={handleSave} className="space-y-4 py-2">
           <div>
             <label className="block text-sm font-semibold mb-1">Reason</label>
-            <textarea
+            <textarea aria-label="Reason for leave"
               className="w-full border rounded-md p-2 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
               rows={2}
               value={reason}

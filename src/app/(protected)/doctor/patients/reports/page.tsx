@@ -184,7 +184,7 @@ function DoctorPatientReportsContent() {
             </CardDescription>
             <div className="relative mt-2">
               <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
+              <Input aria-label="Search patient name"
                 placeholder="Search patient name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}

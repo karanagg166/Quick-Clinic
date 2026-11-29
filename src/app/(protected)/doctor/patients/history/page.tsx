@@ -193,7 +193,7 @@ function DoctorPatientHistoryLogsContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
             <div className="relative md:col-span-2">
               <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-              <Input
+              <Input aria-label="Search patient name, email, city"
                 placeholder="Search patient name, email, city..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -215,7 +215,7 @@ function DoctorPatientHistoryLogsContent() {
               </SelectContent>
             </Select>
 
-            <Input
+            <Input aria-label="From Date"
               type="date"
               placeholder="From Date"
               value={startDate}
@@ -225,7 +225,7 @@ function DoctorPatientHistoryLogsContent() {
             />
 
             <div className="flex gap-2">
-              <Input
+              <Input aria-label="To Date"
                 type="date"
                 placeholder="To Date"
                 value={endDate}

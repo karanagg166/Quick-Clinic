@@ -33,7 +33,7 @@ export default function TestUseRefPage() {
         <code>inputRef.current.focus()</code> without triggering a re-render.
       </p>
       <div className="flex items-center gap-3 mb-8">
-        <input
+        <input aria-label="Type something"
           ref={inputRef}
           type="text"
           placeholder="Type something..."

@@ -172,7 +172,7 @@ export default function DoctorLeaveHistory() {
           </div>
           <div>
             <label className="block font-semibold mb-1">Reason (optional)</label>
-            <input
+            <input aria-label="Search by reason"
               className="w-full border p-2 rounded"
               placeholder="Search by reason"
               value={reason}

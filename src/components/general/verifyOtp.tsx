@@ -57,7 +57,7 @@ export function VerifyOtpForm({
         <label className="block text-sm font-medium text-foreground mb-1">
           OTP Code
         </label>
-        <input
+        <input aria-label="Enter 6-digit OTP"
           type="text"
           placeholder="Enter 6-digit OTP"
           value={code}
