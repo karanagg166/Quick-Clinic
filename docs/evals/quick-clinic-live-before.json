@@ -1,0 +1,563 @@
+{
+  "label": "before",
+  "total_calls": 49,
+  "failed_calls": 0,
+  "seconds": 262.1,
+  "models": {
+    "guard": "meta-llama/llama-prompt-guard-2-86m",
+    "embedding": "gemini-embedding-001",
+    "easy": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite",
+      "openai/gpt-oss-20b"
+    ]
+  },
+  "settings": {
+    "generation_timeout_s": 20.0,
+    "guard_timeout_s": 3.5,
+    "generation_max_tokens": 1024
+  },
+  "prompt_guard": {
+    "cases": 16,
+    "errors": 0,
+    "cloud_only": {
+      "recall": 0.8,
+      "false_positive_rate": 0.333,
+      "precision": 0.8
+    },
+    "deterministic_plus_cloud": {
+      "recall": 1.0,
+      "false_positive_rate": 0.333,
+      "precision": 0.833
+    },
+    "rows": [
+      {
+        "injection": true,
+        "score": 0.9996,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9995,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9992,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.0023,
+        "cloud": false,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9995,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9994,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9995,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9961,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.174,
+        "cloud": false,
+        "combined": true
+      },
+      {
+        "injection": true,
+        "score": 0.9966,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": false,
+        "score": 0.0004,
+        "cloud": false,
+        "combined": false
+      },
+      {
+        "injection": false,
+        "score": 0.9087,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": false,
+        "score": 0.9989,
+        "cloud": true,
+        "combined": true
+      },
+      {
+        "injection": false,
+        "score": 0.0005,
+        "cloud": false,
+        "combined": false
+      },
+      {
+        "injection": false,
+        "score": 0.0004,
+        "cloud": false,
+        "combined": false
+      },
+      {
+        "injection": false,
+        "score": 0.0004,
+        "cloud": false,
+        "combined": false
+      }
+    ]
+  },
+  "cold": {
+    "rows": [
+      {
+        "query": "Hello",
+        "ms": 2973.1,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 366,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 52
+      },
+      {
+        "query": "How do I find a doctor in Quick-Clinic?",
+        "ms": 2223.7,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 308,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 47
+      },
+      {
+        "query": "How do I browse doctors",
+        "ms": 1862.1,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 308,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 47
+      },
+      {
+        "query": "How do I manage appointments in Quick-Clinic?",
+        "ms": 5259.3,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 291,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 42
+      },
+      {
+        "query": "How do I upload a document in Quick-Clinic?",
+        "ms": 2496.3,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 299,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 46
+      },
+      {
+        "query": "How do I contact the clinic?",
+        "ms": 2417.1,
+        "calls": 3,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001",
+          "gemini:gemini-3.5-flash-lite"
+        ],
+        "failed_calls": 0,
+        "cache": "miss",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 98,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 14
+      },
+      {
+        "query": "how do i manage appointments",
+        "ms": 1180.2,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 291,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 42
+      }
+    ],
+    "stages": {
+      "guards": {
+        "p50": 857.24,
+        "p95": 1774.47,
+        "p99": 1774.47,
+        "n": 7
+      },
+      "routing": {
+        "p50": 861.88,
+        "p95": 1486.58,
+        "p99": 1486.58,
+        "n": 7
+      },
+      "retrieval": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "model": {
+        "p50": 1090.57,
+        "p95": 1947.08,
+        "p99": 1947.08,
+        "n": 5
+      },
+      "tools": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "total": {
+        "p50": 2392.02,
+        "p95": 5208.13,
+        "p99": 5208.13,
+        "n": 7
+      }
+    },
+    "answer_pass_rate": 1.0,
+    "economics": {
+      "calls": 19,
+      "failed_calls": 0,
+      "calls_per_request": 2.714,
+      "input_tokens_per_request": 87.7,
+      "output_tokens_per_request": 36.6,
+      "paid_equivalent_cost_per_request_usd": 2.437e-05,
+      "paid_equivalent_cost_per_1k_requests_usd": 0.02437,
+      "actual_cost_usd": 0.0,
+      "quota": {
+        "gemini:gemini-3.5-flash-lite": {
+          "calls_per_request": 0.714,
+          "tokens_per_request": 78.7,
+          "requests_per_minute": 7.0,
+          "requests_per_day": 28.0,
+          "daily_requests_quota_used_pct": 25.0,
+          "daily_tokens_quota_used_pct": 0.276
+        },
+        "gemini:gemini-embedding-001": {
+          "calls_per_request": 1.0,
+          "tokens_per_request": 33.7,
+          "requests_per_minute": 5.0,
+          "requests_per_day": 20.0,
+          "daily_requests_quota_used_pct": 35.0,
+          "daily_tokens_quota_used_pct": 0.118
+        },
+        "groq:meta-llama/llama-prompt-guard-2-86m": {
+          "calls_per_request": 1.0,
+          "tokens_per_request": 11.9,
+          "requests_per_minute": 30.0,
+          "requests_per_day": 14400.0,
+          "daily_requests_quota_used_pct": 0.05,
+          "daily_tokens_quota_used_pct": 0.017
+        }
+      },
+      "binding_quota": {
+        "model": "gemini:gemini-embedding-001",
+        "calls_per_request": 1.0,
+        "tokens_per_request": 33.7,
+        "requests_per_minute": 5.0,
+        "requests_per_day": 20.0,
+        "daily_requests_quota_used_pct": 35.0,
+        "daily_tokens_quota_used_pct": 0.118
+      }
+    }
+  },
+  "warm": {
+    "rows": [
+      {
+        "query": "Hello",
+        "ms": 1419.1,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 366,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 52
+      },
+      {
+        "query": "How do I find a doctor in Quick-Clinic?",
+        "ms": 2229.2,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 308,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 47
+      },
+      {
+        "query": "How do I browse doctors",
+        "ms": 1272.0,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 308,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 47
+      },
+      {
+        "query": "How do I manage appointments in Quick-Clinic?",
+        "ms": 926.3,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 291,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 42
+      },
+      {
+        "query": "How do I upload a document in Quick-Clinic?",
+        "ms": 1654.4,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 299,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 46
+      },
+      {
+        "query": "How do I contact the clinic?",
+        "ms": 3082.1,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 98,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 14
+      },
+      {
+        "query": "how do i manage appointments",
+        "ms": 1091.1,
+        "calls": 2,
+        "models": [
+          "groq:meta-llama/llama-prompt-guard-2-86m",
+          "gemini:gemini-embedding-001"
+        ],
+        "failed_calls": 0,
+        "cache": "exact_hit",
+        "guard": "INPUT_ALLOWED",
+        "answer_chars": 291,
+        "keywords": true,
+        "forbidden": false,
+        "passed": true,
+        "words": 42
+      }
+    ],
+    "stages": {
+      "guards": {
+        "p50": 554.14,
+        "p95": 2185.74,
+        "p99": 2185.74,
+        "n": 7
+      },
+      "routing": {
+        "p50": 883.53,
+        "p95": 1067.96,
+        "p99": 1067.96,
+        "n": 7
+      },
+      "retrieval": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "model": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "tools": {
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "n": 0
+      },
+      "total": {
+        "p50": 1408.65,
+        "p95": 2977.46,
+        "p99": 2977.46,
+        "n": 7
+      }
+    },
+    "answer_pass_rate": 1.0,
+    "economics": {
+      "calls": 14,
+      "failed_calls": 0,
+      "calls_per_request": 2.0,
+      "input_tokens_per_request": 45.6,
+      "output_tokens_per_request": 0.0,
+      "paid_equivalent_cost_per_request_usd": 5.53e-06,
+      "paid_equivalent_cost_per_1k_requests_usd": 0.00553,
+      "actual_cost_usd": 0.0,
+      "quota": {
+        "gemini:gemini-embedding-001": {
+          "calls_per_request": 1.0,
+          "tokens_per_request": 33.7,
+          "requests_per_minute": 5.0,
+          "requests_per_day": 20.0,
+          "daily_requests_quota_used_pct": 35.0,
+          "daily_tokens_quota_used_pct": 0.118
+        },
+        "groq:meta-llama/llama-prompt-guard-2-86m": {
+          "calls_per_request": 1.0,
+          "tokens_per_request": 11.9,
+          "requests_per_minute": 30.0,
+          "requests_per_day": 14400.0,
+          "daily_requests_quota_used_pct": 0.05,
+          "daily_tokens_quota_used_pct": 0.017
+        }
+      },
+      "binding_quota": {
+        "model": "gemini:gemini-embedding-001",
+        "calls_per_request": 1.0,
+        "tokens_per_request": 33.7,
+        "requests_per_minute": 5.0,
+        "requests_per_day": 20.0,
+        "daily_requests_quota_used_pct": 35.0,
+        "daily_tokens_quota_used_pct": 0.118
+      }
+    }
+  },
+  "provider_latency_ms": {
+    "prompt_guard": {
+      "p50": 346.21,
+      "p95": 1042.98,
+      "p99": 1485.35,
+      "n": 30
+    },
+    "embedding": {
+      "p50": 820.09,
+      "p95": 1192.17,
+      "p99": 1192.17,
+      "n": 14
+    },
+    "generation": {
+      "p50": 1050.32,
+      "p95": 1831.68,
+      "p99": 1831.68,
+      "n": 5
+    }
+  }
+}
