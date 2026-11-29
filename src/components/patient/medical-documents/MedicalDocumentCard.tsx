@@ -79,8 +79,8 @@ export function MedicalDocumentCard({
             }
           }}
           className="relative h-44 w-full bg-muted/40 cursor-pointer overflow-hidden border-b flex items-center justify-center select-none group/preview"
-          aria-label={`Preview ${document.title}`}
         >
+          <span className="sr-only">Preview {document.title}</span>
           {isImage && document.previewUrl ? (
             <div aria-hidden="true" className="relative w-full h-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
