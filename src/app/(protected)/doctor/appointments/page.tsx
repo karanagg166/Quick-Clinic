@@ -209,12 +209,12 @@ export default function DoctorAppointmentsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            <Input
+            <Input aria-label="Patient Name"
               value={patientName}
               onChange={(e) => setPatientName(e.target.value)}
               placeholder="Patient Name"
             />
-            <Input
+            <Input aria-label="Patient Email"
               value={patientEmail}
               onChange={(e) => setPatientEmail(e.target.value)}
               placeholder="Patient Email"
@@ -230,36 +230,36 @@ export default function DoctorAppointmentsPage() {
                 <SelectItem value="BINARY">Other</SelectItem>
               </SelectContent>
             </Select>
-            <Input
+            <Input aria-label="City"
               value={city}
               onChange={(e) => setCity(e.target.value)}
               placeholder="City"
             />
-            <Input
+            <Input aria-label="Age"
               type="number"
               value={age}
               onChange={(e) => setAge(e.target.value)}
               placeholder="Age"
             />
-            <Input
+            <Input aria-label="Start Date"
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               placeholder="Start Date"
             />
-            <Input
+            <Input aria-label="Start Time"
               type="time"
               value={startTime}
               onChange={(e) => setStartTime(e.target.value)}
               placeholder="Start Time"
             />
-            <Input
+            <Input aria-label="End Date"
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               placeholder="End Date"
             />
-            <Input
+            <Input aria-label="End Time"
               type="time"
               value={endTime}
               onChange={(e) => setEndTime(e.target.value)}

@@ -83,18 +83,18 @@ export default function PatientAppointmentsPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            <Input
+            <Input aria-label="Doctor Name"
               value={doctorName}
               onChange={(e) => setDoctorName(e.target.value)}
               placeholder="Doctor Name"
             />
-            <Input
+            <Input aria-label="Fees"
               type="number"
               value={fees ?? ""}
               onChange={(e) => setFees(Number(e.target.value))}
               placeholder="Fees"
             />
-            <Input
+            <Input aria-label="Specialty"
               value={specialty}
               onChange={(e) => setSpecialty(e.target.value)}
               placeholder="Specialty"

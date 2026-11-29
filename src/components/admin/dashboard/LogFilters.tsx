@@ -120,7 +120,7 @@ export function LogFilters({ onFilterChange, loading }: LogFiltersProps) {
 
             <div className="space-y-1.5 flex-1 min-w-[180px]">
                 <Label className="text-xs font-medium">Action Filter</Label>
-                <Input
+                <Input aria-label="Search action name"
                     placeholder="Search action name..."
                     value={action}
                     onChange={handleActionChange}

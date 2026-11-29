@@ -970,7 +970,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
       {/* Input Area */}
       <div className="sticky bottom-0 border-t bg-card px-4 py-3 sm:px-5">
         <form onSubmit={handleSendMessage} className="flex gap-2 sm:gap-3">
-          <Textarea
+          <Textarea aria-label="Type a message (Shift+Enter for newline)"
             ref={textareaRef}
             value={inputValue}
             onChange={(e) => {

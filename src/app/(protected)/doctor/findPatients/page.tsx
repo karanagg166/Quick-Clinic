@@ -132,7 +132,7 @@ export default function FindPatientsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <Input
+            <Input aria-label="Name"
               type="text"
               placeholder="Name"
               value={name}
@@ -149,7 +149,7 @@ export default function FindPatientsPage() {
                 <SelectItem value="BINARY">Other</SelectItem>
               </SelectContent>
             </Select>
-            <Input
+            <Input aria-label="Min Age (e.g. 18)"
               type="number"
               placeholder="Min Age (e.g. 18)"
               value={minAge}
@@ -157,7 +157,7 @@ export default function FindPatientsPage() {
               max={150}
               onChange={(e) => setMinAge(e.target.value)}
             />
-            <Input
+            <Input aria-label="Max Age (e.g. 65)"
               type="number"
               placeholder="Max Age (e.g. 65)"
               value={maxAge}
@@ -165,19 +165,19 @@ export default function FindPatientsPage() {
               max={150}
               onChange={(e) => setMaxAge(e.target.value)}
             />
-            <Input
+            <Input aria-label="Email"
               type="text"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Input
+            <Input aria-label="City"
               type="text"
               placeholder="City"
               value={city}
               onChange={(e) => setCity(e.target.value)}
             />
-            <Input
+            <Input aria-label="State"
               type="text"
               placeholder="State"
               value={state}

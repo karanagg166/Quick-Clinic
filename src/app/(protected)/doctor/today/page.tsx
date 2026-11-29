@@ -284,7 +284,7 @@ export default function DoctorTodayAppointmentsPage() {
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-          <Input
+          <Input aria-label="Search patient name, email, city"
             placeholder="Search patient name, email, city..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
