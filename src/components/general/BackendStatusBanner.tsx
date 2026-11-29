@@ -22,7 +22,7 @@ export function BackendStatusBanner() {
   return (
     <aside
       aria-label="Server connectivity status"
-      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border bg-background/95 p-3.5 shadow-lg transition-all animate-in fade-in slide-in-from-bottom-2 dark:border-border"
+      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border bg-popover p-4 shadow-lg animate-in fade-in slide-in-from-bottom-2"
     >
       <div className="flex items-start gap-3">
         {isWaking && (
@@ -41,25 +41,26 @@ export function BackendStatusBanner() {
           </div>
         )}
 
-        <div className="flex-1 text-xs">
+        <div role="status" aria-live="polite" className="flex-1 text-sm">
           <div className="font-semibold text-foreground">
             {isWaking && `Connecting to server (${elapsedSeconds}s)...`}
             {isDegraded && "Connection delayed"}
             {isOffline && "Connection offline"}
           </div>
-          <p className="mt-0.5 text-muted-foreground">
+          <p className="mt-0.5 text-xs text-muted-foreground">
             {errorMessage ||
               (isWaking
-                ? "Services are waking from inactivity on free cloud tier."
-                : "Unable to establish backend connection.")}
+                ? "The server sleeps when nobody has used it for a while. It usually wakes within a minute."
+                : "We cannot reach the server. Check your connection, then retry.")}
           </p>
 
           {(isDegraded || isOffline || elapsedSeconds > 40) && (
             <button
               onClick={() => retry()}
-              className="mt-2 inline-flex items-center gap-1.5 rounded bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+              type="button"
+              className="mt-2.5 inline-flex h-9 items-center gap-1.5 rounded-md border border-input bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted"
             >
-              <RefreshCw className="h-3 w-3" />
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Retry Connection
             </button>
           )}

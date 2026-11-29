@@ -96,7 +96,7 @@ export function MedicalDocumentCard({
               </div>
             </div>
           ) : isPdf ? (
-            <div className="relative w-full h-full flex flex-col items-center justify-center p-4 via-background to-muted/30">
+            <div className="relative w-full h-full flex flex-col items-center justify-center p-4">
               {/* Decorative document mockup */}
               <div className="w-24 h-28 rounded-md border border-danger-line bg-card shadow-xs flex flex-col items-center justify-center p-2 transition-transform duration-200 group-hover/preview:scale-105">
                 <div className="w-8 h-8 rounded-full bg-danger-soft text-danger flex items-center justify-center mb-2">
@@ -130,7 +130,7 @@ export function MedicalDocumentCard({
 
           {/* Quick format chip in corner */}
           <div className="absolute top-2.5 left-2.5 pointer-events-none">
-            <span className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 dark:bg-background/90 text-foreground border shadow-2xs">
+            <span className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 text-foreground border shadow-2xs">
               {fileExtension}
             </span>
           </div>

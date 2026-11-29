@@ -819,7 +819,7 @@ export default function DoctorSchedulePage() {
                     key={dayItem.date}
                     className={`border transition-all hover:shadow-xs flex flex-col justify-between ${
                       isToday
-                        ? "border-primary/60 bg-primary/5 dark:bg-primary/10"
+                        ? "border-primary/60 bg-primary/5"
                         : isSelected
                         ? "border-primary/40"
                         : "border-border"
@@ -967,7 +967,7 @@ export default function DoctorSchedulePage() {
                           }}
                           className={`min-h-[82px] p-2.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all hover:border-primary hover:shadow-xs ${
                             isToday
-                              ? "bg-primary/5 border-primary/70 dark:bg-primary/10 ring-1 ring-primary/40"
+                              ? "bg-primary/5 border-primary/70 ring-1 ring-primary/40"
                               : isLeave
                               ? "bg-info-soft border-info-line"
                               : isBooked

@@ -256,7 +256,7 @@ function DoctorPatientReportsContent() {
           ) : (
             <Card className="border rounded-xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
               {/* Report Header / Clinic Branding */}
-              <div className="from-primary/10 via-primary/5 to-transparent p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="from-primary/10 p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <Building2 className="w-6 h-6 text-primary" />
