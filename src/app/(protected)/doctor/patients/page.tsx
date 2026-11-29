@@ -154,10 +154,10 @@ export default function DoctorPatientsPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Total Patients
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalPatients}</p>
@@ -168,10 +168,10 @@ export default function DoctorPatientsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Total Consultations
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalConsultations}</p>
@@ -182,10 +182,10 @@ export default function DoctorPatientsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Allergy Alerts
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{patientsWithAllergies}</p>
@@ -196,10 +196,10 @@ export default function DoctorPatientsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 On Medications
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{patientsOnMedications}</p>
@@ -212,7 +212,7 @@ export default function DoctorPatientsPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div className="relative md:col-span-2">
@@ -311,7 +311,7 @@ export default function DoctorPatientsPage() {
               return (
                 <Card
                   key={patient.id}
-                  className="rounded-xl border shadow-xs hover:shadow-md transition-all hover:border-primary/50 flex flex-col justify-between overflow-hidden bg-card"
+                  className="rounded-xl border transition-all hover:border-primary/50 flex flex-col justify-between overflow-hidden bg-card"
                 >
                   <CardHeader className="p-5 pb-3">
                     <div className="flex items-start justify-between gap-3">

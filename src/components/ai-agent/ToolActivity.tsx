@@ -79,7 +79,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
           {awaitingCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-warning-soft text-warning border-warning-line text-[10px] px-1.5 py-0"
+              className="bg-warning-soft text-warning border-warning-line text-[11px] px-1.5 py-0"
             >
               Paused for approval
             </Badge>
@@ -110,7 +110,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
                   </div>
                   <Badge
                     variant="outline"
-                    className={cn("text-[10px] px-1.5 py-0", risk.className)}
+                    className={cn("text-[11px] px-1.5 py-0", risk.className)}
                   >
                     {risk.label}
                   </Badge>
@@ -123,7 +123,7 @@ export function ToolActivity({ activities }: ToolActivityProps) {
                     {Object.entries(activity.metadata).map(([key, value]) => (
                       <span
                         key={key}
-                        className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground font-mono"
+                        className="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground font-mono"
                       >
                         {key}: {String(value)}
                       </span>

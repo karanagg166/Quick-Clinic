@@ -34,7 +34,7 @@ export function AgentThreadSidebar({
       )}
     >
       <div className="flex items-center justify-between px-4 py-3 border-b">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <span className="text-xs font-semibold text-muted-foreground">
           Conversations
         </span>
         <Button

@@ -65,7 +65,7 @@ export function MedicalDocumentCard({
     (isPdf ? "PDF" : "FILE");
 
   return (
-    <Card className="group overflow-hidden border shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between bg-card">
+    <Card className="group overflow-hidden border transition-all duration-200 flex flex-col justify-between bg-card">
       <div>
         {/* Preview Area */}
         <div
@@ -90,7 +90,7 @@ export function MedicalDocumentCard({
                 className="w-full h-full object-cover transition-transform duration-300 group-hover/preview:scale-105"
               />
               <div className="absolute inset-0 bg-black/0 group-hover/preview:bg-black/25 transition-colors flex items-center justify-center">
-                <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium shadow-sm backdrop-blur-xs">
+                <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium shadow-sm">
                   <Eye className="w-3.5 h-3.5" /> Click to preview
                 </span>
               </div>
@@ -114,7 +114,7 @@ export function MedicalDocumentCard({
               </div>
 
               <div className="absolute inset-0 bg-black/0 group-hover/preview:bg-black/15 transition-colors flex items-center justify-center">
-                <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium shadow-sm backdrop-blur-xs">
+                <span className="opacity-0 group-hover/preview:opacity-100 transition-opacity duration-200 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-background/90 text-foreground text-xs font-medium shadow-sm">
                   <Eye className="w-3.5 h-3.5" /> View document
                 </span>
               </div>
@@ -130,7 +130,7 @@ export function MedicalDocumentCard({
 
           {/* Quick format chip in corner */}
           <div className="absolute top-2.5 left-2.5 pointer-events-none">
-            <span className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 dark:bg-background/90 text-foreground backdrop-blur-xs border shadow-2xs">
+            <span className="text-[11px] font-semibold tracking-wider px-2 py-0.5 rounded-sm bg-background/80 dark:bg-background/90 text-foreground border shadow-2xs">
               {fileExtension}
             </span>
           </div>

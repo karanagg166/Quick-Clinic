@@ -185,7 +185,7 @@ export default function DoctorPatientMedicalDocumentsPage({ params }: RouteParam
 
 
       {/* Filter and Search Bar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-3.5 space-y-3">
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">

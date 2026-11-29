@@ -77,7 +77,7 @@ export default function PatientAppointmentsPage() {
       </div>
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Filter Appointments</CardTitle>
         </CardHeader>

@@ -75,7 +75,7 @@ export function FloatingAgentChatPanel({
   }, [onClose]);
 
   const assistantHref = role === "DOCTOR" ? "/doctor/assistant" : "/patient/assistant";
-  const petTitle = role === "DOCTOR" ? "Ask AI Clinical Pet" : "Ask AI Care Pet";
+  const petTitle = role === "DOCTOR" ? "AI Copilot" : "Care assistant";
   const canSend =
     !isSending &&
     Boolean(input.trim()) &&
@@ -100,30 +100,22 @@ export function FloatingAgentChatPanel({
         data-testid="floating-ai-chat-panel"
         role="dialog"
         aria-label={petTitle}
-        className="flex flex-col h-full w-full overflow-hidden py-0 gap-0 border border-success-line shadow-2xl bg-card"
+        className="flex flex-col h-full w-full overflow-hidden py-0 gap-0 border shadow-xl bg-card origin-bottom-right animate-in fade-in zoom-in-95 slide-in-from-bottom-2 duration-200"
       >
-        <div className="flex items-center justify-between gap-2 px-4 py-3 border-b text-white">
+        <div className="flex items-center justify-between gap-2 border-b bg-card px-4 py-3 text-foreground">
           <div className="flex items-center gap-2.5 min-w-0">
-            <AiPetIcon size="sm" mood={isSending ? "thinking" : "excited"} showGlow />
+            <AiPetIcon size="sm" mood={isSending ? "thinking" : "idle"} />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-sm font-bold truncate">{petTitle}</h2>
-                <Badge
-                  variant="outline"
-                  className={cn(
-                    "text-[10px] px-1.5 py-0 border",
-                    mode === "live"
-                      ? "bg-success-soft text-success border-success-line"
-                      : "bg-accent text-primary border-primary/30"
-                  )}
-                >
+                <h2 className="truncate font-sans text-sm font-semibold tracking-normal">{petTitle}</h2>
+                <Badge variant={mode === "live" ? "success" : "outline"} className="px-1.5 py-0 text-[11px]">
                   {mode === "live" ? "Live" : "Preview"}
                 </Badge>
               </div>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="truncate text-xs text-muted-foreground">
                 {role === "DOCTOR"
-                  ? "Schedule, clinical context & sign-offs"
-                  : "Doctor slots, booking holds & records"}
+                  ? "Your schedule, patient context and approvals"
+                  : "Doctors, open slots and your records"}
               </p>
             </div>
           </div>
@@ -136,12 +128,12 @@ export function FloatingAgentChatPanel({
               onClick={() => createThread()}
               aria-label="New chat"
               title="New chat"
-              className="text-muted-foreground hover:text-white hover:bg-card/10"
+              className="text-muted-foreground hover:text-foreground"
             >
               <MessageSquarePlus className="w-4 h-4" />
             </Button>
 
-            <Button asChild type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-white hover:bg-card/10">
+            <Button asChild type="button" variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-foreground">
               <Link href={assistantHref} aria-label="Expand full workspace" title="Expand full workspace" onClick={onClose}>
                 <Maximize2 className="w-4 h-4" />
               </Link>
@@ -154,7 +146,7 @@ export function FloatingAgentChatPanel({
               onClick={onClose}
               aria-label="Close AI chat"
               title="Close AI chat"
-              className="text-muted-foreground hover:text-white hover:bg-card/10"
+              className="text-muted-foreground hover:text-foreground"
             >
               <X className="w-4 h-4" />
             </Button>
@@ -162,31 +154,28 @@ export function FloatingAgentChatPanel({
         </div>
 
         {pendingApprovals.length > 0 && (
-          <div className="px-3.5 py-2 bg-warning-soft border-b border-warning-line flex items-center gap-2 text-xs text-warning">
+          <div className="flex items-center gap-2 border-b border-warning-line bg-warning-soft px-4 py-2 text-xs text-warning">
             <ShieldAlert className="w-4 h-4 text-warning shrink-0" />
             <span className="font-medium truncate">
               {pendingApprovals.length === 1
-                ? "1 action awaiting your approval below"
-                : `${pendingApprovals.length} actions awaiting your approval`}
+                ? "1 action is waiting for your approval below"
+                : `${pendingApprovals.length} actions are waiting for your approval`}
             </span>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-3.5 space-y-4 bg-background" aria-live="polite">
+        <div className="flex-1 space-y-4 overflow-y-auto bg-background p-4" aria-live="polite">
           {messages.length === 0 ? (
-            <div className="py-3 space-y-4">
-              <div className="flex flex-col items-center text-center space-y-2 px-2">
-                <AiPetIcon size="xl" mood="excited" showGlow />
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-foreground">
-                    {userName ? `Hi ${userName}, I'm PulsePet!` : "Hi, I'm PulsePet!"}
-                  </h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+            <div className="space-y-4 py-2">
+              <div className="space-y-1.5 px-1">
+                <h3 className="text-base font-semibold text-foreground">
+                  {userName ? `Hi ${userName.split(" ")[0]}, what do you need?` : "What do you need?"}
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
                     {role === "DOCTOR"
-                      ? "Ask me about your open slots, patient documents, or stage schedule actions."
-                      : "Ask me to find doctors, check slot availability, or help manage your visits."}
-                  </p>
-                </div>
+                    ? "I can look up your open slots and patient documents, and prepare schedule changes for you to approve."
+                    : "I can find doctors, check open slots and prepare a booking for you to confirm. I never book without your OK."}
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -196,10 +185,10 @@ export function FloatingAgentChatPanel({
                     type="button"
                     disabled={isSending}
                     onClick={() => void sendMessage(starter.prompt)}
-                    className="w-full text-left rounded-xl border bg-card px-3 py-2.5 hover:border-success-line hover:bg-success-soft transition-colors disabled:opacity-50"
+                    className="w-full rounded-lg border bg-card px-3 py-2.5 text-left transition-colors duration-150 hover:bg-muted disabled:opacity-50"
                   >
-                    <p className="text-xs font-semibold text-foreground">{starter.title}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{starter.description}</p>
+                    <p className="text-sm font-medium text-foreground">{starter.title}</p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{starter.description}</p>
                   </button>
                 ))}
               </div>
@@ -218,10 +207,10 @@ export function FloatingAgentChatPanel({
 
           {isSending && (
             <div className="flex items-center gap-2.5">
-              <AiPetIcon size="sm" mood="thinking" showGlow />
-              <div className="rounded-xl rounded-bl-sm border bg-card px-3.5 py-2 text-xs text-muted-foreground flex items-center gap-2">
-                <Loader2 className="w-3.5 h-3.5 animate-spin text-success" />
-                PulsePet is thinking...
+              <AiPetIcon size="sm" mood="thinking" />
+              <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin text-primary" aria-hidden="true" />
+                Looking that up...
               </div>
             </div>
           )}
@@ -235,7 +224,7 @@ export function FloatingAgentChatPanel({
               <AlertCircle className="w-3.5 h-3.5 shrink-0" />
               <span className="truncate">{error}</span>
             </span>
-            <button type="button" onClick={clearError} aria-label="Dismiss error" className="hover:opacity-75 shrink-0">
+            <button type="button" onClick={clearError} aria-label="Dismiss error" className="-m-1 shrink-0 rounded p-1 hover:opacity-75">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -249,28 +238,28 @@ export function FloatingAgentChatPanel({
               onKeyDown={handleKeyDown}
               placeholder={
                 role === "DOCTOR"
-                  ? "Ask PulsePet about slots or patients..."
-                  : "Ask PulsePet about doctors or slots..."
+                  ? "Ask about your slots or a patient..."
+                  : "Ask about doctors or open slots..."
               }
               aria-label="Message AI assistant"
               rows={2}
               disabled={isSending}
-              className="min-h-[46px] max-h-28 resize-none text-xs"
+              className="min-h-[46px] max-h-28 resize-none text-sm"
             />
             <Button type="submit" size="icon" disabled={!canSend} aria-label="Send message">
               {isSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             </Button>
           </div>
 
-          <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
             <span className="truncate">
               {inputValidation && !inputValidation.valid ? (
                 <span className="text-destructive font-medium">{inputValidation.error}</span>
               ) : (
-                "Enter to send • Shift+Enter for newline"
+                "Enter to send, Shift+Enter for a new line"
               )}
             </span>
-            <span className={cn("font-mono shrink-0", input.length > MAX_AGENT_MESSAGE_LENGTH ? "text-destructive font-semibold" : "")}>
+            <span className={cn("shrink-0 tabular-nums", input.length > MAX_AGENT_MESSAGE_LENGTH ? "text-destructive font-semibold" : "")}>
               {input.length}/{MAX_AGENT_MESSAGE_LENGTH}
             </span>
           </div>

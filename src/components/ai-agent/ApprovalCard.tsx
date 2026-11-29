@@ -71,7 +71,7 @@ export function ApprovalCard({
   const statusBadge = (() => {
     if (isFailed) {
       return (
-        <Badge className="bg-danger-soft text-danger border-danger-line hover:bg-danger-soft">
+        <Badge variant="destructive">
           <XCircle className="w-3 h-3" />
           Execution Failed
         </Badge>
@@ -79,7 +79,7 @@ export function ApprovalCard({
     }
     if (approval.status === "APPROVED") {
       return (
-        <Badge className="bg-success-soft text-success border-success-line hover:bg-success-soft">
+        <Badge variant="success">
           <CheckCircle2 className="w-3 h-3" />
           Approved
         </Badge>
@@ -87,7 +87,7 @@ export function ApprovalCard({
     }
     if (approval.status === "REJECTED") {
       return (
-        <Badge className="bg-danger-soft text-danger border-danger-line hover:bg-danger-soft">
+        <Badge variant="destructive">
           <XCircle className="w-3 h-3" />
           Rejected
         </Badge>
@@ -139,7 +139,7 @@ export function ApprovalCard({
           <div className="flex flex-wrap items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
             <h4 className="text-sm font-semibold text-foreground">{approval.title}</h4>
-            <Badge variant="outline" className="font-mono text-[10px] px-1.5 py-0">
+            <Badge variant="outline" className="font-mono text-[11px] px-1.5 py-0">
               {approval.actionType}
             </Badge>
           </div>
@@ -197,11 +197,10 @@ export function ApprovalCard({
           <div className="flex flex-wrap items-center justify-end gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant="destructive-outline"
               size="sm"
               disabled={isProcessing}
               onClick={() => onDecide(approval.approvalId, "REJECTED", decisionNote)}
-              className="text-danger border-danger-line hover:bg-danger-soft hover:text-danger"
             >
               {isProcessing ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />

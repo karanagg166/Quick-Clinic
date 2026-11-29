@@ -22,7 +22,7 @@ export function BackendStatusBanner() {
   return (
     <aside
       aria-label="Server connectivity status"
-      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border bg-background/95 p-3.5 shadow-lg backdrop-blur-sm transition-all animate-in fade-in slide-in-from-bottom-2 dark:border-border"
+      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border bg-background/95 p-3.5 shadow-lg transition-all animate-in fade-in slide-in-from-bottom-2 dark:border-border"
     >
       <div className="flex items-start gap-3">
         {isWaking && (

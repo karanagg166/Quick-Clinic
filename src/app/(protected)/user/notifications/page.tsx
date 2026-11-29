@@ -131,7 +131,7 @@ export default function NotificationsPage(){
 
                     <div className="space-y-3">
                         {visibleNotifications.map((n) => (
-                            <Card key={n.id} className={n.isRead ? "border bg-muted/50" : "border shadow-sm"}>
+                            <Card key={n.id} className={n.isRead ? "border bg-muted/50" : "border"}>
                                 <CardContent className="p-4">
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="flex-1">

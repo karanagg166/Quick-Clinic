@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 export default function UnauthorizedPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-6 py-12">
-      <Card className="w-full max-w-md text-center border shadow-sm">
+      <Card className="w-full max-w-md text-center border">
         <CardHeader>
           <Badge variant="destructive" className="mx-auto mb-2">Access Denied</Badge>
           <CardTitle className="text-3xl font-semibold">Error 403: Unauthorized</CardTitle>

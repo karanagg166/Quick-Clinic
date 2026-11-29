@@ -155,7 +155,7 @@ export default function DoctorLeaveManagementPage() {
       </div>
 
       {/* Active & Upcoming Leaves Section */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl">
             <Calendar className="w-5 h-5 text-primary" />
@@ -261,7 +261,7 @@ export default function DoctorLeaveManagementPage() {
       )}
 
       {/* Past / Older Leaves Section */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-xl text-muted-foreground">
             <Clock className="w-5 h-5" />

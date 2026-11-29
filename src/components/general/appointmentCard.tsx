@@ -40,7 +40,7 @@ export default function AppointmentCard({
   };
 
   return (
-    <Card className="hover:shadow-lg transition-shadow">
+    <Card className="hover:shadow-lg">
       <CardHeader>
         <div className="flex items-start gap-3">
           <Avatar

@@ -364,7 +364,7 @@ export default function DoctorTodayAppointmentsPage() {
             return (
               <Card
                 key={appt.id}
-                className="rounded-xl border transition-all hover:shadow-md overflow-hidden bg-card"
+                className="rounded-xl border transition-all overflow-hidden bg-card"
               >
                 <CardContent className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-5">
                   {/* Patient & Slot Info */}

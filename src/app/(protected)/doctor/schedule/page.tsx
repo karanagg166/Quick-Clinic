@@ -401,7 +401,7 @@ export default function DoctorSchedulePage() {
       </div>
 
       {/* View Switcher & Date Bar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-4">
           {/* View Mode Buttons */}
           <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border/40">
@@ -578,7 +578,7 @@ export default function DoctorSchedulePage() {
           )}
 
           {/* Section 1: Booked Appointments */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3 border-b border-border/40">
               <div className="flex items-center justify-between">
                 <div>
@@ -687,7 +687,7 @@ export default function DoctorSchedulePage() {
           </Card>
 
           {/* Section 2: Free Time Slots (Open for Booking) */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3 border-b border-border/40">
               <div className="flex items-center justify-between">
                 <div>
@@ -755,7 +755,7 @@ export default function DoctorSchedulePage() {
           </Card>
 
           {/* Section 3: Full Individual Slot Breakdown */}
-          <Card className="border shadow-xs">
+          <Card className="border">
             <CardHeader className="pb-3">
               <CardTitle className="text-base font-semibold">All Day Slots Breakdown</CardTitle>
               <CardDescription className="text-xs">
@@ -807,7 +807,7 @@ export default function DoctorSchedulePage() {
         <div className="space-y-6 animate-fadeIn">
           {/* Week Summary Meter */}
           {weekMetrics && (
-            <Card className="border shadow-xs bg-muted/20">
+            <Card className="border bg-muted/20">
               <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">Week Summary</h3>
@@ -861,7 +861,7 @@ export default function DoctorSchedulePage() {
                     }`}
                   >
                     <CardHeader className="p-3 pb-2 text-center border-b border-border/40">
-                      <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <p className="text-[11px] font-bold text-muted-foreground">
                         {dayItem.dayName.slice(0, 3)}
                       </p>
                       <p className={`text-base font-bold ${isToday ? "text-primary" : "text-foreground"}`}>
@@ -931,7 +931,7 @@ export default function DoctorSchedulePage() {
       {/* 3. MONTH VIEW */}
       {/* ==================================================================== */}
       {viewMode === "month" && (
-        <Card className="border shadow-xs animate-fadeIn">
+        <Card className="border animate-fadeIn">
           <CardHeader className="pb-3 border-b border-border/40">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
