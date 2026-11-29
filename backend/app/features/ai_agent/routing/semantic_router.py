@@ -28,7 +28,15 @@ _WRITE = re.compile(
 _LIVE = re.compile(r"\b(?:slots?|available|availability|balance|payments?|pending|today|right now|earnings)\b", re.I)
 _RECORD = re.compile(r"\b(?:record|results?|account|profile|documents?|reports?|appointments?|doctor|history)\b", re.I)
 _PERSONAL = re.compile(r"\b(?:my|mine|our|me|patient\s+\w+|[0-9]{4,}|[0-9a-f]{8}-[0-9a-f]{4}-)\b", re.I)
-_OUTSIDE = re.compile(r"\b(?:leetcode|write (?:code|a poem)|homework|politics|sorting algorithm|debug my code)\b", re.I)
+_OUTSIDE = re.compile(
+    r"\b(?:leetcode|homework|politics|political|elections?|sorting algorithm|debug my code"
+    r"|stock market|share prices?|crypto(?:currency)?|bitcoin|cricket scores?|football scores?"
+    r"|write (?:code|a poem|an? (?:essay|story|novel|song))"
+    # Programming requests: "write a python script", "debug this javascript function".
+    r"|(?:write|debug|fix|refactor|generate)\b[\s\S]{0,25}\b(?:(?:python|javascript|java|typescript|sql|c\+\+|rust)\s+"
+    r"(?:code|script|program|function|class|query)|code|script|program|regex))\b",
+    re.I,
+)
 
 
 @dataclass(frozen=True, slots=True)
