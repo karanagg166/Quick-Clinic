@@ -19,7 +19,7 @@ export default function PatientAssistantPage() {
 
   if (!user?.id || user.role !== "PATIENT") {
     return (
-      <Card className="max-w-2xl mx-auto border shadow-sm">
+      <Card className="max-w-2xl mx-auto border">
         <CardContent className="p-6">
           <div className="flex items-center gap-3 text-destructive">
             <AlertCircle className="h-5 w-5" />

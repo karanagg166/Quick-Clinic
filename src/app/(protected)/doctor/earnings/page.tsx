@@ -308,7 +308,7 @@ export default function DoctorEarnings() {
       <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />
 
       {/* Balance Card */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Wallet className="w-5 h-5" />
@@ -349,7 +349,7 @@ export default function DoctorEarnings() {
       </Card>
 
       {/* Bank Details Card */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="w-5 h-5" />
@@ -480,7 +480,7 @@ export default function DoctorEarnings() {
       <PayoutHistory withdrawals={withdrawals} loadingWithdrawals={loadingWithdrawals} />
 
       {/* Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Filter Earnings</CardTitle>
         </CardHeader>
@@ -564,7 +564,7 @@ export default function DoctorEarnings() {
       {/* Stats and Charts */}
       {!loading && data && data.count > 0 && (
         <div className="space-y-6">
-          <Card className="border shadow-sm">
+          <Card className="border">
             <CardHeader>
               <CardTitle>Earnings Summary</CardTitle>
             </CardHeader>

@@ -97,7 +97,7 @@ export function DoctorMedicalDocumentHeader({
       </div>
 
       {/* Patient Header Banner */}
-      <Card className="border shadow-xs bg-card">
+      <Card className="border bg-card">
         <CardContent className="p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">

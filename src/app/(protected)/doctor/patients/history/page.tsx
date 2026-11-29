@@ -147,10 +147,10 @@ function DoctorPatientHistoryLogsContent() {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Total Consultation Logs
               </p>
               <p className="text-2xl font-bold mt-1 text-foreground">{totalLogs}</p>
@@ -161,10 +161,10 @@ function DoctorPatientHistoryLogsContent() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Completed Visits
               </p>
               <div className="flex items-baseline gap-2 mt-1">
@@ -178,10 +178,10 @@ function DoctorPatientHistoryLogsContent() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 No-Show Logs
               </p>
               <p className="text-2xl font-bold mt-1 text-warning">{noShowLogs}</p>
@@ -192,10 +192,10 @@ function DoctorPatientHistoryLogsContent() {
           </CardContent>
         </Card>
 
-        <Card className="border shadow-xs hover:shadow-md transition-shadow">
+        <Card className="border">
           <CardContent className="p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Cancelled / Expired
               </p>
               <p className="text-2xl font-bold mt-1 text-danger">{cancelledLogs}</p>
@@ -208,7 +208,7 @@ function DoctorPatientHistoryLogsContent() {
       </div>
 
       {/* Filter & Search Toolbar */}
-      <Card className="border shadow-xs">
+      <Card className="border">
         <CardContent className="p-4 space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
             <div className="relative md:col-span-2">
@@ -328,7 +328,7 @@ function DoctorPatientHistoryLogsContent() {
               return (
                 <Card
                   key={log.id}
-                  className="rounded-xl border shadow-xs hover:shadow-md transition-all bg-card overflow-hidden"
+                  className="rounded-xl border transition-all bg-card overflow-hidden"
                 >
                   <CardContent className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                     {/* Left: Date badge + Patient summary */}

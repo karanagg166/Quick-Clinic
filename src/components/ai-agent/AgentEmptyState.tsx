@@ -42,17 +42,15 @@ export function AgentEmptyState({
 }: AgentEmptyStateProps) {
   return (
     <div className="max-w-2xl mx-auto py-4 sm:py-8 space-y-6">
-      <div className="text-center space-y-2">
-        <div className="flex justify-center">
-          <AiPetIcon size="xl" mood="excited" showGlow />
-        </div>
-        <h2 className="text-xl font-bold text-foreground">
-          {userName ? `Hello, ${userName}` : portalTitle}
+      <div className="space-y-2">
+        <AiPetIcon size="lg" mood="idle" />
+        <h2 className="pt-2 text-2xl text-foreground">
+          {userName ? `Hello, ${userName.split(" ")[0]}` : portalTitle}
         </h2>
-        <p className="text-sm text-muted-foreground max-w-lg mx-auto">
+        <p className="max-w-lg text-sm leading-relaxed text-muted-foreground">
           {role === "DOCTOR"
-            ? "Ask about your open schedule slots, upcoming appointments, or authorized patient records. Mutating actions always pause for your sign-off."
-            : "Ask about your uploaded medical documents, search doctors & open slots, or manage appointments. Mutating actions always pause for your approval."}
+            ? "Ask about your open slots, upcoming appointments or the records of patients you are seeing. Anything that changes your schedule waits for your sign-off."
+            : "Ask about your uploaded documents, find a doctor with open slots, or manage a booking. Nothing is booked or changed until you approve it."}
         </p>
       </div>
 
@@ -65,7 +63,7 @@ export function AgentEmptyState({
               type="button"
               disabled={isSending}
               onClick={() => onSelectStarter(starter.prompt)}
-              className="text-left rounded-xl border bg-card p-3.5 hover:border-primary/40 hover:shadow-xs transition-all space-y-1.5 disabled:opacity-50"
+              className="space-y-1.5 rounded-lg border bg-card p-3.5 text-left transition-colors duration-150 hover:bg-muted disabled:opacity-50"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-foreground">
@@ -73,7 +71,7 @@ export function AgentEmptyState({
                 </span>
                 <Badge
                   variant="outline"
-                  className={cn("text-[10px] px-1.5 py-0", risk.className)}
+                  className={cn("px-1.5 py-0 text-[11px]", risk.className)}
                 >
                   {risk.label}
                 </Badge>

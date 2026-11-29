@@ -71,7 +71,7 @@ export default function ChatPage() {
 
     if (!user?.id || user.role !== "PATIENT") {
         return (
-            <Card className="max-w-2xl mx-auto border shadow-sm">
+            <Card className="max-w-2xl mx-auto border">
                 <CardContent className="p-6">
                     <div className="flex items-center gap-3 text-destructive">
                         <AlertCircle className="h-5 w-5" />
@@ -133,7 +133,7 @@ export default function ChatPage() {
                                 transition={{ delay: index * 0.1 }}
                             >
                                 <Card 
-                                    className="border shadow-sm hover:shadow-md transition-all cursor-pointer"
+                                    className="border transition-all cursor-pointer"
                                     onClick={() => handleOpenChat(chat.id)}
                                 >
                                     <CardContent className="p-4">

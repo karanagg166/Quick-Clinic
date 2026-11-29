@@ -825,7 +825,7 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
   return (
     <div className="flex flex-col h-[calc(100vh-10rem)] min-h-[480px] max-h-[760px] bg-background border rounded-xl shadow-xs overflow-hidden">
       {/* Header */}
-      <div className="border-b px-3.5 sm:px-6 py-3.5 sticky top-0 z-10 bg-background/95 backdrop-blur">
+      <div className="border-b px-3.5 sm:px-6 py-3.5 sticky top-0 z-10 bg-background/95">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h2 className="text-lg sm:text-xl font-semibold tracking-tight">Chat</h2>

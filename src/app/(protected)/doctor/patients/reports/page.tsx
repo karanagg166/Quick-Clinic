@@ -198,7 +198,7 @@ function DoctorPatientReportsContent() {
       {/* Main Layout Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Patient Selector (Hidden in Print) */}
-        <Card className="lg:col-span-4 border shadow-xs print:hidden">
+        <Card className="lg:col-span-4 border print:hidden">
           <CardHeader className="p-4 pb-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <User className="w-4 h-4 text-primary" /> Select Patient
@@ -278,7 +278,7 @@ function DoctorPatientReportsContent() {
               </CardContent>
             </Card>
           ) : (
-            <Card className="border shadow-md rounded-xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
+            <Card className="border rounded-xl bg-card overflow-hidden print:border-none print:shadow-none print:p-0">
               {/* Report Header / Clinic Branding */}
               <div className="from-primary/10 via-primary/5 to-transparent p-6 border-b flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>

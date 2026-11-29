@@ -209,7 +209,7 @@ export default function FindDoctorsPage() {
       </div>
 
       {/* Search Filters */}
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle>Search Filters</CardTitle>
         </CardHeader>

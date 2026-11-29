@@ -14,7 +14,7 @@ export default function EarningsSummaryCards({ summaryData, loadingSummary }: {
         { label: "This Month", value: summaryData.month, icon: <CalendarDays className="w-5 h-5 text-info" /> },
         { label: "This Year", value: summaryData.year, icon: <CalendarDays className="w-5 h-5 text-warning" /> },
       ].map((stat, i) => (
-        <Card key={i} className="border shadow-sm">
+        <Card key={i} className="border">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               {stat.label}

@@ -177,7 +177,7 @@ export default function UploadMedicalDocumentPage() {
       {/* Form View */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Step 1: Upload File */}
-        <Card className="border shadow-xs bg-card">
+        <Card className="border bg-card">
           <CardHeader className="pb-4">
             <CardTitle className="text-base font-semibold">
               1. Select Document File
@@ -203,7 +203,7 @@ export default function UploadMedicalDocumentPage() {
         </Card>
 
         {/* Step 2: Metadata */}
-        <Card className="border shadow-xs bg-card">
+        <Card className="border bg-card">
           <CardHeader className="pb-4">
             <CardTitle className="text-base font-semibold">
               2. Document Information

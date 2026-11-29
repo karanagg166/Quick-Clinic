@@ -211,7 +211,7 @@ export default function DoctorDetails() {
         </div>
 
         {/* Doctor Profile Header Card */}
-        <Card className="overflow-hidden border-2 shadow-lg">
+        <Card className="overflow-hidden border-2">
           <div className="h-32"></div>
           <CardContent className="relative px-6 pb-6">
             {/* Avatar positioned over gradient */}
@@ -316,7 +316,7 @@ export default function DoctorDetails() {
         {/* About & Details Section */}
         <div className="grid md:grid-cols-3 gap-6">
           {/* About Doctor - Takes 2 columns */}
-          <Card className="md:col-span-2 shadow-md">
+          <Card className="md:col-span-2">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <div className="bg-accent p-2 rounded-lg">
@@ -518,7 +518,7 @@ function StarInput({ value, onChange, disabled }: { value: number; onChange: (v:
           key={i}
           type="button"
           onClick={() => !disabled && onChange(i)}
-          className={`text-3xl leading-none focus:outline-none transition-all transform hover:scale-110 ${
+          className={`text-3xl leading-none focus:outline-none transition-all transform ${
             disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
           disabled={disabled}
@@ -548,7 +548,7 @@ function CommentItem({ comment }: { comment: any }) {
   });
 
   return (
-    <div className="border border-border rounded-lg p-4 hover:shadow-md transition-shadow bg-card">
+    <div className="border border-border rounded-lg p-4 bg-card">
       <div className="flex gap-4">
         <Avatar 
           src={comment.user?.profileImageUrl} 

@@ -28,7 +28,7 @@ export default function PatientChatPage({ params }: { params: Promise<{ relation
             transition={{ duration: 0.4 }}
             className="space-y-6"
         >
-            <Card className="border shadow-sm">
+            <Card className="border">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <MessageCircle className="w-5 h-5" />

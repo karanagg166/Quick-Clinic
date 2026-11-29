@@ -25,7 +25,7 @@ export default function PayoutHistory({ withdrawals, loadingWithdrawals }: {
   loadingWithdrawals: boolean;
 }) {
   return (
-    <Card className="border shadow-sm">
+    <Card className="border">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <History className="w-5 h-5" />

@@ -42,7 +42,7 @@ export function MedicalDocumentFilters({
     filters.sortBy !== "newest";
 
   return (
-    <Card className="border shadow-xs bg-card">
+    <Card className="border bg-card">
       <CardHeader className="pb-3 flex flex-row items-center justify-between space-y-0">
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-primary" />

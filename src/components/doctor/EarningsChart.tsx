@@ -67,7 +67,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
   if (loading) {
     return (
-      <Card className="border shadow-sm">
+      <Card className="border">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Activity className="w-5 h-5 text-success animate-spin" />
@@ -88,7 +88,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
   if (!data || dailyData.length === 0) {
     return (
-      <Card className="border shadow-sm bg-muted">
+      <Card className="border bg-muted">
         <CardContent className="p-8 text-center space-y-3">
           <BarChart3 className="w-12 h-12 text-muted-foreground mx-auto" />
           <h3 className="font-semibold text-foreground">No Earnings Data Available</h3>
@@ -140,32 +140,32 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
     <div className="space-y-6">
       {/* Metric Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="p-4 border shadow-sm hover:shadow transition ">
-          <div className="flex items-center gap-2 text-success text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border hover:shadow transition ">
+          <div className="flex items-center gap-2 text-success text-xs font-semibold mb-1">
             <IndianRupee className="w-4 h-4" /> Total Earned
           </div>
           <p className="text-2xl font-bold text-foreground">₹{totalEarnings.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground mt-1">{dailyData.length} active day(s)</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition ">
-          <div className="flex items-center gap-2 text-primary text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border hover:shadow transition ">
+          <div className="flex items-center gap-2 text-primary text-xs font-semibold mb-1">
             <TrendingUp className="w-4 h-4" /> Daily Average
           </div>
           <p className="text-2xl font-bold text-foreground">₹{avgEarning.toLocaleString()}</p>
           <p className="text-xs text-muted-foreground mt-1">Per active day</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition ">
-          <div className="flex items-center gap-2 text-info text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border hover:shadow transition ">
+          <div className="flex items-center gap-2 text-info text-xs font-semibold mb-1">
             <BarChart3 className="w-4 h-4" /> Peak Revenue
           </div>
           <p className="text-2xl font-bold text-foreground">₹{peakDay ? peakDay.earnings.toLocaleString() : 0}</p>
           <p className="text-xs text-muted-foreground mt-1">{peakDay?.date || "N/A"}</p>
         </Card>
 
-        <Card className="p-4 border shadow-sm hover:shadow transition ">
-          <div className="flex items-center gap-2 text-warning text-xs font-semibold uppercase tracking-wider mb-1">
+        <Card className="p-4 border hover:shadow transition ">
+          <div className="flex items-center gap-2 text-warning text-xs font-semibold mb-1">
             <Calendar className="w-4 h-4" /> Consultations
           </div>
           <p className="text-2xl font-bold text-foreground">
@@ -213,7 +213,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
       <div className={`grid gap-6 ${activeTab === "both" ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"}`}>
         {/* Daily Bar Chart */}
         {(activeTab === "both" || activeTab === "bar") && (
-          <Card className="border shadow-sm overflow-hidden">
+          <Card className="border overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-success" />
@@ -310,7 +310,7 @@ export default function EarningsChart({ data, loading }: EarningsChartProps) {
 
         {/* Earnings Trend Area Chart */}
         {(activeTab === "both" || activeTab === "trend") && (
-          <Card className="border shadow-sm overflow-hidden">
+          <Card className="border overflow-hidden">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-primary" />
