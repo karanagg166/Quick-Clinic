@@ -19,11 +19,10 @@ async def test_lifespan_starts_and_stops_notification_worker(db, monkeypatch):
     monkeypatch.setattr(lifecycle, "engine", db.engine)
     started = []
 
-    async def idle_worker():
-        import asyncio
-
+    async def idle_worker(stop):
         started.append(True)
-        await asyncio.Event().wait()
+        await stop.wait()  # graceful shutdown signals the worker instead of cancelling it
+        started.append("stopped")
 
     monkeypatch.setattr(lifecycle, "deliver_pending_notifications", idle_worker)
     from app.infrastructure import realtime
@@ -37,3 +36,4 @@ async def test_lifespan_starts_and_stops_notification_worker(db, monkeypatch):
 
         await asyncio.sleep(0)
         assert started == [True]
+    assert started == [True, "stopped"]

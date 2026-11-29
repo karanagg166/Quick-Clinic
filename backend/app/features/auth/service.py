@@ -5,9 +5,10 @@ import secrets
 from datetime import timedelta
 import httpx
 from fastapi import HTTPException
-from sqlalchemy import delete, insert, select, update
+from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 from app.core.config import get_settings
+from app.core.resilience import bulkhead
 from app.infrastructure.database import new_id, tables, utcnow
 from app.infrastructure.audit import record_audit_event
 from app.features.auth.passwords import hash_password_async, verify_password_async
@@ -87,6 +88,36 @@ async def authenticate_user(body: dict, db: AsyncConnection):
     }
 
 
+MAX_OTP_FAILURES = 5
+OTP_FAILURE_ACTION = "OTP Verification Failed"
+
+
+async def record_otp_failure(db: AsyncConnection, user_id: str) -> None:
+    """Count wrong codes against the live OTP; burn it after MAX_OTP_FAILURES.
+
+    The per-IP request limit alone lets a distributed attacker enumerate a 6-digit
+    code within its 10-minute lifetime. Failures are kept in AuditLog (durable and
+    shared by every instance) and committed before the error is returned.
+    """
+    otp, audit = tables["Otp"], tables["AuditLog"]
+    current = (await db.execute(select(otp.c.id, otp.c.createdAt).where(otp.c.userId == user_id))).first()
+    if current is None:
+        return
+    await record_audit_event(db, user_id, OTP_FAILURE_ACTION)
+    failures = (
+        await db.execute(
+            select(func.count()).where(
+                audit.c.userId == user_id,
+                audit.c.action == OTP_FAILURE_ACTION,
+                audit.c.createdAt >= current.createdAt,
+            )
+        )
+    ).scalar_one()
+    if failures >= MAX_OTP_FAILURES:
+        await db.execute(delete(otp).where(otp.c.id == current.id))
+    await db.commit()
+
+
 async def change_password(body: dict, user: dict, db: AsyncConnection):
     if body.get("email") != user["email"] and body.get("userId") != user["id"]:
         raise HTTPException(403, "Forbidden")
@@ -118,6 +149,7 @@ async def reset_password(body: dict, db: AsyncConnection):
         .returning(otp.c.id)
     )
     if consumed.scalar_one_or_none() is None:
+        await record_otp_failure(db, user["id"])
         raise HTTPException(400, "Invalid or expired OTP")
     await db.execute(
         update(users).where(users.c.id == user["id"]).values(password=hashed, updatedAt=utcnow())
@@ -144,7 +176,7 @@ async def send_email_otp(user_id: str, db: AsyncConnection):
         raise HTTPException(503, "Email service is not configured")
     code = str(secrets.randbelow(900000) + 100000)
     try:
-        async with httpx.AsyncClient(timeout=15) as client:
+        async with bulkhead("resend").slot(), httpx.AsyncClient(timeout=15) as client:
             sent = await client.post(
                 "https://api.resend.com/emails",
                 headers={"Authorization": f"Bearer {key}"},
@@ -186,6 +218,7 @@ async def verify_email_otp(user_id: str, body: dict, db: AsyncConnection):
         .returning(otp.c.id)
     )
     if consumed.scalar_one_or_none() is None:
+        await record_otp_failure(db, user_id)
         raise HTTPException(400, "Invalid or expired OTP")
     await db.execute(
         update(tables["User"])

@@ -76,7 +76,7 @@ async def expire_holds(db, slot_id=None):
     return result.rowcount
 
 
-async def acquire_hold(db, slot_id, doctor_id, patient_id):
+async def acquire_hold(db, slot_id, doctor_id, patient_id, *, reuse_own_hold=False):
     slot_table, doctor_table, appointment_table = (tables[name] for name in ("Slot", "Doctor", "Appointment"))
     await expire_holds(db, slot_id)
     now = utcnow()
@@ -106,6 +106,17 @@ async def acquire_hold(db, slot_id, doctor_id, patient_id):
         appointment_table.c.status.in_(ACTIVE_STATUSES),
     ):
         raise HTTPException(409, "This slot is already booked")
+    if (
+        reuse_own_hold
+        and slot_record["status"] == "HELD"
+        and slot_record["heldByPatientId"] == patient_id
+        and slot_record["holdToken"]
+        and slot_record["holdExpiresAt"]
+        and as_utc_datetime(slot_record["holdExpiresAt"]) > as_utc_datetime(now)
+    ):
+        # A retried hold request (double click, network retry) returns the live lease
+        # instead of a misleading 409. Checkout never reuses holds implicitly.
+        return {"holdToken": slot_record["holdToken"], "expiresAt": slot_record["holdExpiresAt"]}
     token, expires_at = str(uuid4()), now + HOLD_TTL
     result = await db.execute(
         update(slot_table)
@@ -269,6 +280,14 @@ async def confirm_hold(db, *, slot_id, doctor_id, patient_id, token, payment_met
     if existing:
         if payment and existing.get("paymentId") == payment["id"] and existing["patientId"] == patient_id:
             return existing
+        if (
+            not payment
+            and payment_method == "OFFLINE"
+            and existing["paymentMethod"] == "OFFLINE"
+            and existing["patientId"] == patient_id
+            and existing["status"] == "CONFIRMED"
+        ):
+            return existing  # retried offline confirmation of this patient's own booking
         return None
     if payment_method == "ONLINE" and (
         not payment or payment["status"] != "SUCCESS" or payment["slotId"] != slot_id
