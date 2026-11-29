@@ -169,12 +169,28 @@ async def outcome(call):
 
 
 async def assert_parity(db, world):
-    patients_table = tables["Patient"]
+    from app.features.booking.service import appointment_detail
+
+    patients_table, relations_table = tables["Patient"], tables["DoctorPatientRelation"]
+    patients = {
+        patient_id: (await db.execute(select(patients_table).where(patients_table.c.id == patient_id)))
+        .mappings().first()
+        for patient_id in world["patients"]
+    }
+    relations = {
+        relation_id: (await db.execute(select(relations_table).where(relations_table.c.id == relation_id)))
+        .mappings().one()
+        for relation_id in world["relations"]
+    }
+    appointments = {}
+    for appointment_id in world["appointments"]:
+        row = (await db.execute(select(tables["Appointment"]).where(
+            tables["Appointment"].c.id == appointment_id))).mappings().one()
+        appointments[appointment_id] = (row, await appointment_detail(db, row))
     checked = 0
     for actor in world["actors"]:
         for patient_id in world["patients"]:
-            patient = (await db.execute(select(patients_table).where(patients_table.c.id == patient_id))
-                       ).mappings().first()
+            patient = patients[patient_id]
             if patient:
                 for allow_doctor in (False, True):
                     old = await outcome(lambda: legacy_authorize_patient_access(db, dict(patient), actor, allow_doctor))
@@ -189,19 +205,12 @@ async def assert_parity(db, world):
             new = await outcome(lambda: documents.get_owned_document(db, actor, document_id))
             assert old == new, (actor["id"], actor["role"], document_id)
             checked += 1
-        for relation_id in world["relations"]:
-            row = (await db.execute(select(tables["DoctorPatientRelation"]).where(
-                tables["DoctorPatientRelation"].c.id == relation_id))).mappings().one()
+        for relation_id, row in relations.items():
             new = await outcome(lambda: checked_relation(db, relation_id, actor))
             assert (new[0] == 200) == legacy_relation_permitted(row, actor), (actor["id"], relation_id)
             checked += 1
-        for appointment_id in world["appointments"]:
-            row = (await db.execute(select(tables["Appointment"]).where(
-                tables["Appointment"].c.id == appointment_id))).mappings().one()
+        for appointment_id, (row, detail) in appointments.items():
             for model, owner in (("Doctor", row["doctorId"]), ("Patient", row["patientId"])):
-                from app.features.booking.service import appointment_detail
-
-                detail = await appointment_detail(db, row)
                 expected = 200 if legacy_appointment_permitted(detail, actor) else 403
                 new = await outcome(lambda: get_authorized_appointment(db, actor, model, owner, appointment_id))
                 assert new[0] == expected, (actor["id"], actor["role"], appointment_id, model)
