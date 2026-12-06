@@ -207,6 +207,45 @@ async def test_leave_overlap_conflicts_but_adjacent_ranges_and_rescheduling_work
     assert len(listing.json()["leaves"]) == 1
 
 
+async def book_slot(db, doctor, patient, slot_id, status="CONFIRMED"):
+    appointment_id = new_id()
+    await db.execute(
+        insert(tables["Appointment"]).values(
+            id=appointment_id,
+            doctorId=doctor["doctorId"],
+            patientId=patient["patientId"],
+            slotId=slot_id,
+            status=status,
+            paymentMethod="OFFLINE",
+        )
+    )
+    return appointment_id
+
+
+async def appointment_status(db, appointment_id):
+    table = tables["Appointment"]
+    return (await db.execute(select(table.c.status).where(table.c.id == appointment_id))).scalar_one()
+
+
+async def test_leave_times_without_an_offset_are_clinic_wall_clock_time(client, db, seed_user):
+    doctor, patient = await seed_user("DOCTOR"), await seed_user()
+    booked = await book_slot(db, doctor, patient, await slot(db, doctor, "BOOKED"))  # 09:00 IST
+    root = f"/api/doctors/{doctor['doctorId']}/leave"
+    body = {"startDate": "2035-01-01T09:00", "endDate": "2035-01-01T09:20", "reason": "Clinic"}
+    created = await client.post(root, headers=auth(doctor), json=body)
+    assert created.status_code == 201, created.text
+    assert created.json()["startDate"].startswith("2035-01-01T03:30")
+    assert created.json()["cancelledAppointments"] == 1
+    assert await appointment_status(db, booked) == "CANCELLED"
+    # Editing one bound keeps the other stored instant unchanged (it is UTC already).
+    revised = await client.patch(
+        root, headers=auth(doctor), json={"leaveId": created.json()["id"], "newEndDate": "2035-01-01T09:40"}
+    )
+    assert revised.status_code == 200, revised.text
+    leave = revised.json()["leave"]
+    assert leave["startDate"].startswith("2035-01-01T03:30") and leave["endDate"].startswith("2035-01-01T04:10")
+
+
 @pytest.mark.parametrize(
     "body",
     [

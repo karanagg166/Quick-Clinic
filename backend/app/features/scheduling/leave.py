@@ -5,7 +5,7 @@ from sqlalchemy import delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncConnection
 from app.infrastructure.database import new_id, tables, utcnow
 from app.features.doctors.repository import owned_doctor
-from .validation import aware, parse_datetime
+from .validation import aware, parse_clinic_datetime
 
 (doctors_table, slots_table, schedules_table, leaves_table, appointments_table) = (
     tables[name] for name in ("Doctor", "Slot", "Schedule", "Leave", "Appointment")
@@ -18,15 +18,12 @@ async def apply_leave(db, doctor_id, start, end, reason):
 
     # Serializing on the doctor and affected slots prevents concurrent confirmations racing with leave creation
     await db.execute(select(doctors_table.c.id).where(doctors_table.c.id == doctor_id).with_for_update())
-    await db.execute(
-        select(slots_table.c.id)
-        .where(
-            slots_table.c.doctorId == doctor_id,
-            slots_table.c.startTime < end,
-            slots_table.c.endTime > start,
-        )
-        .with_for_update()
+    affected = (
+        slots_table.c.doctorId == doctor_id,
+        slots_table.c.startTime < end,
+        slots_table.c.endTime > start,
     )
+    await db.execute(select(slots_table.c.id).where(*affected).with_for_update())
 
     appointments = (
         (
@@ -36,8 +33,7 @@ async def apply_leave(db, doctor_id, start, end, reason):
                 .where(
                     appointments_table.c.doctorId == doctor_id,
                     appointments_table.c.status.in_(["PENDING", "CONFIRMED"]),
-                    slots_table.c.startTime < end,
-                    slots_table.c.endTime > start,
+                    *affected,
                 )
                 .with_for_update()
             )
@@ -67,12 +63,7 @@ async def apply_leave(db, doctor_id, start, end, reason):
         await persist_side_effects(db, dict(appt), status="CANCELLED")
     await db.execute(
         update(slots_table)
-        .where(
-            slots_table.c.doctorId == doctor_id,
-            slots_table.c.startTime < end,
-            slots_table.c.endTime > start,
-            slots_table.c.status.in_(["AVAILABLE", "HELD", "BOOKED"]),
-        )
+        .where(*affected, slots_table.c.status.in_(["AVAILABLE", "HELD", "BOOKED"]))
         .values(
             status="ON_LEAVE",
             holdToken=None,
@@ -129,7 +120,7 @@ async def list_leaves(doctor_id: str, filters, user, db: AsyncConnection):
     stmt = select(leaves_table).where(leaves_table.c.doctorId == doctor_id)
     for key in ("startDate", "endDate"):
         if filters.get(key):
-            value = parse_datetime(filters[key])
+            value = parse_clinic_datetime(filters[key])
             stmt = stmt.where(
                 leaves_table.c.startDate >= value if key == "startDate" else leaves_table.c.endDate <= value
             )
@@ -159,14 +150,12 @@ async def upsert_leave(doctor_id: str, body, method, user, db: AsyncConnection):
         )
         if not existing:
             raise HTTPException(404, "Leave not found")
-    start = parse_datetime(
-        body.get("newStartDate" if existing else "startDate")
-        or (existing["startDate"].isoformat() if existing else None)
-    )
-    end = parse_datetime(
-        body.get("newEndDate" if existing else "endDate")
-        or (existing["endDate"].isoformat() if existing else None)
-    )
+    def bound(key):
+        raw = body.get(f"new{key[0].upper()}{key[1:]}" if existing else key)
+        # Stored bounds are already naive UTC; only request input is clinic wall time.
+        return aware(existing[key]) if not raw and existing else parse_clinic_datetime(raw)
+
+    (start, end) = (bound("startDate"), bound("endDate"))
     reason = body.get("reason", existing["reason"] if existing else "")
     if not isinstance(reason, str) or not reason.strip() or start >= end or (end <= utcnow()):
         raise HTTPException(400, "A future, positive leave range and reason are required")
