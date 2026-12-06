@@ -4,7 +4,7 @@ import math
 from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
-from .repository import doctors_table, users_table, locations_table, doctor_view
+from .repository import doctors_table, users_table, locations_table, doctor_views
 from .schemas import SPECIALTIES
 from .routing import route_metrics
 
@@ -50,7 +50,7 @@ async def search_doctors(filters, db: AsyncConnection):
                 column == value if bound == "eq" else column <= value if bound == "le" else column >= value
             )
     rows = (await db.execute(stmt.order_by(doctors_table.c.id))).mappings().all()
-    result = [await doctor_view(db, row) for row in rows]
+    result = await doctor_views(db, rows)
     if "lat" not in q and "lng" not in q:
         for item in result:
             for key in ("email", "userId", "latitude", "longitude"):

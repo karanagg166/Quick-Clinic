@@ -18,20 +18,28 @@ async def list_withdrawals(params: dict[str, str], user: dict, db: AsyncConnecti
         query = query.where(table.c.status == status)
     if params.get("doctorId"):
         query = query.where(table.c.doctorId == params["doctorId"])
-    result = []
-    for row in (await db.execute(query.limit(500))).mappings():
-        owner = (
-            (
-                await db.execute(
-                    select(users)
-                    .select_from(users.join(doctor, doctor.c.userId == users.c.id))
-                    .where(doctor.c.id == row["doctorId"])
-                )
+    rows = (await db.execute(query.limit(500))).mappings().all()
+    # Owners and bank accounts are batch-loaded: two queries instead of two per row.
+    owners = {
+        owner["doctorId"]: owner
+        for owner in (
+            await db.execute(
+                select(doctor.c.id.label("doctorId"), users.c.id, users.c.name, users.c.email)
+                .select_from(users.join(doctor, doctor.c.userId == users.c.id))
+                .where(doctor.c.id.in_({row["doctorId"] for row in rows}))
             )
-            .mappings()
-            .one()
-        )
-        bank_account = (await db.execute(select(bank).where(bank.c.userId == owner["id"]))).mappings().first()
+        ).mappings()
+    } if rows else {}
+    banks = {}
+    if owners:
+        for account in (
+            await db.execute(select(bank).where(bank.c.userId.in_({o["id"] for o in owners.values()})))
+        ).mappings():
+            banks.setdefault(account["userId"], account)
+    result = []
+    for row in rows:
+        owner = owners[row["doctorId"]]
+        bank_account = banks.get(owner["id"])
         result.append(
             {
                 **dict(row),

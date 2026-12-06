@@ -103,3 +103,21 @@ def test_empty_timeline_has_zero_metrics_without_division_errors():
     metrics = day_metrics([])
     assert metrics["totalSlots"] == metrics["occupancyPercentage"] == 0
     assert metrics["nextAppointmentTime"] is None
+
+
+def test_day_metrics_sum_real_slot_lengths_not_ten_minute_units():
+    start = datetime(2035, 1, 1, 4, 30)  # 10:00 clinic time
+    statuses = ["AVAILABLE"] * 5 + ["BOOKED", "HELD", "UNAVAILABLE"]
+    rows = [
+        {
+            "status": status,
+            "startTime": start + timedelta(minutes=30 * index),
+            "endTime": start + timedelta(minutes=30 * (index + 1)),
+        }
+        for index, status in enumerate(statuses)
+    ]
+    metrics = day_metrics(rows)
+    assert metrics["totalWorkingMinutes"] == 240  # 10:00–14:00
+    assert metrics["freeMinutes"] == 150
+    assert metrics["busyMinutes"] == 60
+    assert sum(block["durationMinutes"] for block in timeline_blocks(rows)) == metrics["totalWorkingMinutes"]

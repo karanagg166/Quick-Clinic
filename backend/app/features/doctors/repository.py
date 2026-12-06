@@ -46,29 +46,57 @@ async def owned_doctor(db, doctor_id, user, lock=False):
     return dict(doctor)
 
 
-async def doctor_view(db, row):
-    user = (await db.execute(select(users_table).where(users_table.c.id == row["userId"]))).mappings().one()
-    location = (
-        (await db.execute(select(locations_table).where(locations_table.c.pincode == user["pinCode"])))
-        .mappings()
-        .first()
-    )
-    qualifications = list(
-        (
+USER_VIEW_FIELDS = ("name", "gender", "age", "email", "profileImageUrl")
+
+
+async def doctor_views(db, rows):
+    """Present many doctors with two queries total instead of three per doctor."""
+    rows = list(rows)
+    if not rows:
+        return []
+    people = {
+        person["id"]: person
+        for person in (
             await db.execute(
-                select(qualifications_table.c.qualification).where(
-                    qualifications_table.c.doctorId == row["id"]
+                select(
+                    users_table.c.id,
+                    *(users_table.c[k] for k in USER_VIEW_FIELDS),
+                    locations_table.c.city,
+                    locations_table.c.state,
                 )
+                .select_from(
+                    users_table.outerjoin(locations_table, locations_table.c.pincode == users_table.c.pinCode)
+                )
+                .where(users_table.c.id.in_({row["userId"] for row in rows}))
             )
-        ).scalars()
-    )
-    return {
-        **{
-            k: row[k]
-            for k in ("id", "userId", "specialty", "experience", "fees", "doctorBio", "latitude", "longitude")
-        },
-        **{k: user[k] for k in ("name", "gender", "age", "email", "profileImageUrl")},
-        "qualifications": qualifications,
-        "city": location["city"] if location else None,
-        "state": location["state"] if location else None,
+        ).mappings()
     }
+    qualifications: dict[str, list[str]] = {}
+    for doctor_id, qualification in (
+        await db.execute(
+            select(qualifications_table.c.doctorId, qualifications_table.c.qualification).where(
+                qualifications_table.c.doctorId.in_({row["id"] for row in rows})
+            )
+        )
+    ).all():
+        qualifications.setdefault(doctor_id, []).append(qualification)
+    views = []
+    for row in rows:
+        person = people[row["userId"]]
+        views.append(
+            {
+                **{
+                    k: row[k]
+                    for k in ("id", "userId", "specialty", "experience", "fees", "doctorBio", "latitude", "longitude")
+                },
+                **{k: person[k] for k in USER_VIEW_FIELDS},
+                "qualifications": qualifications.get(row["id"], []),
+                "city": person["city"],
+                "state": person["state"],
+            }
+        )
+    return views
+
+
+async def doctor_view(db, row):
+    return (await doctor_views(db, [row]))[0]
