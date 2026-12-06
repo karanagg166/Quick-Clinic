@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatusBadge from "@/components/general/StatusBadge";
 import { showToast } from "@/lib/toast";
+import { useClockTick } from "@/hooks/useClockTick";
 import { Calendar as CalendarIcon, CheckCircle2, UserX, MessageSquare, Clock, User, MapPin, CreditCard, ChevronLeft, ChevronRight, RotateCcw, Sparkles, Search } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,7 @@ function hasStarted(startTime?: string | null): boolean {
 
 export default function DoctorTodayAppointmentsPage() {
   const doctorId = useUserStore((s) => s.doctorId);
+  useClockTick(); // hasStarted() is time-dependent; keep an open page current
   const user = useUserStore((s) => s.user);
 
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayInClinicTimezone());

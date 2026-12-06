@@ -7,6 +7,7 @@ import StatusBadge from "@/components/general/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useUserStore } from "@/store/userStore";
 import { showToast } from "@/lib/toast";
+import { useClockTick } from "@/hooks/useClockTick";
 import {
   DEFAULT_CLINIC_TIMEZONE,
   formatAppointmentDate,
@@ -46,7 +47,9 @@ export default function AppointmentCard({ appointment, onStatusUpdate }: {
 
   const isPending = appointment.status.toUpperCase() === 'PENDING';
   const isConfirmed = appointment.status.toUpperCase() === 'CONFIRMED';
-  // The API only accepts COMPLETED / NO_SHOW once the visit has started.
+  // The API only accepts COMPLETED / NO_SHOW once the visit has started; the tick
+  // re-renders an open page so the buttons appear when the start time passes.
+  useClockTick();
   const startMs = new Date(appointment.appointmentTime ?? "").getTime();
   const hasStarted = Number.isNaN(startMs) || startMs <= getAuthoritativeNow().getTime();
   const isTerminal = ['COMPLETED', 'CANCELLED', 'EXPIRED', 'NO_SHOW'].includes(appointment.status.toUpperCase());
