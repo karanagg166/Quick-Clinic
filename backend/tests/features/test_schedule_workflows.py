@@ -79,6 +79,26 @@ async def test_ad_hoc_slot_rejects_overlap_allows_touching_boundary_and_can_be_r
     ).status_code == 404
 
 
+async def test_ad_hoc_slot_on_an_untouched_day_keeps_the_weekly_schedule(client, seed_user):
+    doctor = await seed_user("DOCTOR")
+    root = f"/api/doctors/{doctor['doctorId']}"
+    weekly = [{"day": "Monday", "slots": [{"start": "09:00", "end": "09:30"}]}]
+    assert (await client.post(root + "/schedule", headers=auth(doctor), json={"weeklySchedule": weekly})).status_code == 201
+    today = today_clinic()
+    monday = (today + timedelta(days=((7 - today.weekday()) % 7 or 7))).isoformat()
+    extra = await client.post(
+        root + "/slots", headers=auth(doctor), json={"date": monday, "startTime": "18:00", "endTime": "18:10"}
+    )
+    assert extra.status_code == 201, extra.text
+    clash = await client.post(
+        root + "/slots", headers=auth(doctor), json={"date": monday, "startTime": "09:05", "endTime": "09:15"}
+    )
+    assert clash.status_code == 409
+    slots = (await client.get(root + f"/slots?date={monday}")).json()["slots"]
+    starts = [row["startTime"][11:16] for row in slots]
+    assert starts == ["03:30", "03:40", "03:50", "12:30"]
+
+
 @pytest.mark.parametrize("status", ["BOOKED", "HELD"])
 async def test_booked_or_held_slots_cannot_be_edited_or_removed(client, db, seed_user, status):
     doctor = await seed_user("DOCTOR")
