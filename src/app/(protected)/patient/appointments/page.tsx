@@ -62,7 +62,7 @@ export default function PatientAppointmentsPage() {
   }, [patientId]);
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href="/patient">

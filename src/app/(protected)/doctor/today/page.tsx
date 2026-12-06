@@ -9,13 +9,21 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatusBadge from "@/components/general/StatusBadge";
 import { showToast } from "@/lib/toast";
+import { useClockTick } from "@/hooks/useClockTick";
 import { Calendar as CalendarIcon, CheckCircle2, UserX, MessageSquare, Clock, User, MapPin, CreditCard, ChevronLeft, ChevronRight, RotateCcw, Sparkles, Search } from "lucide-react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
-import { addDaysToDateString, DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, formatCalendarDate, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
+import { addDaysToDateString, DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, formatCalendarDate, getAuthoritativeNow, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
+
+/** COMPLETED and NO_SHOW are only accepted by the API once the visit has started. */
+function hasStarted(startTime?: string | null): boolean {
+  const ms = new Date(startTime ?? "").getTime();
+  return Number.isNaN(ms) || ms <= getAuthoritativeNow().getTime();
+}
 
 export default function DoctorTodayAppointmentsPage() {
   const doctorId = useUserStore((s) => s.doctorId);
+  useClockTick(); // hasStarted() is time-dependent; keep an open page current
   const user = useUserStore((s) => s.user);
 
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayInClinicTimezone());
@@ -57,7 +65,7 @@ export default function DoctorTodayAppointmentsPage() {
 
   const handleUpdateStatus = async (
     appointmentId: string,
-    newStatus: "COMPLETED" | "NO_SHOW" | "CANCELLED"
+    newStatus: "CONFIRMED" | "COMPLETED" | "NO_SHOW" | "CANCELLED"
   ) => {
     if (!doctorId) return;
     setUpdatingId(appointmentId);
@@ -86,6 +94,8 @@ export default function DoctorTodayAppointmentsPage() {
         showToast.info("Marked as No Show. Rebook invitation sent to patient's chat.");
       } else if (newStatus === "CANCELLED") {
         showToast.warning("Appointment cancelled and slot released.");
+      } else if (newStatus === "CONFIRMED") {
+        showToast.success("Visit confirmed.");
       }
     } catch (err: any) {
       showToast.error(err.message || "Failed to update appointment");
@@ -130,7 +140,7 @@ export default function DoctorTodayAppointmentsPage() {
   });
 
   return (
-    <div className="container mx-auto p-4 md:p-6 space-y-6 max-w-7xl">
+    <div className="container md:p-6 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-card p-6 rounded-xl border shadow-xs">
         <div>
@@ -387,7 +397,7 @@ export default function DoctorTodayAppointmentsPage() {
                   <div className="flex items-center gap-2 flex-wrap md:flex-nowrap shrink-0 border-t md:border-t-0 pt-3 md:pt-0">
                     <Button asChild variant="outline" size="sm" className="rounded-xl gap-1.5 text-xs"><Link href={`/doctor/chat`}><MessageSquare className="w-3.5 h-3.5 text-primary" /> Chat</Link></Button>
 
-                    {appt.status === "CONFIRMED" && (
+                    {appt.status === "CONFIRMED" && hasStarted(appt.appointmentTime) && (
                       <>
                         <Button
                           variant="default"
@@ -414,15 +424,14 @@ export default function DoctorTodayAppointmentsPage() {
                     )}
 
                     {appt.status === "PENDING" && (
+                      // A pending request has to be confirmed first; the API refuses PENDING -> COMPLETED.
                       <Button
-                        variant="default"
                         size="sm"
                         disabled={isUpdating}
-                        onClick={() => handleUpdateStatus(appt.id, "COMPLETED")}
-                        className="bg-success hover:bg-success/90 text-success-foreground rounded-xl gap-1.5 text-xs font-semibold"
+                        onClick={() => handleUpdateStatus(appt.id, "CONFIRMED")}
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        Mark Completed
+                        <CheckCircle2 aria-hidden="true" />
+                        {isUpdating ? "Updating..." : "Confirm visit"}
                       </Button>
                     )}
                   </div>

@@ -150,8 +150,9 @@ describe("processOnlinePayment Frontend Helper", () => {
     expect(result.error).toContain("Payment was captured");
   });
 
-  it("handles payment.failed event from Razorpay", async () => {
+  it("reports the last declined attempt when the patient closes the modal after a failure", async () => {
     let failureCallback: any = null;
+    let razorpayOptionsPassed: any = null;
     const mockOpen = vi.fn();
     const mockOn = vi.fn().mockImplementation((event: string, callback: any) => {
       if (event === "payment.failed") {
@@ -159,10 +160,10 @@ describe("processOnlinePayment Frontend Helper", () => {
       }
     });
 
-    (window as any).Razorpay = vi.fn().mockImplementation(() => ({
-      open: mockOpen,
-      on: mockOn,
-    }));
+    (window as any).Razorpay = vi.fn().mockImplementation((options: any) => {
+      razorpayOptionsPassed = options;
+      return { open: mockOpen, on: mockOn };
+    });
 
     global.fetch = vi.fn().mockResolvedValueOnce({
       ok: true,
@@ -188,11 +189,92 @@ describe("processOnlinePayment Frontend Helper", () => {
         description: "Payment declined by issuing bank",
       },
     });
+    // Razorpay keeps its modal open for a retry; the failure is final once it is closed.
+    razorpayOptionsPassed.modal.ondismiss();
 
     const result = await paymentPromise;
     expect(result.success).toBe(false);
     expect(result.error).toBe("Payment declined by issuing bank");
     expect(result.transactionId).toBeNull();
+  });
+
+  it("books the slot when a retry succeeds after a declined attempt in the same modal", async () => {
+    let failureCallback: any = null;
+    let razorpayOptionsPassed: any = null;
+    (window as any).Razorpay = vi.fn().mockImplementation((options: any) => {
+      razorpayOptionsPassed = options;
+      return {
+        open: vi.fn(),
+        on: (event: string, callback: any) => {
+          if (event === "payment.failed") failureCallback = callback;
+        },
+      };
+    });
+    global.fetch = vi.fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ok: true,
+          checkoutId: "chk_1",
+          keyId: "rzp_test_key_123",
+          order: { amount: 50000, currency: "INR", razorpayOrderId: "order_rzp_123" },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => ({ appointment: { id: "appointment_retry" } }),
+      });
+    const states: string[] = [];
+
+    const paymentPromise = processOnlinePayment({
+      doctorId: "doc_1",
+      slotId: "slot_1",
+      userId: "user_1",
+      onStateChange: (state) => states.push(state),
+    });
+    await new Promise((r) => setTimeout(r, 10));
+
+    failureCallback({ error: { description: "Card declined" } });
+    await razorpayOptionsPassed.handler({
+      razorpay_order_id: "order_rzp_123",
+      razorpay_payment_id: "pay_retry_ok",
+      razorpay_signature: "sig",
+    });
+
+    const result = await paymentPromise;
+    expect(result).toMatchObject({
+      success: true,
+      state: "BOOKED",
+      appointmentId: "appointment_retry",
+      transactionId: "pay_retry_ok",
+    });
+    expect(states).not.toContain("FAILED");
+  });
+
+  it("refuses a second checkout while one is still open", async () => {
+    let razorpayOptionsPassed: any = null;
+    (window as any).Razorpay = vi.fn().mockImplementation((options: any) => {
+      razorpayOptionsPassed = options;
+      return { open: vi.fn(), on: vi.fn() };
+    });
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        keyId: "rzp_test_key_123",
+        order: { amount: 50000, currency: "INR", razorpayOrderId: "order_rzp_123" },
+      }),
+    });
+
+    const first = processOnlinePayment({ doctorId: "doc_1", slotId: "slot_1", userId: "user_1" });
+    await new Promise((r) => setTimeout(r, 10));
+    const second = await processOnlinePayment({ doctorId: "doc_1", slotId: "slot_2", userId: "user_1" });
+    expect(second.success).toBe(false);
+    expect(second.error).toMatch(/already active/);
+
+    razorpayOptionsPassed.modal.ondismiss();
+    expect((await first).error).toBe("Payment was cancelled.");
   });
 
   it("handles user dismissing/closing payment modal", async () => {

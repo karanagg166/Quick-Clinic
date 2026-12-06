@@ -65,6 +65,32 @@ async def test_relation_creation_and_listing_cannot_spoof_another_patient(client
     assert result.status_code == 403
 
 
+async def test_doctor_cannot_open_a_conversation_with_an_unrelated_patient(client, db, seed_user):
+    doctor, patient = await seed_user("DOCTOR"), await seed_user()
+    body = {"doctorsUserId": doctor["id"], "patientsUserId": patient["id"]}
+    result = await client.post("/api/doctorpatientrelations", headers=auth(doctor), json=body)
+    assert result.status_code == 403
+    assert not (await db.execute(select(tables["DoctorPatientRelation"]))).all()
+    slot_id = new_id()
+    await db.execute(
+        insert(tables["Slot"]).values(
+            id=slot_id,
+            doctorId=doctor["doctorId"],
+            date=datetime(2035, 1, 1).date(),
+            startTime=datetime(2035, 1, 1, 4, 30),
+            endTime=datetime(2035, 1, 1, 5),
+            status="BOOKED",
+        )
+    )
+    await db.execute(
+        insert(tables["Appointment"]).values(
+            id=new_id(), doctorId=doctor["doctorId"], patientId=patient["patientId"], slotId=slot_id
+        )
+    )
+    result = await client.post("/api/doctorpatientrelations", headers=auth(doctor), json=body)
+    assert result.status_code == 201
+
+
 @pytest.mark.parametrize(
     "payload",
     [{}, {"doctorsUserId": 1, "patientsUserId": "id"}, {"doctorsUserId": "id", "patientsUserId": None}],

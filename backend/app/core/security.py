@@ -29,8 +29,21 @@ def issue_token(user, audience=SESSION_AUDIENCE, expires_seconds=604800):
         for key in ("id", "userId", "role", "email", "name", "relationId")
         if user.get(key) is not None
     }
+    if user.get("tokenVersion"):
+        # Bumped on every password change/reset; older tokens stop matching the account.
+        claims["tv"] = int(user["tokenVersion"])
     claims.update(aud=audience, iat=now, exp=now + timedelta(seconds=expires_seconds))
     return jwt.encode(claims, secret_key(), algorithm="HS256")
+
+
+def token_matches_account(claims, row) -> bool:
+    """The account still exists, is active, has the same role and has not revoked this token."""
+    return bool(
+        row
+        and row["isActive"]
+        and row["role"] == claims["role"]
+        and claims.get("tv", 0) == (row.get("tokenVersion") or 0)
+    )
 
 
 def decode_token(token, audience=SESSION_AUDIENCE):
@@ -66,7 +79,7 @@ async def current_user(request: Request, db=Depends(get_db)):
     claims = decode_token(token)
     users = tables["User"]
     row = (await db.execute(select(users).where(users.c.id == claims["id"]))).mappings().first()
-    if not row or not row["isActive"] or row["role"] != claims["role"]:
+    if not token_matches_account(claims, row):
         raise HTTPException(401, "Unauthorized")
     return dict(row)
 

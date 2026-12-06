@@ -9,6 +9,7 @@ from fastapi import HTTPException
 from app.core.clock import (
     CLINIC_ZONE as CLINIC_ZONE,
     clinic_datetime_to_utc,
+    clinic_zone,
     parse_date as parse_date,
     parse_datetime as _parse_datetime_clock,
     to_naive_utc,
@@ -23,9 +24,14 @@ def parse_datetime(value):
     return _parse_datetime_clock(value, default_tz=timezone.utc, naive=True)
 
 
+def parse_clinic_datetime(value):
+    """Doctor-entered wall-clock times without an offset are clinic time, not UTC."""
+    return _parse_datetime_clock(value, default_tz=clinic_zone(), naive=True)
+
+
 def local_time(day, value):
     if isinstance(value, str) and "T" in value:
-        return parse_datetime(value)
+        return parse_clinic_datetime(value)
     time_minutes(value)
     return clinic_datetime_to_utc(day, value, naive=True)
 

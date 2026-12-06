@@ -165,9 +165,10 @@ async def test_todays_visits_are_not_expired_based_only_on_elapsed_start_time(db
     assert (await operations.expire_appointments(db))["expired"] == 0
 
 
+@pytest.mark.parametrize("status", ["PENDING", "CONFIRMED"])
 @pytest.mark.parametrize("refund_result,refunded,failed", [("REFUNDED", 1, 0), ("REFUND_PENDING", 0, 1)])
-async def test_expired_pending_paid_visit_enqueues_refund_then_executes_after_commit(
-    db, visit, monkeypatch, refund_result, refunded, failed
+async def test_expired_paid_visit_enqueues_refund_then_executes_after_commit(
+    db, visit, monkeypatch, refund_result, refunded, failed, status
 ):
     doctor, patient, appointment = visit
     await db.execute(
@@ -183,7 +184,7 @@ async def test_expired_pending_paid_visit_enqueues_refund_then_executes_after_co
     )
     await db.execute(
         update(tables["Appointment"]).values(
-            status="PENDING", paymentMethod="ONLINE", paymentId="expiry-payment"
+            status=status, paymentMethod="ONLINE", paymentId="expiry-payment"
         )
     )
     calls = []

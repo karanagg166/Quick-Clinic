@@ -22,6 +22,15 @@ def day_metrics(items):
         for name in ("AVAILABLE", "BOOKED", "HELD", "UNAVAILABLE", "CANCELLED", "ON_LEAVE")
     }
     busy = counts["BOOKED"] + counts["HELD"]
+
+    def minutes(*statuses):
+        # Ad hoc slots need not be 10 minutes long; sum each slot's real length.
+        return sum(
+            int((item["endTime"] - item["startTime"]).total_seconds() // 60)
+            for item in items
+            if not statuses or item["status"] in statuses
+        )
+
     return {
         "totalSlots": len(items),
         "availableCount": counts["AVAILABLE"],
@@ -29,9 +38,9 @@ def day_metrics(items):
         "heldCount": counts["HELD"],
         "unavailableCount": counts["UNAVAILABLE"] + counts["CANCELLED"],
         "onLeaveCount": counts["ON_LEAVE"],
-        "totalWorkingMinutes": len(items) * 10,
-        "freeMinutes": counts["AVAILABLE"] * 10,
-        "busyMinutes": busy * 10,
+        "totalWorkingMinutes": minutes(),
+        "freeMinutes": minutes("AVAILABLE"),
+        "busyMinutes": minutes("BOOKED", "HELD"),
         "occupancyPercentage": round(busy / len(items) * 100) if items else 0,
         "nextAppointmentTime": next(
             (
@@ -93,40 +102,44 @@ async def get_schedule_overview(doctor_id: str, filters, user, db: AsyncConnecti
     if view == "day":
         day = parse_date(q.get("date") or today_clinic().isoformat())
         (items, _) = await daily_slots(db, doctor_id, day)
-        for item in items:
-            appt = (
-                (
-                    await db.execute(
-                        select(appointments_table)
-                        .where(
-                            appointments_table.c.slotId == item["id"],
-                            appointments_table.c.status.in_(["PENDING", "CONFIRMED", "COMPLETED", "NO_SHOW"]),
-                        )
-                        .limit(1)
+        # One joined query for the whole day instead of two per slot.
+        (patient, users) = (tables["Patient"], tables["User"])
+        booked = {}
+        if items:
+            rows = await db.execute(
+                select(
+                    appointments_table.c.id,
+                    appointments_table.c.slotId,
+                    appointments_table.c.status,
+                    users.c.name,
+                    users.c.email,
+                    users.c.phoneNo,
+                )
+                .select_from(
+                    appointments_table.outerjoin(patient, patient.c.id == appointments_table.c.patientId).outerjoin(
+                        users, users.c.id == patient.c.userId
                     )
                 )
-                .mappings()
-                .first()
+                .where(
+                    appointments_table.c.slotId.in_([item["id"] for item in items]),
+                    appointments_table.c.status.in_(["PENDING", "CONFIRMED", "COMPLETED", "NO_SHOW"]),
+                )
             )
-            item["appointment"] = None
-            if appt:
-                (patient, users) = (tables["Patient"], tables["User"])
-                person = (
-                    (
-                        await db.execute(
-                            select(users.c.name, users.c.email, users.c.phoneNo)
-                            .join(patient, patient.c.userId == users.c.id)
-                            .where(patient.c.id == appt["patientId"])
-                        )
-                    )
-                    .mappings()
-                    .first()
-                )
-                item["appointment"] = {
+            for row in rows.mappings():
+                booked.setdefault(row["slotId"], row)
+        for item in items:
+            appt = booked.get(item["id"])
+            item["appointment"] = (
+                {
                     "id": appt["id"],
                     "status": appt["status"],
-                    "patient": dict(person) if person else None,
+                    "patient": {key: appt[key] for key in ("name", "email", "phoneNo")}
+                    if appt["name"] is not None
+                    else None,
                 }
+                if appt
+                else None
+            )
         return {
             "view": view,
             "date": day.isoformat(),

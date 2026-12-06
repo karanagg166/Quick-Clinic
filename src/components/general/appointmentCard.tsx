@@ -11,6 +11,7 @@ import {
   formatAppointmentTime,
   isLegacySlot,
 } from "@/lib/dateUtils";
+import { humanizeEnum } from "@/lib/utils";
 
 export default function AppointmentCard({
   appointment,
@@ -57,7 +58,7 @@ export default function AppointmentCard({
                   : "Patient"}
             </h2>
             {role === "patient" && (
-              <p className="text-sm text-muted-foreground font-medium mt-1">{appointment.specialty}</p>
+              <p className="text-sm text-muted-foreground font-medium mt-1">{humanizeEnum(appointment.specialty)}</p>
             )}
           </div>
         </div>

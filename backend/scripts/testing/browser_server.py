@@ -207,6 +207,8 @@ def main():
     if not url or url.host not in {"localhost", "127.0.0.1"} or url.database != "quickclinic_e2e_test":
         raise RuntimeError("Browser tests require a local disposable quickclinic_e2e_test database")
     raw = url.set(drivername="postgresql+asyncpg").render_as_string(hide_password=False)
+    frontend_port = int(os.environ.get("QC_E2E_FRONTEND_PORT", "3100"))
+    backend_port = int(os.environ.get("QC_E2E_BACKEND_PORT", "4100"))
     os.environ.update(
         DATABASE_URL=raw,
         NODE_ENV="test",
@@ -218,8 +220,8 @@ def main():
         SUPABASE_URL="",
         SUPABASE_SECRET_KEY="",
         DOCUMENT_STORAGE_BACKEND="local",
-        FRONTEND_URL="http://localhost:3100",
-        BACKEND_PUBLIC_URL="http://localhost:4100",
+        FRONTEND_URL=f"http://localhost:{frontend_port}",
+        BACKEND_PUBLIC_URL=f"http://localhost:{backend_port}",
     )
     with TemporaryDirectory(prefix="quick-clinic-browser-") as directory:
         os.environ["DOCUMENT_STORAGE_DIR"] = str(Path(directory) / "documents")
@@ -234,7 +236,7 @@ def main():
         import uvicorn
         from app.main import app
 
-        uvicorn.run(app, host="127.0.0.1", port=4100)
+        uvicorn.run(app, host="127.0.0.1", port=backend_port)
 
 
 if __name__ == "__main__":

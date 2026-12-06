@@ -27,8 +27,8 @@ const sourceSerif = localFont({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f7f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#141b19" },
+    { media: "(prefers-color-scheme: light)", color: "#f0f2ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#171e1a" },
   ],
 };
 

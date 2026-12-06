@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import React from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import BookTimeSlot from '@/components/patient/bookTimeSlot';
 import { useUserStore } from '@/store/userStore';
@@ -114,5 +114,39 @@ describe('BookTimeSlot Component - User Interaction & Component Test', () => {
     // "Proceed to Book" button should now be enabled / visible
     const proceedButton = screen.getByRole('button', { name: /Proceed to Book/i });
     expect(proceedButton).toBeDefined();
+  });
+
+  it('keeps the slots of the newly picked date when the earlier date answers late', async () => {
+    let releaseFirst: (value: unknown) => void = () => {};
+    const lateSlot = { ...mockSlots[0], id: 'late_slot', startTime: '2026-10-10T11:00:00.000Z' };
+    const freshSlot = {
+      ...mockSlots[0],
+      id: 'fresh_slot',
+      date: '2026-10-12T00:00:00.000Z',
+      startTime: '2026-10-12T12:00:00.000Z',
+    };
+    global.fetch = vi.fn().mockImplementation((url: string, init?: RequestInit) => {
+      if (url.includes('date=2026-10-12')) {
+        return Promise.resolve({ ok: true, json: async () => ({ slots: [freshSlot] }) });
+      }
+      return new Promise((resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+        releaseFirst = () => resolve({ ok: true, json: async () => ({ slots: [lateSlot] }) });
+      });
+    });
+
+    render(<BookTimeSlot doctorId={mockDoctorId} />);
+    const dateInput = await screen.findByLabelText(/Select Date/i);
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+
+    fireEvent.change(dateInput, { target: { value: '2026-10-12' } });
+    await screen.findByText('12:00 PM');
+
+    await act(async () => {
+      releaseFirst(undefined);
+    });
+
+    expect(screen.queryByText('11:00 AM')).toBeNull();
+    expect(screen.getByText('12:00 PM')).toBeDefined();
   });
 });

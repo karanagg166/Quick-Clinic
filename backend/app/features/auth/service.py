@@ -123,13 +123,28 @@ async def change_password(body: dict, user: dict, db: AsyncConnection):
         raise HTTPException(403, "Forbidden")
     if not await verify_password_async(body.get("currentPassword"), user["password"]):
         raise HTTPException(400, "Current password is incorrect")
-    await db.execute(
-        update(tables["User"])
-        .where(tables["User"].c.id == user["id"])
-        .values(password=await hash_password_async(body.get("newPassword")), updatedAt=utcnow())
-    )
+    users = tables["User"]
+    token_version = (
+        await db.execute(
+            update(users)
+            .where(users.c.id == user["id"])
+            .values(
+                password=await hash_password_async(body.get("newPassword")),
+                tokenVersion=users.c.tokenVersion + 1,
+                updatedAt=utcnow(),
+            )
+            .returning(users.c.tokenVersion)
+        )
+    ).scalar_one()
     await record_audit_event(db, user["id"], "Changed Password")
-    return {"message": "Password changed successfully"}
+    # Every other session signed with the old password is now rejected; the caller's
+    # router re-issues this browser's cookie with the new version.
+    return {"message": "Password changed successfully"}, token_version
+
+
+async def token_version(db: AsyncConnection, user_id: str) -> int:
+    users = tables["User"]
+    return (await db.execute(select(users.c.tokenVersion).where(users.c.id == user_id))).scalar_one()
 
 
 async def reset_password(body: dict, db: AsyncConnection):
@@ -152,7 +167,9 @@ async def reset_password(body: dict, db: AsyncConnection):
         await record_otp_failure(db, user["id"])
         raise HTTPException(400, "Invalid or expired OTP")
     await db.execute(
-        update(users).where(users.c.id == user["id"]).values(password=hashed, updatedAt=utcnow())
+        update(users)
+        .where(users.c.id == user["id"])
+        .values(password=hashed, tokenVersion=users.c.tokenVersion + 1, updatedAt=utcnow())
     )
     await record_audit_event(db, user["id"], "Reset Password")
     return {"message": "Password reset successfully"}

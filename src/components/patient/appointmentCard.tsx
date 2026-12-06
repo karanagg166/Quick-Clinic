@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { PatientAppointment } from "@/types/patient";
 import Link from "next/link";
-import { doctorDisplayName, formatRupees } from '@/lib/utils';
+import { doctorDisplayName, formatRupees, humanizeEnum } from "@/lib/utils";
 import StatusBadge from "@/components/general/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { useUserStore } from "@/store/userStore";
@@ -110,7 +110,7 @@ export default function AppointmentCard({
             <h3 className="truncate text-base font-semibold text-foreground underline-offset-4 group-hover:underline">
               {doctorDisplayName(appointment.doctorName)}
             </h3>
-            <p className="mt-0.5 text-sm text-muted-foreground">{appointment.specialty}</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{humanizeEnum(appointment.specialty)}</p>
           </div>
           <StatusBadge status={appointment.status.toLowerCase()} showIcon={true} />
         </div>

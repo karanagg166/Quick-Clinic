@@ -6,7 +6,7 @@ import type { Doctor } from "@/types/doctor";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Avatar from "@/components/general/Avatar";
-import { doctorDisplayName, formatRupees } from "@/lib/utils";
+import { doctorDisplayName, formatRupees, humanizeEnum } from "@/lib/utils";
 
 /** One search result: who the doctor is, what a visit costs, where they practise. */
 export default function DoctorCard({ doctor }: { doctor: Doctor }) {
@@ -35,7 +35,7 @@ export default function DoctorCard({ doctor }: { doctor: Doctor }) {
         <Avatar src={doctor.profileImageUrl} name={doctor.name} size="md" />
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-serif text-lg font-semibold text-foreground">{doctorDisplayName(doctor.name)}</h2>
-          <p className="text-sm text-muted-foreground">{doctor.specialty}</p>
+          <p className="text-sm text-muted-foreground">{humanizeEnum(doctor.specialty)}</p>
           {(doctor.age || gender) && (
             <p className="text-xs text-muted-foreground">
               {[gender, doctor.age ? `${doctor.age} yrs` : null].filter(Boolean).join(" · ")}

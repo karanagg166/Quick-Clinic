@@ -286,3 +286,49 @@ async def test_withdrawal_requires_bank_account_before_reserving_balance(client,
     )
     assert result.status_code == 400 and "Bank" in result.json()["error"]
     assert (await db.execute(select(tables["Doctor"].c.balance))).scalar_one() == 50000
+
+
+@pytest.mark.parametrize("key", [12345, ["retry-key"], {"key": "retry"}, "", "   ", "k" * 129])
+async def test_withdrawal_rejects_an_unusable_idempotency_key_before_reserving_balance(
+    client, db, seed_user, key
+):
+    doctor = await seed_user("DOCTOR", profile={"balance": 50000})
+    await db.execute(
+        insert(tables["BankAccount"]).values(
+            userId=doctor["id"], bankAccountNumber="000011112222", bankIFSC="TEST0000001",
+            bankAccountHolderName="Test Doctor", bankName="Test Bank",
+        )
+    )
+    path = f"/api/doctors/{doctor['doctorId']}/withdrawals"
+    for _ in range(2):  # a retry must not create a second withdrawal either
+        result = await client.post(path, headers=auth(doctor), json={"amount": 100, "idempotencyKey": key})
+        assert result.status_code == 400
+    assert (await db.execute(select(tables["Doctor"].c.balance))).scalar_one() == 50000
+    assert not (await db.execute(select(tables["Withdrawal"]))).all()
+
+
+async def test_public_doctor_profile_shows_email_only_to_related_viewers(client, db, seed_user):
+    doctor = await seed_user("DOCTOR")
+    booked, stranger, colleague = await seed_user(), await seed_user(), await seed_user("DOCTOR")
+    admin = await seed_user("ADMIN")
+    slot_id, start = new_id(), datetime(2035, 1, 1, 3, 30)
+    await db.execute(
+        insert(tables["Slot"]).values(
+            id=slot_id, doctorId=doctor["doctorId"], date=start.date(), startTime=start,
+            endTime=start + timedelta(minutes=10), status="BOOKED",
+        )
+    )
+    await db.execute(
+        insert(tables["Appointment"]).values(
+            id=new_id(), doctorId=doctor["doctorId"], patientId=booked["patientId"], slotId=slot_id,
+            status="CONFIRMED", paymentMethod="OFFLINE",
+        )
+    )
+    path = f"/api/doctors/{doctor['doctorId']}"
+    for viewer, visible in ((None, False), (stranger, False), (colleague, False),
+                            (booked, True), (doctor, True), (admin, True)):
+        response = await client.get(path, headers=auth(viewer) if viewer else {})
+        assert response.status_code == 200
+        assert ("email" in response.json()["doctor"]) is visible, viewer and viewer["role"]
+        if visible:
+            assert response.json()["doctor"]["email"] == doctor["email"]

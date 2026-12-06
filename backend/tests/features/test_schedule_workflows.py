@@ -7,7 +7,7 @@ from sqlalchemy import insert, select, update
 
 from app.core.clock import today_clinic
 from app.core.security import issue_token
-from app.infrastructure.database import new_id, tables
+from app.infrastructure.database import new_id, tables, utcnow
 
 
 def auth(user):
@@ -77,6 +77,26 @@ async def test_ad_hoc_slot_rejects_overlap_allows_touching_boundary_and_can_be_r
     assert (
         await client.request("DELETE", root, headers=auth(doctor), json={"slotId": identifier})
     ).status_code == 404
+
+
+async def test_ad_hoc_slot_on_an_untouched_day_keeps_the_weekly_schedule(client, seed_user):
+    doctor = await seed_user("DOCTOR")
+    root = f"/api/doctors/{doctor['doctorId']}"
+    weekly = [{"day": "Monday", "slots": [{"start": "09:00", "end": "09:30"}]}]
+    assert (await client.post(root + "/schedule", headers=auth(doctor), json={"weeklySchedule": weekly})).status_code == 201
+    today = today_clinic()
+    monday = (today + timedelta(days=((7 - today.weekday()) % 7 or 7))).isoformat()
+    extra = await client.post(
+        root + "/slots", headers=auth(doctor), json={"date": monday, "startTime": "18:00", "endTime": "18:10"}
+    )
+    assert extra.status_code == 201, extra.text
+    clash = await client.post(
+        root + "/slots", headers=auth(doctor), json={"date": monday, "startTime": "09:05", "endTime": "09:15"}
+    )
+    assert clash.status_code == 409
+    slots = (await client.get(root + f"/slots?date={monday}")).json()["slots"]
+    starts = [row["startTime"][11:16] for row in slots]
+    assert starts == ["03:30", "03:40", "03:50", "12:30"]
 
 
 @pytest.mark.parametrize("status", ["BOOKED", "HELD"])
@@ -205,6 +225,76 @@ async def test_leave_overlap_conflicts_but_adjacent_ranges_and_rescheduling_work
         root, headers=auth(doctor), params={"reason": "Conference", "startDate": "2035-01-02"}
     )
     assert len(listing.json()["leaves"]) == 1
+
+
+async def book_slot(db, doctor, patient, slot_id, status="CONFIRMED"):
+    appointment_id = new_id()
+    await db.execute(
+        insert(tables["Appointment"]).values(
+            id=appointment_id,
+            doctorId=doctor["doctorId"],
+            patientId=patient["patientId"],
+            slotId=slot_id,
+            status=status,
+            paymentMethod="OFFLINE",
+        )
+    )
+    return appointment_id
+
+
+async def appointment_status(db, appointment_id):
+    table = tables["Appointment"]
+    return (await db.execute(select(table.c.status).where(table.c.id == appointment_id))).scalar_one()
+
+
+async def test_leave_times_without_an_offset_are_clinic_wall_clock_time(client, db, seed_user):
+    doctor, patient = await seed_user("DOCTOR"), await seed_user()
+    booked = await book_slot(db, doctor, patient, await slot(db, doctor, "BOOKED"))  # 09:00 IST
+    root = f"/api/doctors/{doctor['doctorId']}/leave"
+    body = {"startDate": "2035-01-01T09:00", "endDate": "2035-01-01T09:20", "reason": "Clinic"}
+    created = await client.post(root, headers=auth(doctor), json=body)
+    assert created.status_code == 201, created.text
+    assert created.json()["startDate"].startswith("2035-01-01T03:30")
+    assert created.json()["cancelledAppointments"] == 1
+    assert await appointment_status(db, booked) == "CANCELLED"
+    # Editing one bound keeps the other stored instant unchanged (it is UTC already).
+    revised = await client.patch(
+        root, headers=auth(doctor), json={"leaveId": created.json()["id"], "newEndDate": "2035-01-01T09:40"}
+    )
+    assert revised.status_code == 200, revised.text
+    leave = revised.json()["leave"]
+    assert leave["startDate"].startswith("2035-01-01T03:30") and leave["endDate"].startswith("2035-01-01T04:10")
+
+
+async def test_back_dated_leave_keeps_visits_that_already_started(client, db, seed_user):
+    doctor, patient = await seed_user("DOCTOR"), await seed_user()
+    now = utcnow()
+    slots = {}
+    for name, start in (("past", now - timedelta(hours=1)), ("future", now + timedelta(hours=2))):
+        slots[name] = new_id()
+        await db.execute(
+            insert(tables["Slot"]).values(
+                id=slots[name], doctorId=doctor["doctorId"], date=start.date(), startTime=start,
+                endTime=start + timedelta(minutes=10), status="BOOKED",
+            )
+        )
+    past = await book_slot(db, doctor, patient, slots["past"])
+    future = await book_slot(db, doctor, patient, slots["future"])
+    result = await client.post(
+        f"/api/doctors/{doctor['doctorId']}/leave",
+        headers=auth(doctor),
+        json={
+            "startDate": (now - timedelta(hours=3)).isoformat() + "Z",
+            "endDate": (now + timedelta(days=1)).isoformat() + "Z",
+            "reason": "Unwell",
+        },
+    )
+    assert result.status_code == 201, result.text
+    assert result.json()["cancelledAppointments"] == 1
+    assert await appointment_status(db, past) == "CONFIRMED"
+    assert await appointment_status(db, future) == "CANCELLED"
+    statuses = dict((await db.execute(select(tables["Slot"].c.id, tables["Slot"].c.status))).all())
+    assert statuses == {slots["past"]: "BOOKED", slots["future"]: "ON_LEAVE"}
 
 
 @pytest.mark.parametrize(

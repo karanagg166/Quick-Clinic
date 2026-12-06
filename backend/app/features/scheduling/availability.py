@@ -47,49 +47,7 @@ async def daily_slots(db, doctor_id, day, generate=True):
         # Recheck after acquiring lock
         rows = (await db.execute(stmt)).mappings().all()
         if not rows:
-            row = (
-                (await db.execute(select(schedules_table).where(schedules_table.c.doctorId == doctor_id)))
-                .mappings()
-                .first()
-            )
-            if not row:
-                raise HTTPException(404, "Doctor schedule does not exist")
-            weekly = row["weeklySchedule"]
-            if isinstance(weekly, str):
-                weekly = json.loads(weekly)
-            if isinstance(weekly, dict):
-                weekly = weekly.get("weeklySchedule", [])
-            day_schedule = next(
-                (item for item in weekly if item["day"].lower() == day.strftime("%A").lower()), None
-            )
-            list_leaves = (
-                (await db.execute(select(leaves_table).where(leaves_table.c.doctorId == doctor_id)))
-                .mappings()
-                .all()
-            )
-            if day_schedule:
-                for interval in day_schedule.get("slots", []):
-                    (start_min, end_min) = (time_minutes(interval["start"]), time_minutes(interval["end"]))
-                    for minute in range(start_min, end_min - 9, 10):
-                        start = local_time(day.isoformat(), f"{minute // 60:02d}:{minute % 60:02d}")
-                        end = start + timedelta(minutes=10)
-                        on_leave = any(
-                            (
-                                start < aware(leave["endDate"]) and end > aware(leave["startDate"])
-                                for leave in list_leaves
-                            )
-                        )
-                        await db.execute(
-                            insert(slots_table).values(
-                                id=new_id(),
-                                doctorId=doctor_id,
-                                date=day,
-                                startTime=start,
-                                endTime=end,
-                                status="ON_LEAVE" if on_leave else "AVAILABLE",
-                            )
-                        )
-                        generated = True
+            generated = await materialize_weekly_slots(db, doctor_id, day, require_schedule=True)
             rows = (await db.execute(stmt)).mappings().all()
     slot_ids = [row["id"] for row in rows]
     appt_by_slot: dict[str, dict] = {}
@@ -133,6 +91,51 @@ async def daily_slots(db, doctor_id, day, generate=True):
     return (result, generated)
 
 
+async def materialize_weekly_slots(db, doctor_id, day, *, require_schedule=False):
+    """Create the weekly-schedule slots for a day that has none yet; caller holds the doctor lock."""
+    row = (
+        (await db.execute(select(schedules_table).where(schedules_table.c.doctorId == doctor_id)))
+        .mappings()
+        .first()
+    )
+    if not row:
+        if require_schedule:
+            raise HTTPException(404, "Doctor schedule does not exist")
+        return False
+    weekly = row["weeklySchedule"]
+    if isinstance(weekly, str):
+        weekly = json.loads(weekly)
+    if isinstance(weekly, dict):
+        weekly = weekly.get("weeklySchedule", [])
+    day_schedule = next((item for item in weekly if item["day"].lower() == day.strftime("%A").lower()), None)
+    if not day_schedule:
+        return False
+    list_leaves = (
+        (await db.execute(select(leaves_table).where(leaves_table.c.doctorId == doctor_id))).mappings().all()
+    )
+    generated = False
+    for interval in day_schedule.get("slots", []):
+        (start_min, end_min) = (time_minutes(interval["start"]), time_minutes(interval["end"]))
+        for minute in range(start_min, end_min - 9, 10):
+            start = local_time(day.isoformat(), f"{minute // 60:02d}:{minute % 60:02d}")
+            end = start + timedelta(minutes=10)
+            on_leave = any(
+                start < aware(leave["endDate"]) and end > aware(leave["startDate"]) for leave in list_leaves
+            )
+            await db.execute(
+                insert(slots_table).values(
+                    id=new_id(),
+                    doctorId=doctor_id,
+                    date=day,
+                    startTime=start,
+                    endTime=end,
+                    status="ON_LEAVE" if on_leave else "AVAILABLE",
+                )
+            )
+            generated = True
+    return generated
+
+
 async def create_ad_hoc_slot(doctor_id: str, body, user, db: AsyncConnection):
     await owned_doctor(db, doctor_id, user, lock=True)
     day = parse_date(body.get("date"))
@@ -142,6 +145,12 @@ async def create_ad_hoc_slot(doctor_id: str, body, user, db: AsyncConnection):
     )
     if start >= end:
         raise HTTPException(400, "Invalid time range")
+    # Weekly slots are generated only for a day with no slots at all, so an ad hoc slot
+    # on an untouched day would silently suppress that day's regular schedule.
+    if not (
+        await db.execute(select(slots_table.c.id).where(slots_table.c.doctorId == doctor_id, slots_table.c.date == day))
+    ).first():
+        await materialize_weekly_slots(db, doctor_id, day)
     existing = (
         await db.execute(
             select(slots_table.c.id).where(

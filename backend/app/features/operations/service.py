@@ -62,16 +62,21 @@ async def expire_appointments(db):
             .where(slot_table.c.id == appointment_record["slotId"])
             .values(status="AVAILABLE", **CLEAR_HOLD)
         )
-        if appointment_record["status"] == "PENDING" and appointment_record["paymentMethod"] == "ONLINE":
+        if appointment_record["paymentMethod"] == "ONLINE":
+            # A confirmed visit nobody marked COMPLETED never credited the doctor, so the
+            # captured payment would otherwise sit unrefunded forever.
             payment = (
                 await fetch_record(db, payment_table, payment_table.c.id == appointment_record["paymentId"])
                 if appointment_record["paymentId"]
                 else None
             )
             if payment and payment["status"] == "SUCCESS":
-                refunds.append(
-                    (await enqueue_refund(db, payment, "Appointment expired before confirmation"))["id"]
+                reason = (
+                    "Appointment expired before confirmation"
+                    if appointment_record["status"] == "PENDING"
+                    else "Appointment expired without being completed"
                 )
+                refunds.append((await enqueue_refund(db, payment, reason))["id"])
         await persist_side_effects(db, dict(appointment_record), "EXPIRED")
         result["expired"] += 1
     await expire_holds(db)

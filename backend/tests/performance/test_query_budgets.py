@@ -124,3 +124,77 @@ async def test_chat_cursor_pages_are_stable_while_new_messages_arrive(client, db
     assert [c["id"] for c in last["chats"]] == ["m0"] and last["pagination"]["nextCursor"] is None
     bad = await client.get(url, headers=auth(patient), params={"cursor": "other-room-message"})
     assert bad.status_code == 400
+
+
+async def test_public_doctor_search_is_constant_in_rows(client, db, seed_user):
+    async def search_cost():
+        with count_queries(db) as statements:
+            response = await client.get("/api/doctors", params={"city": "Delhi"})
+        assert response.status_code == 200
+        return len(statements), response.json()
+
+    costs = []
+    for batch in (2, 10):
+        for _ in range(batch):
+            doctor = await seed_user("DOCTOR", name="Dr Search")
+            await db.execute(insert(tables["DoctorQualification"]).values(
+                id=new_id(), doctorId=doctor["doctorId"], qualification="MBBS"))
+        cost, doctors = await search_cost()
+        assert all(item["city"] == "Delhi" and item["qualifications"] == ["MBBS"] for item in doctors)
+        assert all("email" not in item and "userId" not in item for item in doctors)
+        costs.append(cost)
+    assert len(doctors) == 12
+    assert costs[0] == costs[1] <= 4, costs
+
+
+async def test_admin_withdrawal_listing_is_constant_in_rows(client, db, seed_user):
+    admin = await seed_user("ADMIN")
+    costs = []
+    for batch in (2, 10):
+        for index in range(batch):
+            doctor = await seed_user("DOCTOR", name="Dr Payout")
+            if index % 2 == 0:
+                await db.execute(insert(tables["BankAccount"]).values(
+                    id=new_id(), userId=doctor["id"], bankAccountNumber=new_id()[:12] + "4321",
+                    bankIFSC="TEST0000001", bankAccountHolderName="Dr Payout", bankName="Test Bank"))
+            await db.execute(insert(tables["Withdrawal"]).values(
+                id=new_id(), doctorId=doctor["doctorId"], amount=10000, status="PENDING"))
+        with count_queries(db) as statements:
+            response = await client.get("/api/admin/withdrawals", headers=auth(admin))
+        assert response.status_code == 200
+        rows = response.json()["withdrawals"]
+        assert all(row["doctorName"] == "Dr Payout" for row in rows)
+        assert {row["bankAccountNumber"] for row in rows} == {"********4321", "N/A"}
+        costs.append(len(statements))
+    assert len(rows) == 12
+    assert costs[0] == costs[1] <= 5, costs
+
+
+async def test_daily_schedule_overview_is_constant_in_slots(client, db, seed_user):
+    doctor = await seed_user("DOCTOR", name="Dr Overview")
+    costs = []
+    day = utcnow().date() + timedelta(days=3)
+    base = utcnow().replace(year=day.year, month=day.month, day=day.day, hour=4, minute=30, second=0, microsecond=0)
+    index = 0
+    for batch in (2, 10):
+        for _ in range(batch):
+            patient = await seed_user(name=f"Visitor {index}")
+            start = base + timedelta(minutes=10 * index)
+            slot_id = new_id()
+            await db.execute(insert(tables["Slot"]).values(
+                id=slot_id, doctorId=doctor["doctorId"], date=day, startTime=start,
+                endTime=start + timedelta(minutes=10), status="BOOKED"))
+            await db.execute(insert(tables["Appointment"]).values(
+                id=new_id(), doctorId=doctor["doctorId"], patientId=patient["patientId"], slotId=slot_id,
+                status="CONFIRMED"))
+            index += 1
+        with count_queries(db) as statements:
+            response = await client.get(
+                f"/api/doctors/{doctor['doctorId']}/schedule/overview", headers=auth(doctor),
+                params={"date": day.isoformat()})
+        assert response.status_code == 200
+        slots = response.json()["slots"]
+        assert all(item["appointment"]["patient"]["name"].startswith("Visitor") for item in slots)
+        costs.append(len(statements))
+    assert len(slots) == 12
+    assert costs[0] == costs[1] <= 6, costs

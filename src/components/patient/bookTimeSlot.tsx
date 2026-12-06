@@ -17,7 +17,6 @@ import {
   getAuthoritativeNow,
   getTodayInClinicTimezone,
   isLegacySlot,
-  getUserTimezone,
 } from '@/lib/dateUtils';
 
 interface BookTimeSlotProps {
@@ -126,24 +125,31 @@ export default function BookTimeSlot({ doctorId }: BookTimeSlotProps) {
 
   useEffect(() => {
     if (!doctorId || !date) return;
+    // A slower response for a date the patient already moved away from must not replace
+    // the slots shown for the date they picked now.
+    const controller = new AbortController();
     const fetchSlots = async () => {
       try {
         setLoading(true);
         setError(null);
-        const response = await fetch(`/api/doctors/${doctorId}/slots?date=${date}`, { credentials: 'include' });
+        const response = await fetch(`/api/doctors/${doctorId}/slots?date=${date}`, {
+          credentials: 'include',
+          signal: controller.signal,
+        });
         const payload = await response.json();
+        if (controller.signal.aborted) return;
         if (!response.ok) throw new Error(payload.error || 'Unable to load slots');
         setSlots(payload.slots || []);
       } catch (cause) {
+        if (controller.signal.aborted) return;
         setError(cause instanceof Error ? cause.message : 'Unable to load slots');
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     void fetchSlots();
+    return () => controller.abort();
   }, [doctorId, date]);
-
-  const userTz = typeof window !== 'undefined' ? getUserTimezone() : null;
 
   const formatTime = (dateString: string, slot?: Slot, includeTimezone = false) => {
     if (!dateString) return '';

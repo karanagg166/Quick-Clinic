@@ -135,7 +135,7 @@ export default function DoctorLeaveHistory() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto mt-4 sm:mt-8 p-4 sm:p-6 bg-card shadow-md rounded-lg space-y-6">
+    <div className="max-w-4xl mx-auto mt-4 sm:mt-8 bg-card shadow-md rounded-lg space-y-6">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href="/doctor/leave">

@@ -18,9 +18,19 @@ from .schemas import (
     AppointmentConfirmationRequest,
     AppointmentUpdateRequest,
 )
-from .appointments import require_profile_owner, list_appointments, get_authorized_appointment, change_status
+from .appointments import (
+    cancel_as_patient,
+    change_status,
+    get_authorized_appointment,
+    list_appointments,
+    require_profile_owner,
+)
 
 router = APIRouter(prefix="/api", tags=["appointments"])
+
+# EXPIRED belongs to the expiry job (which refunds); RESCHEDULED has no flow that moves
+# the visit, and would strand a paid booking the patient can no longer cancel.
+DOCTOR_SETTABLE_STATUSES = ("CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED")
 
 
 @router.post("/appointments/hold", status_code=201)
@@ -128,6 +138,8 @@ async def update_doctor_appointment(
     row, _ = await get_authorized_appointment(db, user, "Doctor", doctor_id, appointment_id, write=True)
     if not body.status:
         raise HTTPException(400, "No status provided to update")
+    if body.status not in DOCTOR_SETTABLE_STATUSES and body.status != row["status"]:
+        raise HTTPException(400, f"Doctors cannot set an appointment to {body.status}")
     if body.paymentMethod and body.paymentMethod != row["paymentMethod"]:
         raise HTTPException(400, "Payment method cannot be changed after booking")
     row = await change_status(db, row, body.status)
@@ -139,9 +151,7 @@ async def cancel_patient_appointment(
     patient_id: str, appointment_id: str, user=Depends(current_user), db=Depends(get_db)
 ):
     row, _ = await get_authorized_appointment(db, user, "Patient", patient_id, appointment_id, write=True)
-    if row["status"] not in ("PENDING", "CONFIRMED", "CANCELLED"):
-        raise HTTPException(400, f"Cannot cancel appointment with status: {row['status']}")
-    await change_status(db, row, "CANCELLED")
+    await cancel_as_patient(db, row)
     return {
         "message": "Appointment cancelled successfully",
         "refundProcessed": False,

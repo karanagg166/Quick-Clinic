@@ -43,7 +43,7 @@ describe("Doctor Medical Documents Frontend Components", () => {
     expect(screen.getByText("Comprehensive Metabolic Panel")).toBeDefined();
     expect(screen.getByText(/metabolic_panel\.pdf/)).toBeDefined();
     expect(screen.getByText(/1 MB/)).toBeDefined();
-    expect(screen.getByText("LAB REPORT")).toBeDefined();
+    expect(screen.getByText("Lab report")).toBeDefined();
     expect(screen.getByText("Apollo Health")).toBeDefined();
     expect(screen.getByText("Fasting blood test results")).toBeDefined();
     expect(screen.queryByText("Indexed")).toBeNull();

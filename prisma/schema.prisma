@@ -202,6 +202,7 @@ model User {
   profileImageUrl         String?
   emailVerified           Boolean              @default(false)
   isActive                Boolean              @default(true)
+  tokenVersion            Int                  @default(0)
   admin                   Admin?
   doctor                  Doctor?
   patient                 Patient?

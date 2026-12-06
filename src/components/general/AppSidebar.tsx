@@ -63,9 +63,10 @@ export default function AppSidebar({ title, subtitle, items, isSidebarOpen, setS
         aria-hidden={!isSidebarOpen}
         inert={!isSidebarOpen}
         className={cn(
-          'fixed left-0 top-0 z-[60] h-full w-72 overflow-y-auto border-r bg-card shadow-xl',
-          'transition-transform duration-300 [transition-timing-function:var(--ease-drawer)]',
-          isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'fixed left-0 top-0 z-[60] h-full w-72 overflow-y-auto border-r bg-card',
+          'transition-[transform,box-shadow] duration-300 [transition-timing-function:var(--ease-drawer)]',
+          // The shadow only exists while open; a closed drawer's shadow would bleed onto the page edge.
+          isSidebarOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full shadow-none'
         )}
       >
         <div className="flex h-16 items-center justify-between border-b px-5">

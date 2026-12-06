@@ -8,20 +8,22 @@ import type { AppointmentDetail } from '@/types/common';
 import { showToast } from '@/lib/toast';
 
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft, MessageCircle } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarPlus, MessageCircle, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/general/PageHeader';
 import StatusBadge from '@/components/general/StatusBadge';
 import DetailList from '@/components/general/DetailList';
-import { doctorDisplayName, formatRupees } from '@/lib/utils';
+import { doctorDisplayName, formatRupees, humanizeEnum } from "@/lib/utils";
 import {
   DEFAULT_CLINIC_TIMEZONE,
   formatAppointmentDate,
   formatAppointmentTime,
+  getAuthoritativeNow,
   isLegacySlot,
 } from '@/lib/dateUtils';
+import { buildCalendarEvent, downloadCalendarEvent } from '@/lib/calendarInvite';
 
 export default function AppointmentPage() {
     const params = useParams();
@@ -60,7 +62,7 @@ export default function AppointmentPage() {
     }, [appointmentId, patientId]);
 
     const backLink = (
-        <Button variant="ghost" size="sm" asChild className="-ml-3">
+        <Button variant="ghost" size="sm" asChild className="-ml-3 print:hidden">
             <Link href="/patient/appointments">
                 <ArrowLeft aria-hidden="true" /> Back to Appointments
             </Link>
@@ -172,6 +174,25 @@ export default function AppointmentPage() {
     const startText = formatAppointmentTime(appointment.slot.startTime, DEFAULT_CLINIC_TIMEZONE, { includeTimezone: true, isLegacy: legacy });
     const endText = formatAppointmentTime(appointment.slot.endTime, DEFAULT_CLINIC_TIMEZONE, { includeTimezone: true, isLegacy: legacy });
     const doctor = appointment.doctor;
+    const clinicAddress = [doctor.user.address, doctor.user.city, doctor.user.state].filter(Boolean).join(', ');
+    const startsAt = new Date(appointment.slot.startTime);
+    const canAddToCalendar = canCancel && !legacy && startsAt > getAuthoritativeNow();
+
+    const addToCalendar = () => {
+        try {
+            const ics = buildCalendarEvent({
+                uid: appointment.id,
+                start: startsAt,
+                end: new Date(appointment.slot.endTime),
+                title: `Visit with ${doctorDisplayName(doctor.user.name)}`,
+                description: `${humanizeEnum(doctor.specialty)} consultation booked on Quick Clinic.`,
+                location: clinicAddress || undefined,
+            });
+            downloadCalendarEvent(`quick-clinic-visit-${appointment.id}.ics`, ics);
+        } catch {
+            showToast.error('We could not create a calendar file for this visit.');
+        }
+    };
 
     return (
         <div className="max-w-4xl space-y-6">
@@ -198,10 +219,28 @@ export default function AppointmentPage() {
                             { label: 'Notes', value: appointment.notes, wide: true },
                         ]}
                     />
-                    <div className="flex flex-wrap gap-2 border-t pt-5">
+                    <div className="flex flex-wrap gap-2 border-t pt-5 print:hidden">
                         <Button type="button" onClick={startConversation} disabled={startingChat}>
                             <MessageCircle aria-hidden="true" />
                             {startingChat ? 'Opening chat...' : 'Start conversation with doctor'}
+                        </Button>
+                        {canAddToCalendar && (
+                            <Button type="button" variant="outline" onClick={addToCalendar}>
+                                <CalendarPlus aria-hidden="true" />
+                                Add to calendar
+                            </Button>
+                        )}
+                        {!canCancel && (
+                            <Button asChild variant="outline">
+                                <Link href={`/patient/doctor/${appointment.doctorId}`}>
+                                    <RotateCcw aria-hidden="true" />
+                                    Book again
+                                </Link>
+                            </Button>
+                        )}
+                        <Button type="button" variant="outline" onClick={() => window.print()}>
+                            <Printer aria-hidden="true" />
+                            Print summary
                         </Button>
                         {canCancel && (
                             <Button type="button" variant="destructive-outline" onClick={handleCancelAppointment} disabled={cancelling}>
@@ -220,13 +259,13 @@ export default function AppointmentPage() {
                     <DetailList
                         items={[
                             { label: 'Name', value: doctorDisplayName(doctor.user.name) },
-                            { label: 'Specialty', value: doctor.specialty },
+                            { label: 'Specialty', value: humanizeEnum(doctor.specialty) },
                             { label: 'Experience', value: `${doctor.experience} years` },
                             { label: 'Consultation fee', value: formatRupees(doctor.fees) },
                             { label: 'Qualifications', value: doctor.qualifications?.join(', ') },
                             { label: 'Email', value: doctor.user.email },
                             { label: 'Phone', value: doctor.user.phoneNo },
-                            { label: 'Clinic address', value: [doctor.user.address, doctor.user.city, doctor.user.state].filter(Boolean).join(', '), wide: true },
+                            { label: 'Clinic address', value: clinicAddress, wide: true },
                         ]}
                     />
                 </CardContent>

@@ -28,7 +28,7 @@ export function FloatingAgentWidget({ role }: FloatingAgentWidgetProps) {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-5 right-5 z-50">
+      <div className="fixed bottom-5 right-5 z-50 print:hidden">
         <button
           type="button"
           onClick={() => setIsOpen(true)}

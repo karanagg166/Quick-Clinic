@@ -66,7 +66,7 @@ export default function AppTopBar({
   return (
     <nav
       aria-label={`${areaLabel} navigation`}
-      className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-2 border-b bg-background px-2 text-foreground sm:px-4 lg:px-6"
+      className="fixed inset-x-0 top-0 z-50 flex h-16 items-center justify-between gap-2 border-b bg-card px-2 print:hidden text-foreground sm:px-4 lg:px-6"
     >
       <div className="flex min-w-0 items-center gap-1 sm:gap-3">
         <button

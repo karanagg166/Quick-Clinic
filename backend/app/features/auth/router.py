@@ -19,11 +19,10 @@ from .schemas import (
 router = APIRouter(prefix="/api", tags=["authentication"])
 
 
-def set_session_cookies(response: Response, user: dict) -> None:
+def set_session_cookies(response: Response, user: dict, token_version: int = 0) -> None:
     secure = get_settings().node_env == "production"
-    response.set_cookie(
-        "token", issue_token(user), httponly=True, secure=secure, samesite="lax", path="/", max_age=604800
-    )
+    token = issue_token({**user, "tokenVersion": token_version})
+    response.set_cookie("token", token, httponly=True, secure=secure, samesite="lax", path="/", max_age=604800)
     response.set_cookie("role", user["role"], secure=secure, samesite="strict", path="/")
 
 
@@ -37,7 +36,7 @@ async def signup(payload: SignupRequest, response: Response, db: AsyncConnection
 @router.post("/user/login")
 async def login(payload: LoginRequest, response: Response, db: AsyncConnection = Depends(get_db)):
     result = await service.authenticate_user(payload.model_dump(), db)
-    set_session_cookies(response, result["user"])
+    set_session_cookies(response, result["user"], await service.token_version(db, result["user"]["id"]))
     return result
 
 
@@ -50,9 +49,14 @@ async def logout(response: Response):
 
 @router.post("/user/change-password")
 async def change_password(
-    payload: PasswordChangeRequest, user: dict = Depends(current_user), db: AsyncConnection = Depends(get_db)
+    payload: PasswordChangeRequest,
+    response: Response,
+    user: dict = Depends(current_user),
+    db: AsyncConnection = Depends(get_db),
 ):
-    return await service.change_password(payload.model_dump(exclude_unset=True), user, db)
+    result, token_version = await service.change_password(payload.model_dump(exclude_unset=True), user, db)
+    set_session_cookies(response, user, token_version)
+    return result
 
 
 @router.post("/user/reset-password")

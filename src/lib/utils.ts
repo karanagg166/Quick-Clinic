@@ -18,3 +18,8 @@ export function formatRupees(amount?: number | null): string {
   if (!Number.isFinite(value)) return "₹0";
   return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
+/** Turns a stored enum value into words people read, e.g. "GENERAL_PHYSICIAN" -> "General physician". */
+export function humanizeEnum(value?: string | null): string {
+  const words = (value ?? "").trim().replace(/_+/g, " ").toLowerCase();
+  return words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
+}

@@ -121,7 +121,7 @@ export default function DoctorLeaveManagementPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8">
+    <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
           <Link href="/doctor">

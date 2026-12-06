@@ -38,7 +38,7 @@ describe('Phase 70: Frontend Patient E2E Component Flow Test Suite', () => {
     render(<DoctorCard doctor={mockDoctor} />);
 
     expect(screen.getByText('Dr. Jane Watson')).toBeDefined();
-    expect(screen.getByText('CARDIOLOGIST')).toBeDefined();
+    expect(screen.getByText('Cardiologist')).toBeDefined();
     expect(screen.getByText(/14 years/i)).toBeDefined();
     expect(screen.getByText(/900/)).toBeDefined();
     expect(screen.getByText('Faridabad, Haryana')).toBeDefined();
@@ -67,7 +67,7 @@ describe('Phase 70: Frontend Patient E2E Component Flow Test Suite', () => {
     );
 
     expect(screen.getByText('Dr. Jane Watson')).toBeDefined();
-    expect(screen.getByText('CARDIOLOGIST')).toBeDefined();
+    expect(screen.getByText('Cardiologist')).toBeDefined();
     expect(screen.getByText(/Confirmed/i)).toBeDefined();
     expect(screen.getByText('Faridabad')).toBeDefined();
     expect(screen.getByText('₹900')).toBeDefined();

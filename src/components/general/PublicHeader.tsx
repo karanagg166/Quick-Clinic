@@ -13,7 +13,7 @@ export default function PublicHeader() {
   const dashboardHref = user?.role === "DOCTOR" ? "/doctor" : user?.role === "ADMIN" ? "/admin" : "/patient";
 
   return (
-    <header className="sticky top-0 z-30 border-b bg-background">
+    <header className="sticky top-0 z-30 border-b bg-card">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Quick Clinic home" className="rounded-md">
           <Logo />
