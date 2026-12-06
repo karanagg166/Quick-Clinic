@@ -16,7 +16,14 @@ from app.core.clock import (
 from app.infrastructure.agent_cache import invalidate_private_answers
 from app.infrastructure.database import tables, utcnow
 from app.features.payments.refunds import enqueue_refund
-from .service import CLEAR_HOLD, TRANSITIONS, fetch_record, appointment_detail, persist_side_effects
+from .service import (
+    CLEAR_HOLD,
+    TRANSITIONS,
+    appointment_detail,
+    as_utc_datetime,
+    fetch_record,
+    persist_side_effects,
+)
 
 
 async def require_profile_owner(db, user, model, owner_id):
@@ -176,6 +183,21 @@ async def get_authorized_appointment(db, user, model, owner_id, appointment_id, 
     return appointment, detail
 
 
+async def visit_has_started(db, appointment, now=None):
+    slot = await fetch_record(db, tables["Slot"], tables["Slot"].c.id == appointment["slotId"])
+    return bool(slot) and as_utc_datetime(slot["startTime"]) <= as_utc_datetime(now or utcnow())
+
+
+async def cancel_as_patient(db, appointment):
+    """Patients may cancel (and be refunded) only before the visit starts."""
+    status = appointment["status"]
+    if status not in ("PENDING", "CONFIRMED", "CANCELLED"):
+        raise HTTPException(400, f"Cannot cancel appointment with status: {status}")
+    if status != "CANCELLED" and await visit_has_started(db, appointment):
+        raise HTTPException(400, "Appointments cannot be cancelled after their start time")
+    return await change_status(db, appointment, "CANCELLED")
+
+
 async def change_status(db, appointment, status):
     appointment_table = tables["Appointment"]
     appointment = await fetch_record(
@@ -195,6 +217,10 @@ async def change_status(db, appointment, status):
         tables[n] for n in ("Appointment", "Slot", "Doctor", "Payment")
     )
     now = utcnow()
+    if status in ("COMPLETED", "NO_SHOW") and not await visit_has_started(db, appointment, now):
+        # Completing early would credit Doctor.balance before the visit and block the
+        # patient's cancellation refund; NO_SHOW cannot be known before the start time.
+        raise HTTPException(400, f"Cannot mark an appointment {status} before it starts")
     await db.execute(
         update(appointment_table)
         .where(appointment_table.c.id == appointment["id"], appointment_table.c.status == current_status)

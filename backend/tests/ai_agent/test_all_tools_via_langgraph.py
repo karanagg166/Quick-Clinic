@@ -403,6 +403,13 @@ async def test_all_26_doctor_tools_via_langgraph_workflow(db, monkeypatch):
         ("send_patient_message", {"patient_user_id": "pat_lg", "text": "Hydrate well before consult."}),
     ]
     assert {name for name, _ in mut_calls} == APPROVAL_DOCTOR_TOOLS
+    # A visit can be marked COMPLETED only once it has started.
+    started = utcnow() - timedelta(minutes=5)
+    await db.execute(
+        tables["Slot"].update().where(tables["Slot"].c.id == "slot_lg_conf").values(
+            date=started.date(), startTime=started, endTime=started + timedelta(minutes=30)
+        )
+    )
 
     invoked_mut_names: set[str] = set()
     for idx, (tool_name, args) in enumerate(mut_calls):

@@ -275,10 +275,57 @@ async def test_offline_cancellation_is_idempotent_and_releases_slot(client, db, 
     assert not (await db.execute(select(tables["Refund"]))).all()
 
 
+async def start_visit(db, slot):
+    started = utcnow() - timedelta(minutes=5)
+    await db.execute(
+        update(tables["Slot"])
+        .where(tables["Slot"].c.id == slot["id"])
+        .values(startTime=started, endTime=started + timedelta(minutes=30))
+    )
+
+
+@pytest.mark.parametrize("status", ["COMPLETED", "NO_SHOW"])
+async def test_doctor_cannot_finish_a_visit_before_it_starts(client, db, scenario, status):
+    doctor, patient, _, slot = scenario
+    appointment = await book(client, doctor, patient, slot)
+    response = await client.patch(
+        f"/api/doctors/{doctor['doctorId']}/appointments/{appointment['id']}",
+        headers=auth(doctor),
+        json={"status": status},
+    )
+    assert response.status_code == 400
+    assert (await db.execute(select(tables["Appointment"].c.status))).scalar_one() == "CONFIRMED"
+    assert (await db.execute(select(tables["Slot"].c.status))).scalar_one() == "BOOKED"
+    # The patient can still cancel the future visit.
+    response = await client.patch(
+        f"/api/patients/{patient['patientId']}/appointments/{appointment['id']}", headers=auth(patient)
+    )
+    assert response.status_code == 200
+
+
+async def test_patient_cannot_cancel_for_refund_after_visit_started(client, db, scenario):
+    doctor, patient, _, slot = scenario
+    appointment = await book(client, doctor, patient, slot)
+    await start_visit(db, slot)
+    response = await client.patch(
+        f"/api/patients/{patient['patientId']}/appointments/{appointment['id']}", headers=auth(patient)
+    )
+    assert response.status_code == 400
+    assert (await db.execute(select(tables["Appointment"].c.status))).scalar_one() == "CONFIRMED"
+    # The doctor can still close the visit normally.
+    response = await client.patch(
+        f"/api/doctors/{doctor['doctorId']}/appointments/{appointment['id']}",
+        headers=auth(doctor),
+        json={"status": "COMPLETED"},
+    )
+    assert response.status_code == 200
+
+
 @pytest.mark.parametrize("status", ["COMPLETED", "NO_SHOW"])
 async def test_terminal_visit_status_prevents_patient_cancellation(client, db, scenario, status):
     doctor, patient, _, slot = scenario
     appointment = await book(client, doctor, patient, slot)
+    await start_visit(db, slot)
     response = await client.patch(
         f"/api/doctors/{doctor['doctorId']}/appointments/{appointment['id']}",
         headers=auth(doctor),

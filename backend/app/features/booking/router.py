@@ -18,7 +18,13 @@ from .schemas import (
     AppointmentConfirmationRequest,
     AppointmentUpdateRequest,
 )
-from .appointments import require_profile_owner, list_appointments, get_authorized_appointment, change_status
+from .appointments import (
+    cancel_as_patient,
+    change_status,
+    get_authorized_appointment,
+    list_appointments,
+    require_profile_owner,
+)
 
 router = APIRouter(prefix="/api", tags=["appointments"])
 
@@ -139,9 +145,7 @@ async def cancel_patient_appointment(
     patient_id: str, appointment_id: str, user=Depends(current_user), db=Depends(get_db)
 ):
     row, _ = await get_authorized_appointment(db, user, "Patient", patient_id, appointment_id, write=True)
-    if row["status"] not in ("PENDING", "CONFIRMED", "CANCELLED"):
-        raise HTTPException(400, f"Cannot cancel appointment with status: {row['status']}")
-    await change_status(db, row, "CANCELLED")
+    await cancel_as_patient(db, row)
     return {
         "message": "Appointment cancelled successfully",
         "refundProcessed": False,

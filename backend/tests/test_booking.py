@@ -178,6 +178,13 @@ async def test_captured_payment_is_checked_and_doctor_credited_once(booking_db, 
         booking_db, user_id="pu", checkout_id=co["checkoutId"], payment_id="pay_1", signature=signature
     )
     assert result["ok"]
+    with pytest.raises(HTTPException) as early:
+        await change_status(booking_db, result["appointment"], "COMPLETED")
+    assert early.value.status_code == 400
+    # The visit starts; only now can it be completed and credited.
+    await booking_db.execute(
+        update(tables["Slot"]).where(tables["Slot"].c.id == "slot").values(startTime=utcnow() - timedelta(minutes=1))
+    )
     completed = await change_status(booking_db, result["appointment"], "COMPLETED")
     await change_status(booking_db, completed, "COMPLETED")
     d = tables["Doctor"]

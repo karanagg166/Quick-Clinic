@@ -50,7 +50,7 @@ async def execute_approved_patient_action(
         appt, _ = await appointments_svc.get_authorized_appointment(
             db, actor, "Patient", patient["id"], appt_id, write=True
         )
-        res = await appointments_svc.change_status(db, appt, "CANCELLED")
+        res = await appointments_svc.cancel_as_patient(db, appt)
         return "APPOINTMENT_CANCELLED", {"appointment": res.get("appointment", res)}
 
     if action_type == "PROPOSE_BOOKING":
