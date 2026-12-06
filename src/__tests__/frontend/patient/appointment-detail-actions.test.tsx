@@ -88,4 +88,18 @@ describe("patient appointment detail actions", () => {
     fireEvent.click(await screen.findByRole("button", { name: /Print summary/ }));
     expect(print).toHaveBeenCalled();
   });
+
+  it("links a finished visit back to the same doctor's booking page", async () => {
+    mockFetch(appointment("COMPLETED", "2020-01-05T04:30:00.000Z"));
+    render(<AppointmentPage />);
+    const link = await screen.findByRole("link", { name: /Book again/ });
+    expect(link.getAttribute("href")).toBe("/patient/doctor/doc_1");
+  });
+
+  it("does not offer Book again while the visit is still upcoming", async () => {
+    mockFetch(appointment("CONFIRMED", "2999-01-05T04:30:00.000Z"));
+    render(<AppointmentPage />);
+    await screen.findByRole("button", { name: /Print summary/ });
+    expect(screen.queryByRole("link", { name: /Book again/ })).toBeNull();
+  });
 });

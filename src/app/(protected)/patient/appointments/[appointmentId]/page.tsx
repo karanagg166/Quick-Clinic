@@ -8,7 +8,7 @@ import type { AppointmentDetail } from '@/types/common';
 import { showToast } from '@/lib/toast';
 
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft, CalendarPlus, MessageCircle, Printer } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CalendarPlus, MessageCircle, Printer, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -228,6 +228,14 @@ export default function AppointmentPage() {
                             <Button type="button" variant="outline" onClick={addToCalendar}>
                                 <CalendarPlus aria-hidden="true" />
                                 Add to calendar
+                            </Button>
+                        )}
+                        {!canCancel && (
+                            <Button asChild variant="outline">
+                                <Link href={`/patient/doctor/${appointment.doctorId}`}>
+                                    <RotateCcw aria-hidden="true" />
+                                    Book again
+                                </Link>
                             </Button>
                         )}
                         <Button type="button" variant="outline" onClick={() => window.print()}>
