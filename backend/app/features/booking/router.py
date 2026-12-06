@@ -28,6 +28,10 @@ from .appointments import (
 
 router = APIRouter(prefix="/api", tags=["appointments"])
 
+# EXPIRED belongs to the expiry job (which refunds); RESCHEDULED has no flow that moves
+# the visit, and would strand a paid booking the patient can no longer cancel.
+DOCTOR_SETTABLE_STATUSES = ("CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED")
+
 
 @router.post("/appointments/hold", status_code=201)
 async def create_slot_hold(body: SlotHoldRequest, user=Depends(current_user), db=Depends(get_db)):
@@ -134,6 +138,8 @@ async def update_doctor_appointment(
     row, _ = await get_authorized_appointment(db, user, "Doctor", doctor_id, appointment_id, write=True)
     if not body.status:
         raise HTTPException(400, "No status provided to update")
+    if body.status not in DOCTOR_SETTABLE_STATUSES and body.status != row["status"]:
+        raise HTTPException(400, f"Doctors cannot set an appointment to {body.status}")
     if body.paymentMethod and body.paymentMethod != row["paymentMethod"]:
         raise HTTPException(400, "Payment method cannot be changed after booking")
     row = await change_status(db, row, body.status)

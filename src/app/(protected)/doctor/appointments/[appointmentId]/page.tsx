@@ -40,7 +40,8 @@ export default function DoctorAppointmentDetailPage() {
   const [saving, setSaving] = useState<boolean>(false);
   const [cancellingAppt, setCancellingAppt] = useState<boolean>(false);
 
-  const statusOptions = ['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED', 'NO_SHOW', 'RESCHEDULED', 'EXPIRED'];
+  // Only the statuses the API lets a doctor set; PENDING, EXPIRED and RESCHEDULED are system states.
+  const statusOptions = ['CONFIRMED', 'COMPLETED', 'NO_SHOW', 'CANCELLED'];
 
   useEffect(() => {
     const fetchAppointment = async () => {

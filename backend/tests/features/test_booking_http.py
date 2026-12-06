@@ -262,6 +262,20 @@ async def test_doctor_update_rejects_missing_status_or_payment_mutation(client, 
     assert response.status_code == status
 
 
+@pytest.mark.parametrize("status", ["EXPIRED", "RESCHEDULED", "PENDING"])
+async def test_doctor_cannot_set_job_owned_or_flowless_statuses(client, db, scenario, status):
+    doctor, patient, _, slot = scenario
+    appointment = await book(client, doctor, patient, slot)
+    response = await client.patch(
+        f"/api/doctors/{doctor['doctorId']}/appointments/{appointment['id']}",
+        headers=auth(doctor),
+        json={"status": status},
+    )
+    assert response.status_code == 400
+    assert (await db.execute(select(tables["Appointment"].c.status))).scalar_one() == "CONFIRMED"
+    assert (await db.execute(select(tables["Slot"].c.status))).scalar_one() == "BOOKED"
+
+
 async def test_offline_cancellation_is_idempotent_and_releases_slot(client, db, scenario):
     doctor, patient, _, slot = scenario
     appointment = await book(client, doctor, patient, slot)
