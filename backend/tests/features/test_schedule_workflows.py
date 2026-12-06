@@ -7,7 +7,7 @@ from sqlalchemy import insert, select, update
 
 from app.core.clock import today_clinic
 from app.core.security import issue_token
-from app.infrastructure.database import new_id, tables
+from app.infrastructure.database import new_id, tables, utcnow
 
 
 def auth(user):
@@ -244,6 +244,37 @@ async def test_leave_times_without_an_offset_are_clinic_wall_clock_time(client, 
     assert revised.status_code == 200, revised.text
     leave = revised.json()["leave"]
     assert leave["startDate"].startswith("2035-01-01T03:30") and leave["endDate"].startswith("2035-01-01T04:10")
+
+
+async def test_back_dated_leave_keeps_visits_that_already_started(client, db, seed_user):
+    doctor, patient = await seed_user("DOCTOR"), await seed_user()
+    now = utcnow()
+    slots = {}
+    for name, start in (("past", now - timedelta(hours=1)), ("future", now + timedelta(hours=2))):
+        slots[name] = new_id()
+        await db.execute(
+            insert(tables["Slot"]).values(
+                id=slots[name], doctorId=doctor["doctorId"], date=start.date(), startTime=start,
+                endTime=start + timedelta(minutes=10), status="BOOKED",
+            )
+        )
+    past = await book_slot(db, doctor, patient, slots["past"])
+    future = await book_slot(db, doctor, patient, slots["future"])
+    result = await client.post(
+        f"/api/doctors/{doctor['doctorId']}/leave",
+        headers=auth(doctor),
+        json={
+            "startDate": (now - timedelta(hours=3)).isoformat() + "Z",
+            "endDate": (now + timedelta(days=1)).isoformat() + "Z",
+            "reason": "Unwell",
+        },
+    )
+    assert result.status_code == 201, result.text
+    assert result.json()["cancelledAppointments"] == 1
+    assert await appointment_status(db, past) == "CONFIRMED"
+    assert await appointment_status(db, future) == "CANCELLED"
+    statuses = dict((await db.execute(select(tables["Slot"].c.id, tables["Slot"].c.status))).all())
+    assert statuses == {slots["past"]: "BOOKED", slots["future"]: "ON_LEAVE"}
 
 
 @pytest.mark.parametrize(

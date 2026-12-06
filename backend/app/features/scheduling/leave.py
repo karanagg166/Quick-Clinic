@@ -18,10 +18,13 @@ async def apply_leave(db, doctor_id, start, end, reason):
 
     # Serializing on the doctor and affected slots prevents concurrent confirmations racing with leave creation
     await db.execute(select(doctors_table.c.id).where(doctors_table.c.id == doctor_id).with_for_update())
+    # A leave may start earlier today (or be back-dated), but visits that already started
+    # are history: cancelling them would refund a visit that took place.
     affected = (
         slots_table.c.doctorId == doctor_id,
         slots_table.c.startTime < end,
         slots_table.c.endTime > start,
+        slots_table.c.startTime >= utcnow(),
     )
     await db.execute(select(slots_table.c.id).where(*affected).with_for_update())
 
