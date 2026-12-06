@@ -9,7 +9,7 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from app.infrastructure import database
 from app.infrastructure.database import tables
-from app.core.security import decode_token, SOCKET_AUDIENCE
+from app.core.security import decode_token, token_matches_account, SOCKET_AUDIENCE
 from app.features.messaging.service import checked_relation
 from .server import sio, logger, _sessions, _tasks, _limits
 
@@ -22,7 +22,7 @@ async def authenticate(db, token, relation_id=None, claimed_id=None):
         raise HTTPException(403, "Unauthorized relation scope")
     users = tables["User"]
     row = (await db.execute(select(users).where(users.c.id == claims["id"]))).mappings().first()
-    if not row or not row["isActive"] or row["role"] != claims["role"]:
+    if not token_matches_account(claims, row):
         raise HTTPException(401, "Account inactive or identity changed")
     user = {key: row[key] for key in ("id", "name", "role", "email", "isActive")}
     if relation_id:

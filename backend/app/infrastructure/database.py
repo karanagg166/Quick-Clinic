@@ -244,4 +244,4 @@ async def get_db() -> AsyncIterator[AsyncConnection]:
 
 
 def public_user(row: Mapping) -> dict:
-    return {key: value for key, value in dict(row).items() if key != "password"}
+    return {key: value for key, value in dict(row).items() if key not in ("password", "tokenVersion")}

@@ -313,6 +313,16 @@
           "default": true
         },
         {
+          "name": "tokenVersion",
+          "type": "Int",
+          "nullable": false,
+          "primary": false,
+          "unique": false,
+          "date": false,
+          "updated": false,
+          "default": 0
+        },
+        {
           "name": "updatedAt",
           "type": "DateTime",
           "nullable": false,
