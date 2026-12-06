@@ -286,3 +286,22 @@ async def test_withdrawal_requires_bank_account_before_reserving_balance(client,
     )
     assert result.status_code == 400 and "Bank" in result.json()["error"]
     assert (await db.execute(select(tables["Doctor"].c.balance))).scalar_one() == 50000
+
+
+@pytest.mark.parametrize("key", [12345, ["retry-key"], {"key": "retry"}, "", "   ", "k" * 129])
+async def test_withdrawal_rejects_an_unusable_idempotency_key_before_reserving_balance(
+    client, db, seed_user, key
+):
+    doctor = await seed_user("DOCTOR", profile={"balance": 50000})
+    await db.execute(
+        insert(tables["BankAccount"]).values(
+            userId=doctor["id"], bankAccountNumber="000011112222", bankIFSC="TEST0000001",
+            bankAccountHolderName="Test Doctor", bankName="Test Bank",
+        )
+    )
+    path = f"/api/doctors/{doctor['doctorId']}/withdrawals"
+    for _ in range(2):  # a retry must not create a second withdrawal either
+        result = await client.post(path, headers=auth(doctor), json={"amount": 100, "idempotencyKey": key})
+        assert result.status_code == 400
+    assert (await db.execute(select(tables["Doctor"].c.balance))).scalar_one() == 50000
+    assert not (await db.execute(select(tables["Withdrawal"]))).all()

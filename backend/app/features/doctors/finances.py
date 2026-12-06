@@ -145,6 +145,14 @@ async def list_withdrawals(doctor_id: str, user, db: AsyncConnection):
 
 async def request_withdrawal(doctor_id: str, body, user, db: AsyncConnection):
     doctor = await owned_doctor(db, doctor_id, user, lock=True)
+    if not isinstance(body, dict):
+        raise HTTPException(400, "Request body must be a JSON object")
+    idempotency_key = body.get("idempotencyKey")
+    if idempotency_key is not None and (
+        not isinstance(idempotency_key, str) or not 1 <= len(idempotency_key.strip()) <= 128
+    ):
+        # A non-string key used to be ignored silently, so retries created duplicate withdrawals.
+        raise HTTPException(400, "idempotencyKey must be a non-empty string of at most 128 characters")
     amount = body.get("amount")
     if isinstance(amount, bool) or not isinstance(amount, int) or amount < 100:
         raise HTTPException(400, "Minimum withdrawal amount is ₹100 (integer rupees)")
@@ -160,10 +168,9 @@ async def request_withdrawal(doctor_id: str, body, user, db: AsyncConnection):
     if not bank:
         raise HTTPException(400, "Bank details not set. Please add bank details first.")
 
-    idempotency_key = body.get("idempotencyKey")
     withdrawal_id = (
         "w_" + hashlib.sha256(f"{doctor_id}:{idempotency_key}".encode()).hexdigest()[:24]
-        if idempotency_key and isinstance(idempotency_key, str)
+        if idempotency_key
         else new_id()
     )
     if idempotency_key:
