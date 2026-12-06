@@ -6,6 +6,12 @@ if (!process.env.QC_BROWSER_TEST_DATABASE_URL) {
   throw new Error('Set QC_BROWSER_TEST_DATABASE_URL to local quickclinic_e2e_test');
 }
 
+// Ports default to 3100/4100; override when another local stack already uses them.
+const frontendPort = process.env.QC_E2E_FRONTEND_PORT || '3100';
+const backendPort = process.env.QC_E2E_BACKEND_PORT || '4100';
+const frontendUrl = `http://localhost:${frontendPort}`;
+const backendUrl = `http://localhost:${backendPort}`;
+
 export default defineConfig({
   testDir: './e2e/integration',
   fullyParallel: false,
@@ -16,17 +22,17 @@ export default defineConfig({
   expect: { timeout: 20_000 },
   reporter: [['list'], ['html', { outputFolder: '/tmp/quick-clinic-playwright-report', open: 'never' }]],
   outputDir: '/tmp/quick-clinic-playwright-results',
-  use: { baseURL: 'http://localhost:3100', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: frontendUrl, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
       command: 'uv run --directory backend python -m scripts.testing.browser_server',
-      url: 'http://localhost:4100/health', reuseExistingServer: false, timeout: 90_000,
+      url: `${backendUrl}/health`, reuseExistingServer: false, timeout: 90_000,
     },
     {
-      command: 'pnpm exec next start --hostname 127.0.0.1 --port 3100',
-      url: 'http://localhost:3100/auth/login', reuseExistingServer: false, timeout: 180_000,
-      env: { JWT_SECRET: 'browser-isolated-signing-secret-at-least-32-characters', BACKEND_URL: 'http://localhost:4100', NEXT_PUBLIC_SOCKET_URL: 'http://localhost:4100', NEXT_PUBLIC_APP_URL: 'http://localhost:3100' },
+      command: `pnpm exec next start --hostname 127.0.0.1 --port ${frontendPort}`,
+      url: `${frontendUrl}/auth/login`, reuseExistingServer: false, timeout: 180_000,
+      env: { JWT_SECRET: 'browser-isolated-signing-secret-at-least-32-characters', BACKEND_URL: backendUrl, NEXT_PUBLIC_SOCKET_URL: backendUrl, NEXT_PUBLIC_APP_URL: frontendUrl },
     },
   ],
 });
