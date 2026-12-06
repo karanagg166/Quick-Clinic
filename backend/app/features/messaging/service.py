@@ -9,6 +9,7 @@ from app.core import authz
 from app.infrastructure.database import new_id, tables, utcnow
 from app.core.security import issue_token, SOCKET_AUDIENCE
 from app.core.config import get_settings
+from .access import doctor_knows_patient
 
 (relations_table, messages_table, users_table, doctors_table, patients_table) = (
     tables[name] for name in ("DoctorPatientRelation", "ChatMessages", "User", "Doctor", "Patient")
@@ -215,6 +216,10 @@ async def create_or_get_relation(body, user, db: AsyncConnection):
         .first()
     )
     is_new = row is None
+    if is_new and user["role"] == "DOCTOR" and not await doctor_knows_patient(db, doctor["id"], patient["id"]):
+        # Doctors may not cold-open chats with arbitrary patients (privacy); booking
+        # creates the room, and the Doctor Agent enforces the same rule.
+        raise HTTPException(403, "Doctor is not authorized to message this patient")
     if is_new:
         relation_id = new_id()
         await db.execute(
