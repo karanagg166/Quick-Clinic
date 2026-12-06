@@ -7,7 +7,9 @@ import { Button } from '@/components/ui/button';
 function sanitizeChatLinkUrl(raw: string): { href: string; isInternal: boolean } | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
-  if (/^\/(?!\/)/.test(trimmed)) {
+  // Browsers read "/\host" as "//host", so a backslash anywhere would let an "internal"
+  // link leave the site; same-origin paths never need one.
+  if (/^\/(?!\/)/.test(trimmed) && !trimmed.includes('\\')) {
     return { href: trimmed, isInternal: true };
   }
   if (/^https?:\/\//i.test(trimmed)) {
