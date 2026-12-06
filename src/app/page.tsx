@@ -1,9 +1,5 @@
-"use client";
-
-import Link from "next/link";
-import { ArrowRight, LayoutDashboard, MapPin, ShieldCheck, Clock3, FileText, MessageCircle, CalendarCheck } from "lucide-react";
-import { useUserStore } from "@/store/userStore";
-import { Button } from "@/components/ui/button";
+import { LayoutDashboard, MapPin, ShieldCheck, Clock3, FileText, MessageCircle, CalendarCheck } from "lucide-react";
+import { ClosingActions, HeroActions } from "@/components/landing/LandingActions";
 import Footer from "@/components/general/Footer";
 import PublicHeader from "@/components/general/PublicHeader";
 
@@ -92,11 +88,6 @@ function BookingPreview() {
 }
 
 export default function Home() {
-  const { user, hasHydrated } = useUserStore();
-  const signedIn = hasHydrated && !!user;
-  const dashboardHref = user?.role === "DOCTOR" ? "/doctor" : user?.role === "ADMIN" ? "/admin" : "/patient";
-  const roleName = user?.role === "DOCTOR" ? "doctor" : user?.role === "ADMIN" ? "admin" : "patient";
-
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PublicHeader />
@@ -113,33 +104,7 @@ export default function Home() {
               Your reports stay private: a doctor can open them only while you have a visit booked with them.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              {signedIn ? (
-                <>
-                  <Button asChild size="lg" className="group">
-                    <Link href={dashboardHref}>
-                      Open your {roleName} dashboard
-                      <ArrowRight className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/auth/login">Switch Account</Link>
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild size="lg" className="group">
-                    <Link href="/auth/signup">
-                      Create a free account
-                      <ArrowRight className="transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/auth/login">Sign In</Link>
-                  </Button>
-                </>
-              )}
-            </div>
+            <HeroActions />
           </div>
 
           <BookingPreview />
@@ -154,8 +119,10 @@ export default function Home() {
             <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
               {steps.map((step, i) => (
                 <li key={step.title} className="border-t border-foreground/15 pt-5">
-                  <span className="font-serif text-sm font-semibold tabular-nums text-clay">Step {i + 1}</span>
-                  <h3 className="mt-2 text-lg font-semibold text-foreground">{step.title}</h3>
+                  <h3 className="flex items-baseline gap-3 text-lg font-semibold text-foreground">
+                    <span className="font-serif text-2xl tabular-nums text-clay" aria-hidden="true">{i + 1}</span>
+                    {step.title}
+                  </h3>
                   <p className="mt-2 leading-relaxed text-muted-foreground">{step.body}</p>
                 </li>
               ))}
@@ -206,21 +173,7 @@ export default function Home() {
                 or delete any of it at any time.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <Button asChild size="lg" variant="secondary">
-                <Link href={signedIn ? dashboardHref : "/auth/signup"}>
-                  {signedIn ? "Go to your dashboard" : "Create a free account"}
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-primary-foreground/50 bg-transparent text-primary-foreground hover:bg-primary-foreground/10"
-              >
-                <Link href="/about">About the project</Link>
-              </Button>
-            </div>
+            <ClosingActions />
           </div>
         </section>
       </main>

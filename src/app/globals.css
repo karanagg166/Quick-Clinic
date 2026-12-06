@@ -6,10 +6,11 @@
 /*
  * Quick Clinic design tokens.
  *
- * The visual world is a well-run neighbourhood clinic's paper: a warm ivory
- * ground, bottle-green ink for anything you can act on, hairline rules instead
- * of heavy boxes, and a letterhead serif for page titles. Colour is spent on
- * meaning (status), not decoration. Every text pair below is >= 4.5:1.
+ * The visual world is a clinic desk: a muted sage-stone ground, paper panels a
+ * clear step lighter (never pure white), bottle-green ink for anything you can
+ * act on, hairline rules instead of heavy boxes, and a letterhead serif for page
+ * titles. Colour is spent on meaning (status), not decoration. Every text pair
+ * below is >= 4.5:1 on both the ground and the panels.
  */
 @theme inline {
   --color-background: var(--background);
@@ -96,59 +97,60 @@
 :root {
   --radius: 0.75rem;
 
-  --background: oklch(0.982 0.008 85);
-  --foreground: oklch(0.24 0.022 170);
-  --card: oklch(0.996 0.003 85);
-  --card-foreground: oklch(0.24 0.022 170);
-  --popover: oklch(0.996 0.003 85);
-  --popover-foreground: oklch(0.24 0.022 170);
+  /* Ground and panels: sage-stone desk, paper a step lighter, popovers lightest. */
+  --background: oklch(0.925 0.014 128);
+  --foreground: oklch(0.235 0.024 165);
+  --card: oklch(0.972 0.006 118);
+  --card-foreground: oklch(0.235 0.024 165);
+  --popover: oklch(0.982 0.005 118);
+  --popover-foreground: oklch(0.235 0.024 165);
 
-  --primary: oklch(0.43 0.075 165);
-  --primary-foreground: oklch(0.985 0.006 85);
-  --secondary: oklch(0.948 0.011 85);
-  --secondary-foreground: oklch(0.27 0.022 170);
-  --muted: oklch(0.952 0.01 85);
-  --muted-foreground: oklch(0.46 0.018 170);
-  --accent: oklch(0.945 0.024 165);
-  --accent-foreground: oklch(0.33 0.06 165);
+  --primary: oklch(0.42 0.078 163);
+  --primary-foreground: oklch(0.982 0.006 110);
+  --secondary: oklch(0.905 0.016 128);
+  --secondary-foreground: oklch(0.26 0.024 165);
+  --muted: oklch(0.912 0.014 128);
+  --muted-foreground: oklch(0.43 0.02 165);
+  --accent: oklch(0.905 0.035 160);
+  --accent-foreground: oklch(0.32 0.065 163);
 
-  --border: oklch(0.895 0.012 85);
-  --input: oklch(0.66 0.016 85);
-  --ring: oklch(0.52 0.09 165);
+  --border: oklch(0.845 0.016 128);
+  --input: oklch(0.6 0.02 140);
+  --ring: oklch(0.5 0.09 163);
 
-  --success: oklch(0.45 0.1 150);
-  --success-soft: oklch(0.952 0.03 150);
-  --success-line: oklch(0.85 0.06 150);
-  --success-foreground: oklch(0.985 0.006 85);
-  --warning: oklch(0.48 0.095 65);
-  --warning-soft: oklch(0.96 0.04 85);
-  --warning-line: oklch(0.85 0.08 80);
-  --warning-foreground: oklch(0.985 0.006 85);
-  --danger: oklch(0.5 0.155 28);
-  --danger-soft: oklch(0.96 0.02 28);
-  --danger-line: oklch(0.86 0.06 28);
-  --danger-foreground: oklch(0.985 0.006 85);
-  --info: oklch(0.46 0.08 245);
-  --info-soft: oklch(0.955 0.02 245);
-  --info-line: oklch(0.86 0.04 245);
-  --info-foreground: oklch(0.985 0.006 85);
-  --clay: oklch(0.53 0.12 42);
+  --success: oklch(0.44 0.1 150);
+  --success-soft: oklch(0.935 0.04 152);
+  --success-line: oklch(0.8 0.07 150);
+  --success-foreground: oklch(0.982 0.006 110);
+  --warning: oklch(0.47 0.095 65);
+  --warning-soft: oklch(0.945 0.045 85);
+  --warning-line: oklch(0.82 0.08 80);
+  --warning-foreground: oklch(0.982 0.006 110);
+  --danger: oklch(0.49 0.155 28);
+  --danger-soft: oklch(0.945 0.025 28);
+  --danger-line: oklch(0.82 0.07 28);
+  --danger-foreground: oklch(0.982 0.006 110);
+  --info: oklch(0.45 0.08 245);
+  --info-soft: oklch(0.94 0.022 245);
+  --info-line: oklch(0.82 0.045 245);
+  --info-foreground: oklch(0.982 0.006 110);
+  --clay: oklch(0.5 0.12 42);
 
-  --chart-1: oklch(0.43 0.075 165);
+  --chart-1: oklch(0.42 0.078 163);
   --chart-2: oklch(0.6 0.12 45);
-  --chart-3: oklch(0.46 0.08 245);
-  --chart-4: oklch(0.7 0.09 85);
+  --chart-3: oklch(0.45 0.08 245);
+  --chart-4: oklch(0.68 0.09 85);
   --chart-5: oklch(0.55 0.04 170);
 
   color-scheme: light;
 }
 
 .dark {
-  --background: oklch(0.185 0.012 170);
-  --foreground: oklch(0.945 0.008 85);
-  --card: oklch(0.215 0.013 170);
+  --background: oklch(0.18 0.012 165);
+  --foreground: oklch(0.945 0.008 110);
+  --card: oklch(0.225 0.014 165);
   --card-foreground: oklch(0.945 0.008 85);
-  --popover: oklch(0.235 0.014 170);
+  --popover: oklch(0.245 0.015 165);
   --popover-foreground: oklch(0.945 0.008 85);
 
   --primary: oklch(0.8 0.085 165);

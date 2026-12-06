@@ -1,9 +1,10 @@
 # Quick Clinic design system
 
 The interface should read like a well-run neighbourhood clinic: calm, plain, warm, trustworthy. The
-visual world is clinic paper: a warm ivory ground, bottle-green ink for anything you can act on,
-hairline rules instead of heavy boxes, and a letterhead serif for page titles. Colour is spent on
-meaning (status), never on decoration.
+visual world is a clinic desk: a muted sage-stone ground, paper panels one clear step lighter (never
+pure white), bottle-green ink for anything you can act on, hairline rules instead of heavy boxes, and
+a letterhead serif for page titles. Colour is spent on meaning (status), never on decoration. The
+page ground is never white or near-white; the top bars and cards sit on paper above it.
 
 Tokens live in `src/app/globals.css`. Never use raw Tailwind palette classes (`blue-600`,
 `gray-500`, `emerald-50`, `text-white` on a token fill, and so on) in components.
@@ -12,8 +13,8 @@ Tokens live in `src/app/globals.css`. Never use raw Tailwind palette classes (`b
 
 | Use | Class |
 | --- | --- |
-| Page ground | `bg-background` |
-| Panels, cards, inputs | `bg-card` |
+| Page ground (sage-stone, `#e3e8de` light / `#0d1310` dark) | `bg-background` |
+| Panels, cards, inputs, top bars (paper, `#f5f6f2` light) | `bg-card` |
 | Quiet fills (hover rows, segmented control track, skeletons) | `bg-muted` |
 | Body text / secondary text | `text-foreground` / `text-muted-foreground` |
 | Brand action (buttons, links, selected state) | `bg-primary text-primary-foreground`, `text-primary` |
@@ -26,7 +27,8 @@ Tokens live in `src/app/globals.css`. Never use raw Tailwind palette classes (`b
 | Text on a solid status fill | `text-{status}-foreground` |
 | One warm highlight ("today", step labels) | `text-clay` |
 
-All pairs are at least 4.5:1 in light and dark. Dark mode is automatic through the tokens; do not
+All text pairs are at least 4.5:1 on both the ground and the panels, in light and dark (body text
+13:1, secondary text 6.4:1 on the ground). Dark mode is automatic through the tokens; do not
 add `dark:` colour classes.
 
 ## Type
@@ -58,6 +60,8 @@ Tailwind's 4px scale. Page container comes from the layout (`max-w-7xl`, `px-4 s
 
 - `PageHeader` (`@/components/general/PageHeader`): the page's only `h1`, a one-line description,
   and right-aligned actions.
+- Pages do not add their own outer padding or `max-w-7xl` container; the area layout provides both.
+  Narrow form pages may use `max-w-4xl mx-auto`.
 - `StatStrip`: a ruled row of key numbers. Use instead of a grid of coloured stat cards.
 - `Card` family: one panel style. Do not nest cards. A list inside a card uses `divide-y` rows.
 - `Button` variants: `default` (one primary action per area), `outline` (secondary),
@@ -76,7 +80,8 @@ Tailwind's 4px scale. Page container comes from the layout (`max-w-7xl`, `px-4 s
 
 ## Screenshots
 
-`docs/ui/before/` and `docs/ui/after/` hold the same pages before and after this pass (1440px wide unless the file name says 390).
+`docs/ui/before/` and `docs/ui/after/` hold the same pages before and after the sage-stone pass
+(1440px wide unless the file name says 390).
 
 ## Copy
 
