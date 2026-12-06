@@ -12,7 +12,7 @@ import { SLOT_STATUS_LABEL, formatMinutesToHours, formatSlotTime } from "./forma
 import type { DayMetrics, SlotItem, SlotStatus, TimelineBlock } from "./types";
 
 const SLOT_TONE: Record<SlotStatus, string> = {
-  AVAILABLE: "border-success-line bg-success-soft text-success",
+  AVAILABLE: "border-border bg-card text-foreground",
   HELD: "border-warning-line bg-warning-soft text-warning",
   BOOKED: "border-primary/30 bg-accent text-accent-foreground",
   UNAVAILABLE: "border-border bg-muted text-muted-foreground",

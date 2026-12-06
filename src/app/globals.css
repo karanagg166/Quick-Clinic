@@ -100,9 +100,9 @@
   /* Ground and panels: sage-stone desk, paper a step lighter, popovers lightest. */
   --background: oklch(0.925 0.014 128);
   --foreground: oklch(0.235 0.024 165);
-  --card: oklch(0.972 0.006 118);
+  --card: oklch(0.958 0.011 122);
   --card-foreground: oklch(0.235 0.024 165);
-  --popover: oklch(0.982 0.005 118);
+  --popover: oklch(0.968 0.009 122);
   --popover-foreground: oklch(0.235 0.024 165);
 
   --primary: oklch(0.42 0.078 163);
