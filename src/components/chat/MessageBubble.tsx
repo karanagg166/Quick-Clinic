@@ -50,7 +50,7 @@ export default function MessageBubble({ message, isMe, currentRole, onRetry }: M
           }`}
         >
           {message.status === 'pending' && (
-            <span className="flex items-center gap-1 text-warning">
+            <span className="flex items-center gap-1">
               <Loader className="w-3 h-3 animate-spin" /> Sending...
             </span>
           )}
