@@ -11,6 +11,7 @@ import {
   DEFAULT_CLINIC_TIMEZONE,
   formatAppointmentDate,
   formatAppointmentTime,
+  getAuthoritativeNow,
   isLegacySlot,
 } from "@/lib/dateUtils";
 
@@ -45,6 +46,9 @@ export default function AppointmentCard({ appointment, onStatusUpdate }: {
 
   const isPending = appointment.status.toUpperCase() === 'PENDING';
   const isConfirmed = appointment.status.toUpperCase() === 'CONFIRMED';
+  // The API only accepts COMPLETED / NO_SHOW once the visit has started.
+  const startMs = new Date(appointment.appointmentTime ?? "").getTime();
+  const hasStarted = Number.isNaN(startMs) || startMs <= getAuthoritativeNow().getTime();
   const isTerminal = ['COMPLETED', 'CANCELLED', 'EXPIRED', 'NO_SHOW'].includes(appointment.status.toUpperCase());
 
   const handleStatusUpdate = async (newStatus: 'CONFIRMED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW') => {
@@ -147,12 +151,16 @@ export default function AppointmentCard({ appointment, onStatusUpdate }: {
 
       {isConfirmed && (
         <div className="mt-4 flex flex-wrap gap-2 border-t pt-4">
-          <Button onClick={act("COMPLETED")} disabled={updating} size="sm">
-            {updating ? "Updating..." : "Complete"}
-          </Button>
-          <Button onClick={act("NO_SHOW")} disabled={updating} variant="outline" size="sm">
-            {updating ? "Updating..." : "No Show"}
-          </Button>
+          {hasStarted && (
+            <>
+              <Button onClick={act("COMPLETED")} disabled={updating} size="sm">
+                {updating ? "Updating..." : "Complete"}
+              </Button>
+              <Button onClick={act("NO_SHOW")} disabled={updating} variant="outline" size="sm">
+                {updating ? "Updating..." : "No Show"}
+              </Button>
+            </>
+          )}
           <Button onClick={act("CANCELLED")} disabled={updating} variant="destructive-outline" size="sm">
             {updating ? "Updating..." : "Cancel"}
           </Button>

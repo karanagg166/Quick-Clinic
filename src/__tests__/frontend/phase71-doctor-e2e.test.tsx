@@ -61,6 +61,27 @@ describe('Phase 71: Frontend Doctor E2E Component & Actions Test Suite', () => {
     expect(screen.getByText('No Show')).toBeDefined();
   });
 
+  it('71.2b Hides Complete and No Show until a confirmed visit has started', () => {
+    const futureAppt: DoctorAppointment = {
+      id: 'appt_conf_future',
+      patientId: 'pat_3',
+      patientName: 'Future Patient',
+      patientGender: 'FEMALE',
+      patientAge: 31,
+      appointmentDate: '2999-01-05',
+      appointmentTime: '2999-01-05T05:00:00.000Z',
+      status: 'CONFIRMED',
+      paymentMethod: 'OFFLINE',
+      fees: 800,
+    };
+
+    render(<DoctorAppointmentCard appointment={futureAppt} onStatusUpdate={vi.fn()} />);
+
+    expect(screen.queryByText('Complete')).toBeNull();
+    expect(screen.queryByText('No Show')).toBeNull();
+    expect(screen.getByText('Cancel')).toBeDefined();
+  });
+
   it('71.3 Renders COMPLETED terminal appointment displaying completed badge without mutation buttons', () => {
     const completedAppt: DoctorAppointment = {
       id: 'appt_comp_1',
