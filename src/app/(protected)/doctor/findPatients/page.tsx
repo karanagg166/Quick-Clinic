@@ -93,7 +93,7 @@ export default function FindPatientsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8 animate-fade-in">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in">
       {/* Navigation Bar */}
       <div className="flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">

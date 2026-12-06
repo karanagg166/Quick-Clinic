@@ -146,7 +146,7 @@ export default function UploadMedicalDocumentPage() {
   };
 
   return (
-    <div className="min-h-screen p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto">
       {/* Back button */}
       <div>
         <Button variant="ghost" size="sm" asChild className="gap-1.5" disabled={isUploading}>

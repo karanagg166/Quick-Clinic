@@ -95,7 +95,7 @@ export default function LogsPage() {
     };
 
     return (
-        <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+        <div className="space-y-6">
             <PageHeader
                 title="System & Audit Logs"
                 description="Every sign-in, booking change and medical-record access, with who did it and when."

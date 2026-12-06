@@ -64,7 +64,7 @@ export default function DoctorSchedulePage() {
           );
 
   return (
-    <div className="space-y-6">
+    <div>
       <PageHeader
         title="Schedule"
         description="Your booked visits and open slots, by day, week or month."
@@ -76,9 +76,9 @@ export default function DoctorSchedulePage() {
             </Link>
           </Button>
         }
-        className="mb-0 sm:mb-0"
       />
 
+      <div className="space-y-6">
       <ScheduleToolbar
         view={view}
         onViewChange={setView}
@@ -128,6 +128,8 @@ export default function DoctorSchedulePage() {
           onOpenDay={openDay}
         />
       )}
+
+      </div>
 
       <SlotDialog doctorId={doctorId} slot={activeSlot} onClose={() => setActiveSlot(null)} onSaved={overview.reload} />
     </div>

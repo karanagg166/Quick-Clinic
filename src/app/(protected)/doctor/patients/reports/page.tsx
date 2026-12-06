@@ -129,7 +129,7 @@ function DoctorPatientReportsContent() {
     : "";
 
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 space-y-6 sm:space-y-8 animate-fade-in print:p-0 print:m-0 print:max-w-full">
+    <div className="space-y-6 sm:space-y-8 animate-fade-in print:p-0 print:m-0 print:max-w-full">
       {/* Top Bar (Hidden in Print) */}
       <div className="flex items-center justify-between print:hidden">
         <Button variant="ghost" size="sm" asChild className="gap-1.5">
@@ -264,7 +264,7 @@ function DoctorPatientReportsContent() {
                     <span className="font-extrabold text-xl tracking-tight text-foreground">
                       Quick-Clinic
                     </span>
-                    <Badge variant="outline" className="text-[11px] uppercase font-bold tracking-wider ml-1">
+                    <Badge variant="outline" className="text-[11px] font-bold tracking-wider ml-1">
                       Official Medical Report
                     </Badge>
                   </div>
@@ -286,7 +286,7 @@ function DoctorPatientReportsContent() {
                 {/* Patient Profile Demographics */}
                 <div className="p-4 rounded-xl bg-muted/40 border grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] font-semibold">
                       Patient Full Name
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -295,7 +295,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] font-semibold">
                       Age / Gender
                     </span>
                     <span className="text-sm font-bold text-foreground mt-0.5 block">
@@ -304,7 +304,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] font-semibold">
                       Contact Phone / Email
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block truncate">
@@ -316,7 +316,7 @@ function DoctorPatientReportsContent() {
                   </div>
 
                   <div>
-                    <span className="text-muted-foreground block text-[11px] uppercase font-semibold">
+                    <span className="text-muted-foreground block text-[11px] font-semibold">
                       Location / Address
                     </span>
                     <span className="text-xs font-medium text-foreground mt-0.5 block">

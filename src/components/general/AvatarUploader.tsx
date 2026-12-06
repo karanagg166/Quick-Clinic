@@ -88,7 +88,7 @@ export default function AvatarUploader({ userId, initialUrl }: Props) {
           )}
         </div>
         <div className="flex-1">
-          <label className="text-xs font-semibold text-muted-foreground ml-1 uppercase">Profile Picture</label>
+          <label className="text-xs font-semibold text-muted-foreground ml-1">Profile Picture</label>
           <div className="mt-1 flex gap-2">
             <button
               type="button"

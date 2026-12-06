@@ -122,7 +122,7 @@ export function MedicalDocumentCard({
           ) : (
             <div aria-hidden="true" className="w-full h-full flex flex-col items-center justify-center p-4 bg-muted/20">
               <FileCheck className="w-10 h-10 text-muted-foreground/60 mb-2" />
-              <span className="text-xs text-muted-foreground font-medium uppercase">
+              <span className="text-xs text-muted-foreground font-medium">
                 {fileExtension}
               </span>
             </div>

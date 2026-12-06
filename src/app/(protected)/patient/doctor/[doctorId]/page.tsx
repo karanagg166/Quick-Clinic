@@ -11,7 +11,7 @@ import { showToast } from "@/lib/toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import LoadingSpinner from "@/components/general/LoadingSpinner";
 import DoctorReviews, { StarRow } from "@/components/patient/booking/DoctorReviews";
-import { doctorDisplayName, formatRupees } from "@/lib/utils";
+import { doctorDisplayName, formatRupees, humanizeEnum } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -195,7 +195,7 @@ export default function DoctorDetails() {
                 <Avatar src={doctor.profileImageUrl} name={doctor.name || "Doctor"} size="xl" />
                 <div className="min-w-0 flex-1">
                   <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">{name}</h1>
-                  <p className="mt-1 text-muted-foreground">{doctor.specialty}</p>
+                  <p className="mt-1 text-muted-foreground">{humanizeEnum(doctor.specialty)}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                     <StarRow value={rating.average} />
                     <span className="font-medium tabular-nums text-foreground">{rating.average.toFixed(1)}</span>

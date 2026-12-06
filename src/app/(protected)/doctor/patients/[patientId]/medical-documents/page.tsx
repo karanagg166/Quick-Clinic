@@ -172,7 +172,7 @@ export default function DoctorPatientMedicalDocumentsPage({ params }: RouteParam
   const scanCount = documents.filter((d) => d.type === "RADIOLOGY_SCAN").length;
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
+    <div className="space-y-6">
       <DoctorMedicalDocumentHeader
         patient={patient}
         accessiblePatients={accessiblePatients}
