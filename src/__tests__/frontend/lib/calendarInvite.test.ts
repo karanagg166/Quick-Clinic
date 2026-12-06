@@ -16,7 +16,7 @@ describe("calendar invite", () => {
   });
 
   it("escapes commas, semicolons and newlines in text", () => {
-    expect(escapeIcsText("Clinic Road, Delhi; Gate 2\nAsk at desk")).toBe("Clinic Road\\, Delhi\; Gate 2\\nAsk at desk");
+    expect(escapeIcsText("Clinic Road, Delhi; Gate 2\nAsk at desk")).toBe("Clinic Road\\, Delhi\\; Gate 2\\nAsk at desk");
     const ics = buildCalendarEvent({ uid: "a", start, end, title: "Visit", location: "12, MG Road", stamp: start });
     expect(ics).toContain("LOCATION:12\\, MG Road");
   });

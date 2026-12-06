@@ -18,7 +18,7 @@ export function toIcsUtc(date: Date): string {
 
 /** Escapes TEXT values: backslash, semicolon, comma and newlines. */
 export function escapeIcsText(value: string): string {
-  return value.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
 }
 
 /** Folds a content line to at most 75 octets, continuing with CRLF + space. */
