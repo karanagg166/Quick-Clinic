@@ -2,9 +2,6 @@
 import { loadRazorpaySDK, type RazorpayOptions, type RazorpaySuccessResponse } from '@/lib/payments/razorpay';
 import { pollPaymentStatus } from '@/lib/payments/paymentStatus';
 
-export { loadRazorpaySDK } from '@/lib/payments/razorpay';
-export { pollPaymentStatus } from '@/lib/payments/paymentStatus';
-
 export type CheckoutState =
   | 'IDLE'
   | 'LOADING_SDK'

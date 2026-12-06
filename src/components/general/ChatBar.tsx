@@ -15,7 +15,7 @@ import { createOptimisticMessage, reconcileMessages } from '@/components/chat/me
 import MessageBubble from '@/components/chat/MessageBubble';
 
 export type { Message } from '@/components/chat/messages';
-export { createOptimisticMessage, reconcileMessages } from '@/components/chat/messages';
+export { reconcileMessages } from '@/components/chat/messages';
 
 
 interface ChatBarProps {
