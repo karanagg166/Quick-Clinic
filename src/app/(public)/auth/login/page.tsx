@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Eye, EyeOff, UserRound, Stethoscope, ShieldCheck } from "lucide-react";
 import { showToast } from "@/lib/toast";
+import { safeNextPath } from "@/lib/route-access";
 
 const DEMO_ROLES = [
   { email: "patient@gmail.com", label: "Patient", icon: UserRound },
@@ -55,18 +56,18 @@ export default function Home() {
 
       const { user, patientId, doctorId } = data;
 
-      if (response.ok) {
+      if (response.ok && user) {
         // Set user in store with patientId or doctorId based on role
         if (user.role === "DOCTOR") {
           setUser(user, undefined, doctorId);
-          router.push("/doctor");
         } else if (user.role === "PATIENT") {
           setUser(user, patientId, undefined);
-          router.push("/patient");
-        } else if (user.role === "ADMIN") {
+        } else {
           setUser(user);
-          router.push("/admin");
         }
+        // Return to the page that asked for sign-in, if it belongs to this role.
+        const requested = new URLSearchParams(window.location.search).get("next");
+        router.push(safeNextPath(requested, user.role));
       } else {
         showToast.error(data.error || "That email and password do not match an account.");
         setSubmitting(false);
