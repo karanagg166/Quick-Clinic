@@ -43,7 +43,7 @@ pnpm install --frozen-lockfile
 # Own disposable PostgreSQL container; never reuse Neon or another project's DB.
 docker run -d --name quickclinic-test-pg -p 127.0.0.1:15439:5432 \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres \
-  -e POSTGRES_DB=quickclinic_test postgres:16
+  -e POSTGRES_DB=quickclinic_test pgvector/pgvector:pg16
 # Wait for pg_isready before testing.
 docker exec quickclinic-test-pg pg_isready -U postgres
 
@@ -81,6 +81,10 @@ QC_LIVE_BACKEND_URL=https://quick-clinic-api.onrender.com \
 ```
 
 `QC_TEST_DATABASE_URL` must name an explicitly disposable test database. PostgreSQL tests create a unique schema per test and drop only that schema afterward. `QC_REQUIRE_POSTGRES=true` makes missing PostgreSQL configuration fail instead of silently skipping. Unit/feature tests use fresh SQLite connections with foreign keys. Application settings are isolated before import, and a network guard blocks accidental external provider connections. Mock HTTP transports still execute provider request/response handling.
+
+The test database needs the `vector` extension (agent embeddings), so use the `pgvector/pgvector:pg16` image; plain `postgres:16` fails with `extension "vector" is not available`.
+
+The browser suite serves the frontend on port 3100 and FastAPI on 4100. Set `QC_E2E_FRONTEND_PORT` and `QC_E2E_BACKEND_PORT` to move them when those ports are taken, and build with the matching `BACKEND_URL` because Next.js bakes rewrites into the build.
 
 Default Playwright configuration selects `e2e/integration/`. Earlier UI simulations remain in `e2e/` for reference and are not included in the verified browser suite. Browser servers do not reuse running instances or load database credentials from `.env`. The browser suite uses a production Next.js build; its frontend and FastAPI share the same synthetic signing key. Temporary documents are removed when the server exits. Browser screenshots, traces and reports go to `/tmp/quick-clinic-playwright-*`.
 
