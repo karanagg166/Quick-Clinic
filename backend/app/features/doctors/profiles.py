@@ -62,6 +62,9 @@ async def get_doctor_profile(doctor_id: str, viewer, db: AsyncConnection):
     if not doctor:
         raise HTTPException(404, "Doctor not found")
     (can_review, user_rating) = (False, None)
+    # The profile is public; the doctor's email is contact data for the doctor, admins and
+    # patients who have booked with them (search results never include it).
+    shows_email = bool(viewer) and (viewer["role"] == "ADMIN" or viewer["id"] == doctor["userId"])
     if viewer and viewer["role"] == "PATIENT":
         patient_id = (
             await db.execute(select(patients_table.c.id).where(patients_table.c.userId == viewer["id"]))
@@ -86,8 +89,20 @@ async def get_doctor_profile(doctor_id: str, viewer, db: AsyncConnection):
                 )
             )
         ).scalar()
+        shows_email = can_review or bool(
+            (
+                await db.execute(
+                    select(appointments_table.c.id)
+                    .where(appointments_table.c.doctorId == doctor_id, appointments_table.c.patientId == patient_id)
+                    .limit(1)
+                )
+            ).first()
+        )
+    view = await doctor_view(db, doctor)
+    if not shows_email:
+        view.pop("email", None)
     return {
-        "doctor": await doctor_view(db, doctor),
+        "doctor": view,
         "rating": await rating_summary(doctor_id, db),
         "comments": (await list_comments(doctor_id, db))["comments"],
         "canReview": can_review,
