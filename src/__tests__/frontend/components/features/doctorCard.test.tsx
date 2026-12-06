@@ -31,7 +31,7 @@ describe("DoctorCard component", () => {
     render(<DoctorCard doctor={mockDoctor} />);
 
     expect(screen.getByText("Dr. Smith")).toBeDefined();
-    expect(screen.getByText("CARDIOLOGIST")).toBeDefined();
+    expect(screen.getByText("Cardiologist")).toBeDefined();
     expect(screen.getByText(/45/)).toBeDefined();
     expect(screen.getByText(/15 years/)).toBeDefined();
     expect(screen.getByText(/₹1,500/)).toBeDefined(); // fees are rupees, not dollars
