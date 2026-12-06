@@ -4,6 +4,8 @@ Quick-Clinic has one FastAPI ASGI service for `/api/*` and Socket.IO `/socket.io
 
 Python environments and dependencies use uv and committed `backend/uv.lock`. Frontend dependencies use pnpm. PostgreSQL table names, camelCase columns, IDs, password hashes, and session/socket JWT audiences are preserved. Mappings live in `backend/app/infrastructure/schema.json` and `database.py`; startup never creates tables, applies migrations, deletes historical AI records, or changes existing data. Prisma schema/migration history remains available as a record of the existing schema. Do not use `prisma db push --accept-data-loss` against an existing database.
 
+Session cookies and socket tickets carry the account's `User.tokenVersion` as the `tv` claim (absent means 0). Password changes and resets increment it, so every token issued before them is rejected by HTTP and socket authentication. Apply alembic `0005_user_token_version` (identical SQL in `prisma/migrations/` and `supabase/migrations/`) before deploying code that reads the column.
+
 ## Local operation
 
 Copy `.env.example` to `.env`, supply your existing PostgreSQL credentials and JWT secret, then run `docker compose up --build`. There are two application containers: frontend `app`, unified Python `backend`. Existing independent Node socket service is retired. Readiness checks query PostgreSQL; `/api/health` and `/health` provide liveness. API docs are at backend `/docs`.
