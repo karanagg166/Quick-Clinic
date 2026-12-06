@@ -1,1125 +1,135 @@
 "use client";
 
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { AlertCircle, CalendarDays } from "lucide-react";
 import { useUserStore } from "@/store/userStore";
-import { ChevronLeft, ChevronRight, Clock, CheckCircle2, AlertCircle, User, CalendarDays, LayoutGrid, CalendarRange, ArrowRight, Phone, Mail } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogClose } from "@/components/ui/dialog";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
-import { showToast } from "@/lib/toast";
-import { DEFAULT_CLINIC_TIMEZONE, formatAppointmentTime, getClinicYearMonth, getTodayInClinicTimezone, isLegacySlot } from "@/lib/dateUtils";
+import PageHeader from "@/components/general/PageHeader";
+import { getClinicYearMonth, getTodayInClinicTimezone } from "@/lib/dateUtils";
+import { useScheduleOverview } from "@/hooks/useScheduleOverview";
+import ScheduleToolbar from "@/components/doctor/schedule/overview/ScheduleToolbar";
+import DayView from "@/components/doctor/schedule/overview/DayView";
+import WeekView from "@/components/doctor/schedule/overview/WeekView";
+import MonthView from "@/components/doctor/schedule/overview/MonthView";
+import SlotDialog from "@/components/doctor/schedule/overview/SlotDialog";
+import { mondayOf, shiftDate } from "@/components/doctor/schedule/overview/format";
+import type { ScheduleView, SlotItem } from "@/components/doctor/schedule/overview/types";
 
-type SlotStatus = "AVAILABLE" | "HELD" | "BOOKED" | "UNAVAILABLE" | "CANCELLED" | "ON_LEAVE";
-
-interface PatientInfo {
-  name?: string;
-  email?: string;
-  phoneNo?: string;
-  gender?: string;
-  age?: number;
-}
-
-interface AppointmentInfo {
-  id: string;
-  status: string;
-  patient?: {
-    user?: PatientInfo;
-  };
-}
-
-interface SlotItem {
-  id: string;
-  startTime: string;
-  endTime: string;
-  status: SlotStatus;
-  appointment?: AppointmentInfo | null;
-}
-
-interface TimelineBlock {
-  type: "BUSY" | "FREE" | "BLOCKED" | "ON_LEAVE";
-  startTime: string;
-  endTime: string;
-  startMinutes: number;
-  endMinutes: number;
-  durationMinutes: number;
-  slotCount: number;
-  bookedCount: number;
-  title: string;
-  description: string;
-  status: SlotStatus;
-  slots: SlotItem[];
-}
-
-interface DayMetrics {
-  totalSlots: number;
-  availableCount: number;
-  bookedCount: number;
-  heldCount: number;
-  unavailableCount: number;
-  onLeaveCount: number;
-  totalWorkingMinutes: number;
-  freeMinutes: number;
-  busyMinutes: number;
-  occupancyPercentage: number;
-  nextAppointmentTime?: string;
-}
-
-interface WeekDayItem {
-  date: string;
-  dayName: string;
-  metrics: DayMetrics;
-  slotsCount: number;
-  bookedCount: number;
-  availableCount: number;
-  timelineBlocks: TimelineBlock[];
-}
-
-interface MonthDayItem {
-  date: string;
-  dayNumber: number;
-  dayName: string;
-  dayOfWeek?: number;
-  totalSlots: number;
-  bookedCount: number;
-  availableCount: number;
-  unavailableCount: number;
-  isLeave: boolean;
-  statusSummary?: "ON_LEAVE" | "BOOKED" | "FREE_WHOLE_DAY";
-  occupancyRate: number;
-}
-
-const statusTone: Record<SlotStatus, { bg: string; text: string; border: string }> = {
-  AVAILABLE: { bg: "bg-success-soft text-success", text: "text-success", border: "border-success-line" },
-  HELD: { bg: "bg-warning-soft text-warning", text: "text-warning", border: "border-warning-line" },
-  BOOKED: { bg: "bg-accent text-primary", text: "text-primary", border: "border-primary/30" },
-  UNAVAILABLE: { bg: "bg-muted text-foreground", text: "text-muted-foreground", border: "border-border" },
-  CANCELLED: { bg: "bg-danger-soft text-danger", text: "text-danger", border: "border-danger-line" },
-  ON_LEAVE: { bg: "bg-info-soft text-info", text: "text-info", border: "border-info-line" },
-};
-
-function formatTime(dateStr: string) {
-  if (!dateStr) return "";
-  const d = new Date(dateStr);
-  if (isNaN(d.getTime())) return "";
-  const legacy = isLegacySlot({ startTime: d });
-  return formatAppointmentTime(d, DEFAULT_CLINIC_TIMEZONE, {
-    includeTimezone: false,
-    isLegacy: legacy,
-  });
-}
-
-function formatMinutesToHours(minutes: number): string {
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h === 0) return `${m}m`;
-  if (m === 0) return `${h}h`;
-  return `${h}h ${m}m`;
-}
+const utcDateLabel = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-IN", { ...options, timeZone: "UTC" }).format(new Date(`${date}T00:00:00.000Z`));
 
 export default function DoctorSchedulePage() {
   const doctorId = useUserStore((s) => s.doctorId);
+  const today = useMemo(() => getTodayInClinicTimezone(), []);
+  const initialMonth = useMemo(() => getClinicYearMonth(), []);
 
-  const [viewMode, setViewMode] = useState<"day" | "week" | "month">("day");
-  const todayStr = useMemo(() => getTodayInClinicTimezone(), []);
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-
-  // Day view state
-  const [daySlots, setDaySlots] = useState<SlotItem[]>([]);
-  const [timelineBlocks, setTimelineBlocks] = useState<TimelineBlock[]>([]);
-  const [dayMetrics, setDayMetrics] = useState<DayMetrics | null>(null);
-
-  // Week view state
-  const [weekDays, setWeekDays] = useState<WeekDayItem[]>([]);
-  const [weekMetrics, setWeekMetrics] = useState<{ totalSlots: number; totalBooked: number; totalAvailable: number; occupancyRate: number } | null>(null);
-
-  // Month view state
-  const initialClinicYm = useMemo(() => getClinicYearMonth(), []);
-  const [monthDays, setMonthDays] = useState<MonthDayItem[]>([]);
-  const [firstDayOffset, setFirstDayOffset] = useState<number>(0);
-  const [selectedYear, setSelectedYear] = useState<number>(initialClinicYm.year);
-  const [selectedMonth, setSelectedMonth] = useState<number>(initialClinicYm.month);
-
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Modals
-  const [modalOpen, setModalOpen] = useState(false);
+  const [view, setView] = useState<ScheduleView>("day");
+  const [date, setDate] = useState(today);
+  const [year, setYear] = useState(initialMonth.year);
+  const [month, setMonth] = useState(initialMonth.month);
   const [activeSlot, setActiveSlot] = useState<SlotItem | null>(null);
-  const [statusValue, setStatusValue] = useState<SlotStatus>("AVAILABLE");
-  const [saving, setSaving] = useState(false);
 
-  // Fetch Day Data
-  const fetchDayData = useCallback(async (date: string) => {
-    if (!doctorId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/doctors/${doctorId}/schedule/overview?view=day&date=${date}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to load day schedule");
+  const overview = useScheduleOverview(doctorId, { view, date, year, month });
 
-      setDaySlots(data.slots || []);
-      setTimelineBlocks(data.timelineBlocks || []);
-      setDayMetrics(data.metrics || null);
-    } catch (err: any) {
-      setError(err?.message || "Failed to load schedule");
-      setDaySlots([]);
-      setTimelineBlocks([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [doctorId]);
-
-  // Fetch Week Data
-  const fetchWeekData = useCallback(async (date: string) => {
-    if (!doctorId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      // Calculate Monday of the week
-      const d = new Date(`${date}T00:00:00.000Z`);
-      const day = d.getUTCDay();
-      const diff = d.getUTCDate() - day + (day === 0 ? -6 : 1);
-      const monday = new Date(d.setUTCDate(diff));
-      const mondayStr = monday.toISOString().split("T")[0];
-
-      const res = await fetch(`/api/doctors/${doctorId}/schedule/overview?view=week&startDate=${mondayStr}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to load week schedule");
-
-      setWeekDays(data.days || []);
-      setWeekMetrics(data.weekMetrics || null);
-    } catch (err: any) {
-      setError(err?.message || "Failed to load week schedule");
-      setWeekDays([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [doctorId]);
-
-  // Fetch Month Data
-  const fetchMonthData = useCallback(async (year: number, month: number) => {
-    if (!doctorId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/doctors/${doctorId}/schedule/overview?view=month&year=${year}&month=${month}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to load month schedule");
-
-      setMonthDays(data.days || []);
-      if (typeof data.firstDayOffset === "number") {
-        setFirstDayOffset(data.firstDayOffset);
-      } else if (data.days && data.days.length > 0) {
-        const firstDate = new Date(`${data.days[0].date}T00:00:00.000Z`);
-        setFirstDayOffset(firstDate.getUTCDay());
-      }
-    } catch (err: any) {
-      setError(err?.message || "Failed to load month schedule");
-      setMonthDays([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [doctorId]);
-
-  useEffect(() => {
-    if (viewMode === "day") {
-      fetchDayData(selectedDate);
-    } else if (viewMode === "week") {
-      fetchWeekData(selectedDate);
-    } else if (viewMode === "month") {
-      fetchMonthData(selectedYear, selectedMonth);
-    }
-  }, [viewMode, selectedDate, selectedYear, selectedMonth, fetchDayData, fetchWeekData, fetchMonthData]);
-
-  // Date Navigation handlers
-  const handlePrev = () => {
-    if (viewMode === "day") {
-      const d = new Date(`${selectedDate}T00:00:00.000Z`);
-      d.setUTCDate(d.getUTCDate() - 1);
-      setSelectedDate(d.toISOString().split("T")[0]);
-    } else if (viewMode === "week") {
-      const d = new Date(`${selectedDate}T00:00:00.000Z`);
-      d.setUTCDate(d.getUTCDate() - 7);
-      setSelectedDate(d.toISOString().split("T")[0]);
-    } else if (viewMode === "month") {
-      if (selectedMonth === 1) {
-        setSelectedMonth(12);
-        setSelectedYear((y) => y - 1);
-      } else {
-        setSelectedMonth((m) => m - 1);
-      }
-    }
+  const shiftMonth = (delta: number) => {
+    const next = new Date(Date.UTC(year, month - 1 + delta, 1));
+    setYear(next.getUTCFullYear());
+    setMonth(next.getUTCMonth() + 1);
+  };
+  const step = (direction: 1 | -1) => {
+    if (view === "day") setDate((d) => shiftDate(d, direction));
+    else if (view === "week") setDate((d) => shiftDate(d, 7 * direction));
+    else shiftMonth(direction);
+  };
+  const goToday = () => {
+    setDate(getTodayInClinicTimezone());
+    const now = getClinicYearMonth();
+    setYear(now.year);
+    setMonth(now.month);
+  };
+  const openDay = (day: string) => {
+    setDate(day);
+    setView("day");
   };
 
-  const handleNext = () => {
-    if (viewMode === "day") {
-      const d = new Date(`${selectedDate}T00:00:00.000Z`);
-      d.setUTCDate(d.getUTCDate() + 1);
-      setSelectedDate(d.toISOString().split("T")[0]);
-    } else if (viewMode === "week") {
-      const d = new Date(`${selectedDate}T00:00:00.000Z`);
-      d.setUTCDate(d.getUTCDate() + 7);
-      setSelectedDate(d.toISOString().split("T")[0]);
-    } else if (viewMode === "month") {
-      if (selectedMonth === 12) {
-        setSelectedMonth(1);
-        setSelectedYear((y) => y + 1);
-      } else {
-        setSelectedMonth((m) => m + 1);
-      }
-    }
-  };
-
-  const handleToday = () => {
-    setSelectedDate(getTodayInClinicTimezone());
-    const { year, month } = getClinicYearMonth();
-    setSelectedYear(year);
-    setSelectedMonth(month);
-  };
-
-  const selectedDateLabel = useMemo(() => {
-    return new Intl.DateTimeFormat("en-US", {
-      weekday: "long",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(new Date(`${selectedDate}T00:00:00.000Z`));
-  }, [selectedDate]);
-
-  const monthLabel = useMemo(() => {
-    const d = new Date(Date.UTC(selectedYear, selectedMonth - 1, 1));
-    return new Intl.DateTimeFormat("en-US", {
-      month: "long",
-      year: "numeric",
-      timeZone: "UTC",
-    }).format(d);
-  }, [selectedYear, selectedMonth]);
-
-  // Slot Detail Modal
-  const openSlotModal = (slot: SlotItem) => {
-    setActiveSlot(slot);
-    setStatusValue(slot.status);
-    setModalOpen(true);
-  };
-
-  const handleStatusSave = async () => {
-    if (!doctorId || !activeSlot) return;
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/doctors/${doctorId}/slots`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slotId: activeSlot.id, status: statusValue }),
-      });
-      if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d?.error || "Failed to update slot status");
-      }
-      showToast.success("Slot status updated");
-      await fetchDayData(selectedDate);
-      setModalOpen(false);
-    } catch (err: any) {
-      showToast.error(err?.message || "Failed to update slot");
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Group Day View into Booked Appointments vs Free Time Slots
-  const bookedSlots = useMemo(() => {
-    return daySlots.filter((s) => s.status === "BOOKED" || s.status === "HELD");
-  }, [daySlots]);
-
-  const freeBlocks = useMemo(() => {
-    return timelineBlocks.filter((b) => b.type === "FREE");
-  }, [timelineBlocks]);
+  const dayLabel = utcDateLabel(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const label =
+    view === "day"
+      ? dayLabel
+      : view === "week"
+        ? `Week of ${utcDateLabel(mondayOf(date), { day: "numeric", month: "short" })}`
+        : new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+            new Date(Date.UTC(year, month - 1, 1)),
+          );
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild className="gap-1.5">
-          <Link href="/doctor">
-            <ChevronLeft className="w-4 h-4" /> Back to Dashboard
-          </Link>
-        </Button>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        title="Schedule"
+        description="Your booked visits and open slots, by day, week or month."
+        actions={
+          <Button asChild>
+            <Link href="/doctor/schedule/weeklySchedule">
+              <CalendarDays aria-hidden="true" />
+              Edit weekly hours
+            </Link>
+          </Button>
+        }
+        className="mb-0 sm:mb-0"
+      />
 
-      {/* Header & Controls */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Schedule</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            View your booked appointments, manage free consultation slots, and review weekly hours
-          </p>
-        </div>
+      <ScheduleToolbar
+        view={view}
+        onViewChange={setView}
+        date={date}
+        onDateChange={setDate}
+        label={label}
+        onPrev={() => step(-1)}
+        onNext={() => step(1)}
+        onToday={goToday}
+        loading={overview.loading}
+      />
 
-        <div className="flex items-center gap-2.5">
-          <Button asChild size="sm" className="flex items-center gap-1.5 shadow-xs font-semibold"><Link href="/doctor/schedule/weeklySchedule"><CalendarDays className="w-4 h-4" />
-              <span>Edit Weekly Schedule</span></Link></Button>
-        </div>
-      </div>
-
-      {/* View Switcher & Date Bar */}
-      <Card className="border">
-        <CardContent className="p-4 flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* View Mode Buttons */}
-          <div className="flex items-center bg-muted/60 p-1 rounded-xl border border-border/40">
-            <button
-              onClick={() => setViewMode("day")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === "day"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5" />
-              <span>Day View</span>
-            </button>
-            <button
-              onClick={() => setViewMode("week")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === "week"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <CalendarRange className="w-3.5 h-3.5" />
-              <span>Week View</span>
-            </button>
-            <button
-              onClick={() => setViewMode("month")}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === "month"
-                  ? "bg-background text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Month View</span>
-            </button>
-          </div>
-
-          {/* Date Navigation */}
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-lg"
-              onClick={handlePrev}
-              disabled={loading}
-              title="Previous"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </Button>
-
-            {viewMode !== "month" ? (
-              <div className="flex items-center gap-2">
-                <Input
-                  type="date"
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                  className="h-8 text-xs font-semibold w-36 px-2 text-center"
-                />
-                <span className="text-sm font-semibold text-foreground hidden sm:inline">
-                  {viewMode === "day" ? selectedDateLabel : `Week of ${selectedDate}`}
-                </span>
-              </div>
-            ) : (
-              <span className="text-sm font-semibold text-foreground px-3">
-                {monthLabel}
-              </span>
-            )}
-
-            <Button
-              variant="outline"
-              size="icon"
-              className="h-8 w-8 rounded-lg"
-              onClick={handleNext}
-              disabled={loading}
-              title="Next"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="sm"
-              className="h-8 text-xs font-medium px-3 ml-1"
-              onClick={handleToday}
-              disabled={loading}
-            >
-              Today
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      {error && (
-        <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
+      {overview.error && (
+        <div role="alert" className="flex items-center gap-2 rounded-md border border-danger-line bg-danger-soft p-3 text-sm text-danger">
+          <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+          {overview.error}
         </div>
       )}
 
-      {/* ==================================================================== */}
-      {/* 1. DAY VIEW */}
-      {/* ==================================================================== */}
-      {viewMode === "day" && (
-        <div className="space-y-6 animate-fadeIn">
-          {/* Day Metrics Cards */}
-          {dayMetrics && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="border shadow-2xs">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">Booked Appointments</p>
-                    <CheckCircle2 className="w-4 h-4 text-primary" />
-                  </div>
-                  <p className="text-2xl font-bold text-foreground mt-2">
-                    {dayMetrics.bookedCount + dayMetrics.heldCount}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {formatMinutesToHours(dayMetrics.busyMinutes)} consultation time
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="border shadow-2xs">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">Free Time Available</p>
-                    <Clock className="w-4 h-4 text-success" />
-                  </div>
-                  <p className="text-2xl font-bold text-success mt-2">
-                    {formatMinutesToHours(dayMetrics.freeMinutes)}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {dayMetrics.availableCount} open consultation slots
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="border shadow-2xs">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">Working Hours</p>
-                    <CalendarDays className="w-4 h-4 text-muted-foreground" />
-                  </div>
-                  <p className="text-2xl font-bold text-foreground mt-2">
-                    {formatMinutesToHours(dayMetrics.totalWorkingMinutes)}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {dayMetrics.totalSlots} total generated slots
-                  </p>
-                </CardContent>
-              </Card>
-
-              <Card className="border shadow-2xs">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-medium text-muted-foreground">Day Status</p>
-                    <CalendarDays className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                  </div>
-                  <p className="text-lg font-bold text-foreground mt-2">
-                    {dayMetrics.bookedCount + dayMetrics.heldCount === 0
-                      ? "Nothing booked"
-                      : `${dayMetrics.occupancyPercentage}% Booked`}
-                  </p>
-                  <div className="w-full bg-muted rounded-full h-1.5 mt-1.5 overflow-hidden">
-                    <div
-                      className="bg-primary h-full rounded-full transition-all duration-500"
-                      style={{ width: `${Math.min(100, dayMetrics.occupancyPercentage)}%` }}
-                    />
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {/* Section 1: Booked Appointments */}
-          <Card className="border">
-            <CardHeader className="pb-3 border-b border-border/40">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-primary" />
-                    <span>Booked appointments</span>
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Patient consultations scheduled for {selectedDateLabel}
-                  </CardDescription>
-                </div>
-                {bookedSlots.length > 0 && (
-                  <Badge variant="secondary" className="bg-accent text-primary font-bold">
-                    {bookedSlots.length} Booked
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-4">
-              {loading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                  <Skeleton className="h-16 w-full rounded-xl" />
-                </div>
-              ) : bookedSlots.length === 0 ? (
-                <div className="rounded-lg border border-dashed py-8 text-center">
-                  <CalendarDays className="mx-auto mb-2 size-6 text-muted-foreground" aria-hidden="true" />
-                  <p className="text-sm font-medium text-foreground">
-                    No appointments booked
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Every slot in your working hours is still open for patients to book.
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {bookedSlots.map((slot) => {
-                    const patient = slot.appointment?.patient?.user;
-                    const isHeld = slot.status === "HELD";
-
-                    return (
-                      <div
-                        key={slot.id}
-                        className="p-3.5 rounded-xl border bg-accent border-primary/30 flex flex-col justify-between gap-2.5 transition-all hover:shadow-xs"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-foreground">
-                                {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
-                              </span>
-                              <Badge
-                                variant="secondary"
-                                className={`text-[11px] uppercase font-bold px-2 py-0.2 rounded-md ${
-                                  isHeld
-                                    ? "bg-warning-soft text-warning"
-                                    : "bg-accent text-primary"
-                                }`}
-                              >
-                                {isHeld ? "Held" : "Confirmed"}
-                              </Badge>
-                            </div>
-
-                            <div className="mt-2 space-y-1">
-                              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                                <User className="w-3.5 h-3.5 text-primary" />
-                                <span>{patient?.name || "Patient"}</span>
-                                {patient?.gender && <span className="text-muted-foreground font-normal">({patient.gender})</span>}
-                              </div>
-
-                              {patient?.email && (
-                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                  <Mail className="w-3 h-3" />
-                                  <span>{patient.email}</span>
-                                </div>
-                              )}
-
-                              {patient?.phoneNo && (
-                                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                  <Phone className="w-3 h-3" />
-                                  <span>{patient.phoneNo}</span>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {slot.appointment && (
-                          <div className="pt-2 border-t border-primary/30 flex justify-end">
-                            <Link
-                              href={`/doctor/appointments/${slot.appointment.id}`}
-                              className="text-xs font-bold text-primary hover:underline flex items-center gap-1"
-                            >
-                              <span>View Appointment Record</span>
-                              <ArrowRight className="w-3 h-3" />
-                            </Link>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Section 2: Free Time Slots (Open for Booking) */}
-          <Card className="border">
-            <CardHeader className="pb-3 border-b border-border/40">
-              <div className="flex items-center justify-between">
-                <div>
-                  <CardTitle className="text-base font-semibold flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-success" />
-                    <span>Open time</span>
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Continuous free windows where you have no booked appointments
-                  </CardDescription>
-                </div>
-                {dayMetrics && (
-                  <Badge variant="outline" className="text-xs font-semibold text-success border-success-line">
-                    {formatMinutesToHours(dayMetrics.freeMinutes)} Free Time
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-
-            <CardContent className="p-4">
-              {loading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-14 w-full rounded-xl" />
-                  <Skeleton className="h-14 w-full rounded-xl" />
-                </div>
-              ) : freeBlocks.length === 0 ? (
-                <div className="py-6 text-center text-muted-foreground text-xs">
-                  No open free slots available for this day.
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {freeBlocks.map((block, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3.5 rounded-xl border border-success-line bg-success-soft flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-2.5 h-8 rounded-full bg-success shrink-0" />
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-bold text-foreground">
-                              {formatTime(block.startTime)} – {formatTime(block.endTime)}
-                            </span>
-                            <Badge
-                              variant="secondary"
-                              className="text-[11px] uppercase font-bold px-2 py-0.2 rounded-md bg-success-soft text-success"
-                            >
-                              Free Time
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            Duration {formatMinutesToHours(block.durationMinutes)} • {block.slotCount} open 10-minute slots
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="text-xs text-success font-semibold self-start sm:self-auto">
-                        Available for Patient Bookings
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          {/* Section 3: Full Individual Slot Breakdown */}
-          <Card className="border">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base font-semibold">Every slot today</CardTitle>
-              <CardDescription className="text-xs">
-                Click any slot if you wish to adjust its status manually
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {loading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-12 w-full rounded-lg" />
-                  <Skeleton className="h-12 w-full rounded-lg" />
-                </div>
-              ) : daySlots.length === 0 ? (
-                <p className="text-sm text-center py-6 text-muted-foreground">
-                  No slots generated for this day.
-                </p>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                  {daySlots.map((slot) => {
-                    const isBooked = slot.status === "BOOKED" || slot.status === "HELD";
-                    return (
-                      <div
-                        key={slot.id}
-                        onClick={() => openSlotModal(slot)}
-                        className={`p-2 rounded-lg border text-center cursor-pointer transition-all hover:scale-[1.02] ${
-                          statusTone[slot.status].bg
-                        } ${statusTone[slot.status].border}`}
-                      >
-                        <p className="text-xs font-bold text-foreground">
-                          {formatTime(slot.startTime)}
-                        </p>
-                        <p className="text-[11px] font-semibold opacity-80">
-                          {isBooked ? "Booked" : slot.status === "AVAILABLE" ? "Free" : slot.status}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
+      {view === "day" && (
+        <DayView
+          dateLabel={dayLabel}
+          slots={overview.day.slots}
+          timelineBlocks={overview.day.timelineBlocks}
+          metrics={overview.day.metrics}
+          loading={overview.loading}
+          onSlotSelect={setActiveSlot}
+        />
+      )}
+      {view === "week" && (
+        <WeekView
+          days={overview.week.days}
+          metrics={overview.week.metrics}
+          loading={overview.loading}
+          today={today}
+          selectedDate={date}
+          onOpenDay={openDay}
+        />
+      )}
+      {view === "month" && (
+        <MonthView
+          label={label}
+          days={overview.month.days}
+          firstDayOffset={overview.month.firstDayOffset}
+          loading={overview.loading}
+          today={today}
+          onOpenDay={openDay}
+        />
       )}
 
-      {/* ==================================================================== */}
-      {/* 2. WEEK VIEW */}
-      {/* ==================================================================== */}
-      {viewMode === "week" && (
-        <div className="space-y-6 animate-fadeIn">
-          {/* Week Summary Meter */}
-          {weekMetrics && (
-            <Card className="border bg-muted/20">
-              <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-sm font-semibold text-foreground">Week Summary</h3>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {weekMetrics.totalBooked} Appointments Scheduled across {weekMetrics.totalSlots} Slots
-                  </p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="text-xs text-muted-foreground">Total Free Slots</p>
-                    <p className="text-lg font-bold text-success">
-                      {weekMetrics.totalAvailable} slots
-                    </p>
-                  </div>
-                  <div className="text-right border-l pl-4 border-border">
-                    <p className="text-xs text-muted-foreground">Weekly Occupancy</p>
-                    <p className="text-lg font-bold text-foreground">
-                      {weekMetrics.occupancyRate}%
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 7-Day Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-7 gap-3">
-            {loading ? (
-              Array.from({ length: 7 }).map((_, i) => (
-                <Skeleton key={i} className="h-64 w-full rounded-xl" />
-              ))
-            ) : weekDays.length === 0 ? (
-              <div className="col-span-full text-center py-10 text-muted-foreground">
-                No schedule data found for this week.
-              </div>
-            ) : (
-              weekDays.map((dayItem) => {
-                const isToday = dayItem.date === todayStr;
-                const isSelected = dayItem.date === selectedDate;
-                const isFreeWholeDay = dayItem.bookedCount === 0;
-
-                return (
-                  <Card
-                    key={dayItem.date}
-                    className={`border transition-all hover:shadow-xs flex flex-col justify-between ${
-                      isToday
-                        ? "border-primary/60 bg-primary/5"
-                        : isSelected
-                        ? "border-primary/40"
-                        : "border-border"
-                    }`}
-                  >
-                    <CardHeader className="p-3 pb-2 text-center border-b border-border/40">
-                      <p className="text-[11px] font-bold text-muted-foreground">
-                        {dayItem.dayName.slice(0, 3)}
-                      </p>
-                      <p className={`text-base font-bold ${isToday ? "text-primary" : "text-foreground"}`}>
-                        {new Date(`${dayItem.date}T00:00:00.000Z`).getUTCDate()}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">{dayItem.date.slice(5)}</p>
-                    </CardHeader>
-
-                    <CardContent className="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
-                      <div className="space-y-2 text-xs">
-                        {isFreeWholeDay ? (
-                          <div className="py-2 text-center">
-                            <Badge variant="secondary" className="bg-success-soft text-success text-[11px] font-bold">
-                              All free
-                            </Badge>
-                            <p className="text-[11px] text-muted-foreground mt-1">
-                              {dayItem.availableCount} Free Slots
-                            </p>
-                          </div>
-                        ) : (
-                          <>
-                            <div className="flex items-center justify-between">
-                              <span className="text-muted-foreground">Appointments:</span>
-                              <span className="font-bold text-primary">
-                                {dayItem.bookedCount}
-                              </span>
-                            </div>
-                            <div className="flex items-center justify-between">
-                              <span className="text-muted-foreground">Free Slots:</span>
-                              <span className="font-bold text-success">
-                                {dayItem.availableCount}
-                              </span>
-                            </div>
-                          </>
-                        )}
-
-                        {/* Occupancy bar */}
-                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden mt-1">
-                          <div
-                            className="bg-primary h-full rounded-full"
-                            style={{ width: `${Math.min(100, dayItem.metrics?.occupancyPercentage || 0)}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full text-[11px] h-7 font-medium"
-                        onClick={() => {
-                          setSelectedDate(dayItem.date);
-                          setViewMode("day");
-                        }}
-                      >
-                        View Day
-                      </Button>
-                    </CardContent>
-                  </Card>
-                );
-              })
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* ==================================================================== */}
-      {/* 3. MONTH VIEW */}
-      {/* ==================================================================== */}
-      {viewMode === "month" && (
-        <Card className="border animate-fadeIn">
-          <CardHeader className="pb-3 border-b border-border/40">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div>
-                <CardTitle className="text-base font-semibold">{monthLabel}</CardTitle>
-                <CardDescription className="text-xs">
-                  Monthly schedule overview showing booked appointments and free whole days
-                </CardDescription>
-              </div>
-
-              {/* Legend */}
-              <div className="flex items-center gap-3 text-xs flex-wrap">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-success" />
-                  <span className="text-muted-foreground">No appointments booked</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary" />
-                  <span className="text-muted-foreground">Booked Appointments</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-info" />
-                  <span className="text-muted-foreground">On Leave</span>
-                </div>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="p-4">
-            <div className="overflow-x-auto">
-              <div className="min-w-[620px] md:min-w-0">
-                {/* Day of Week Headers */}
-                <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-muted-foreground">
-                  <span>Sun</span>
-                  <span>Mon</span>
-                  <span>Tue</span>
-                  <span>Wed</span>
-                  <span>Thu</span>
-                  <span>Fri</span>
-                  <span>Sat</span>
-                </div>
-
-                {loading ? (
-                  <div className="grid grid-cols-7 gap-2">
-                    {Array.from({ length: 35 }).map((_, i) => (
-                      <Skeleton key={i} className="h-24 w-full rounded-xl" />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-7 gap-2">
-                    {/* Leading spacer cells for date-day alignment */}
-                    {Array.from({ length: firstDayOffset }).map((_, i) => (
-                      <div
-                        key={`empty-${i}`}
-                        className="min-h-[82px] rounded-xl border border-dashed border-border/30 bg-muted/5 opacity-30"
-                      />
-                    ))}
-
-                    {monthDays.map((dayItem) => {
-                      const isToday = dayItem.date === todayStr;
-                      const isLeave = dayItem.isLeave || dayItem.statusSummary === "ON_LEAVE";
-                      const isBooked = dayItem.bookedCount > 0;
-
-                      return (
-                        <div
-                          key={dayItem.date}
-                          onClick={() => {
-                            setSelectedDate(dayItem.date);
-                            setViewMode("day");
-                          }}
-                          className={`min-h-[82px] p-2.5 rounded-xl border flex flex-col justify-between cursor-pointer transition-all hover:border-primary hover:shadow-xs ${
-                            isToday
-                              ? "bg-primary/5 border-primary/70 ring-1 ring-primary/40"
-                              : isLeave
-                              ? "bg-info-soft border-info-line"
-                              : isBooked
-                              ? "bg-accent border-primary/30"
-                              : "bg-success-soft border-success-line"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={`text-xs font-bold ${
-                                isToday ? "text-primary font-extrabold" : "text-foreground"
-                              }`}
-                            >
-                              {dayItem.dayNumber}
-                            </span>
-                            {isLeave ? (
-                              <Badge
-                                variant="secondary"
-                                className="text-[11px] px-1.5 py-0 bg-info-soft text-info border-none font-bold"
-                              >
-                                Leave
-                              </Badge>
-                            ) : isBooked ? (
-                              <Badge
-                                variant="secondary"
-                                className="text-[11px] px-1.5 py-0 bg-accent text-primary border-none font-bold"
-                              >
-                                {dayItem.bookedCount} Booked
-                              </Badge>
-                            ) : (
-                              <Badge
-                                variant="secondary"
-                                className="text-[11px] px-1.5 py-0 bg-success-soft text-success border-none font-bold"
-                              >
-                                No appointments booked
-                              </Badge>
-                            )}
-                          </div>
-
-                          <div className="space-y-0.5 text-[11px] font-medium">
-                            {isLeave ? (
-                              <p className="text-info text-[11px] font-semibold">
-                                On Leave
-                              </p>
-                            ) : isBooked ? (
-                              <div>
-                                <p className="text-primary font-bold truncate">
-                                  {dayItem.bookedCount} Appointment{dayItem.bookedCount > 1 ? "s" : ""}
-                                </p>
-                                {dayItem.availableCount > 0 && (
-                                  <p className="text-muted-foreground text-[11px] truncate">
-                                    +{dayItem.availableCount} free slots
-                                  </p>
-                                )}
-                              </div>
-                            ) : (
-                              <p className="text-success text-[11px] font-semibold">
-                                {dayItem.availableCount > 0
-                                  ? `${dayItem.availableCount} Free Slots`
-                                  : "Whole Day Free"}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* ==================================================================== */}
-      {/* MODAL: Slot Status / Edit Details */}
-      {/* ==================================================================== */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Slot Details</DialogTitle>
-          </DialogHeader>
-
-          {activeSlot && (
-            <div className="space-y-4">
-              <div className="p-3 rounded-xl bg-muted/50 border space-y-1">
-                <p className="text-xs text-muted-foreground font-medium">Time Window</p>
-                <p className="text-base font-bold text-foreground">
-                  {formatTime(activeSlot.startTime)} – {formatTime(activeSlot.endTime)}
-                </p>
-              </div>
-
-              {activeSlot.appointment && (
-                <div className="p-3 rounded-xl bg-accent border border-primary/30 space-y-1.5 text-xs">
-                  <p className="font-bold text-primary flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5" />
-                    <span>Patient Consultation</span>
-                  </p>
-                  <p className="text-foreground font-semibold">
-                    {activeSlot.appointment.patient?.user?.name || "Patient"}
-                  </p>
-                  {activeSlot.appointment.patient?.user?.email && (
-                    <p className="text-muted-foreground">{activeSlot.appointment.patient.user.email}</p>
-                  )}
-                  {activeSlot.appointment.patient?.user?.phoneNo && (
-                    <p className="text-muted-foreground">Phone: {activeSlot.appointment.patient.user.phoneNo}</p>
-                  )}
-                  <Link
-                    href={`/doctor/appointments/${activeSlot.appointment.id}`}
-                    className="inline-block mt-1 text-primary font-bold hover:underline"
-                  >
-                    Open Appointment Record →
-                  </Link>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Status</label>
-                <select
-                  value={statusValue}
-                  onChange={(e) => setStatusValue(e.target.value as SlotStatus)}
-                  className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm focus:ring-2 focus:ring-primary focus:outline-none"
-                >
-                  <option value="AVAILABLE">AVAILABLE (Free Time Slot)</option>
-                  <option value="UNAVAILABLE">UNAVAILABLE (Offline / Break)</option>
-                  <option value="HELD">HELD (Temporarily reserved)</option>
-                  <option value="BOOKED">BOOKED (Patient confirmed)</option>
-                  <option value="CANCELLED">CANCELLED</option>
-                  <option value="ON_LEAVE">ON_LEAVE</option>
-                </select>
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="flex flex-row justify-end items-center gap-2 pt-2">
-            <DialogClose asChild>
-              <Button type="button" variant="outline" size="sm" className="text-xs">
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button
-              type="button"
-              size="sm"
-              onClick={handleStatusSave}
-              disabled={saving}
-              className="text-xs font-semibold"
-            >
-              {saving ? "Saving..." : "Save Status"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <SlotDialog doctorId={doctorId} slot={activeSlot} onClose={() => setActiveSlot(null)} onSaved={overview.reload} />
     </div>
   );
 }
