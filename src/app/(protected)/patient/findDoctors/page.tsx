@@ -16,6 +16,7 @@ import { showToast } from "@/lib/toast";
 
 
 import { ChevronDown, Navigation, Search } from "lucide-react";
+import { humanizeEnum } from "@/lib/utils";
 
 export default function FindDoctorsPage() {
   const [city, setCity] = useState("");
@@ -236,7 +237,7 @@ export default function FindDoctorsPage() {
                   <SelectItem value="all">All Specializations</SelectItem>
                   {specializations.map((spec) => (
                     <SelectItem key={spec} value={spec}>
-                      {spec.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}
+                      {humanizeEnum(spec)}
                     </SelectItem>
                   ))}
                 </SelectContent>

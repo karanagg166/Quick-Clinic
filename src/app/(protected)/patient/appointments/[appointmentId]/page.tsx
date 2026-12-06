@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import PageHeader from '@/components/general/PageHeader';
 import StatusBadge from '@/components/general/StatusBadge';
 import DetailList from '@/components/general/DetailList';
-import { doctorDisplayName, formatRupees } from '@/lib/utils';
+import { doctorDisplayName, formatRupees, humanizeEnum } from "@/lib/utils";
 import {
   DEFAULT_CLINIC_TIMEZONE,
   formatAppointmentDate,
@@ -220,7 +220,7 @@ export default function AppointmentPage() {
                     <DetailList
                         items={[
                             { label: 'Name', value: doctorDisplayName(doctor.user.name) },
-                            { label: 'Specialty', value: doctor.specialty },
+                            { label: 'Specialty', value: humanizeEnum(doctor.specialty) },
                             { label: 'Experience', value: `${doctor.experience} years` },
                             { label: 'Consultation fee', value: formatRupees(doctor.fees) },
                             { label: 'Qualifications', value: doctor.qualifications?.join(', ') },

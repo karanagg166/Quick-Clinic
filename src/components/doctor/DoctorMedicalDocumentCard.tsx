@@ -13,6 +13,7 @@ import {
   Loader2,
   FileSpreadsheet,
 } from "lucide-react";
+import { humanizeEnum } from "@/lib/utils";
 
 export interface DoctorMedicalDocument {
   id: string;
@@ -93,7 +94,7 @@ export function DoctorMedicalDocumentCard({
           </div>
           <div className="shrink-0 flex flex-col items-end gap-1">
             <Badge variant="outline" className={`text-[11px] font-medium border ${getTypeBadgeVariant(document.type)}`}>
-              {document.type.replace(/_/g, " ")}
+              {humanizeEnum(document.type)}
             </Badge>
           </div>
         </div>
