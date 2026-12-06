@@ -1,51 +1,38 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { Wallet, ArrowDownCircle } from "lucide-react";
 import { useUserStore } from "@/store/userStore";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { showToast } from "@/lib/toast";
-import EarningsChart from "@/components/doctor/EarningsChart";
-import EmptyState from "@/components/general/EmptyState";
-import { Wallet, CreditCard, ArrowDownCircle } from "lucide-react";
-import EnhancedSkeleton from "@/components/general/EnhancedSkeleton";
 import { formatRupees } from "@/lib/utils";
+import PageHeader from "@/components/general/PageHeader";
+import EmptyState from "@/components/general/EmptyState";
+import EnhancedSkeleton from "@/components/general/EnhancedSkeleton";
+import EarningsChart from "@/components/doctor/EarningsChart";
 import EarningsSummaryCards from "@/components/features/earnings/earnings-summary-cards";
 import PayoutHistory, { type Withdrawal } from "@/components/features/earnings/payout-history";
 import WithdrawalForm from "@/components/features/earnings/withdrawal-form";
-import {
-  addDaysToDateString,
-  getClinicDateParts,
-  getTodayInClinicTimezone,
-} from "@/lib/dateUtils";
+import BankDetailsCard, { type BankDetails } from "@/components/features/earnings/bank-details-card";
+import EarningsFilterCard, { type EarningsFilters } from "@/components/features/earnings/earnings-filter-card";
+import { useEarningsSummary } from "@/hooks/useEarningsSummary";
 
-interface BankDetails {
-  bankAccountNumber: string | null;
-  bankIFSC: string | null;
-  bankAccountHolderName: string | null;
-  bankName: string | null;
-}
-
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+type EarningsResult = {
+  count: number;
+  total: number;
+  earnings?: Array<{ id: string; earned: number; patientName: string; appointmentDateTime: string }>;
+};
 
 export default function DoctorEarnings() {
   const doctorId = useUserStore((s) => s.doctorId);
+  const summary = useEarningsSummary(doctorId);
 
-  const [filters, setFilters] = useState({
-    startDate: "",
-    endDate: "",
-    startTime: "",
-    endTime: "",
-  });
-
-  const [data, setData] = useState<{ count: number; total: number; earnings?: Array<{ id: string; earned: number; patientName: string; appointmentDateTime: string }> } | null>(null);
+  const [filters, setFilters] = useState<EarningsFilters>({ startDate: "", endDate: "", startTime: "", endTime: "" });
+  const [data, setData] = useState<EarningsResult | null>(null);
   const [loading, setLoading] = useState(false);
-  
-  // Balance and wallet state
+
   const [balance, setBalance] = useState<number | null>(null);
   const [loadingBalance, setLoadingBalance] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankDetails | null>(null);
@@ -53,84 +40,25 @@ export default function DoctorEarnings() {
   const [withdrawals, setWithdrawals] = useState<Withdrawal[]>([]);
   const [loadingWithdrawals, setLoadingWithdrawals] = useState(true);
 
-  // Summary state
-  const [summaryData, setSummaryData] = useState({ today: 0, week: 0, month: 0, year: 0 });
-  const [loadingSummary, setLoadingSummary] = useState(true);
-  
-  // Form states
   const [showBankForm, setShowBankForm] = useState(false);
   const [showWithdrawalForm, setShowWithdrawalForm] = useState(false);
-  const [savingBankDetails, setSavingBankDetails] = useState(false);
   const [creatingWithdrawal, setCreatingWithdrawal] = useState(false);
-  
-  const [bankForm, setBankForm] = useState({
-    bankAccountNumber: "",
-    bankIFSC: "",
-    bankAccountHolderName: "",
-    bankName: "",
-  });
-  
   const [withdrawalAmount, setWithdrawalAmount] = useState("");
 
   const fetchEarnings = async () => {
     if (!doctorId) return;
-
-    setLoading(true);
-
     const params = new URLSearchParams();
-
-    if (filters.startDate) params.append("startDate", filters.startDate);
-    if (filters.endDate) params.append("endDate", filters.endDate);
-    if (filters.startTime) params.append("startTime", filters.startTime);
-    if (filters.endTime) params.append("endTime", filters.endTime);
-
-    const res = await fetch(`/api/doctors/${doctorId}/earnings?${params.toString()}`);
-    const json = await res.json();
-
-    if (res.ok) setData(json);
-    else showToast.error(json.error || "Failed to fetch earnings");
-
-    setLoading(false);
-  };
-
-  const fetchEarningsSummary = async () => {
-    if (!doctorId) return;
-    setLoadingSummary(true);
-
-    const today = getTodayInClinicTimezone();
-    const { year: clinicYear, month: clinicMonth, dayOfWeek } = getClinicDateParts();
-
-    // Week start (Sunday) in clinic timezone
-    const week = addDaysToDateString(today, -dayOfWeek);
-
-    // Month start in clinic timezone
-    const month = `${clinicYear}-${String(clinicMonth).padStart(2, "0")}-01`;
-
-    // Year start in clinic timezone
-    const year = `${clinicYear}-01-01`;
-
+    for (const [key, value] of Object.entries(filters)) if (value) params.append(key, value);
+    setLoading(true);
     try {
-      const [todayRes, weekRes, monthRes, yearRes] = await Promise.all([
-        fetch(`/api/doctors/${doctorId}/earnings?startDate=${today}`),
-        fetch(`/api/doctors/${doctorId}/earnings?startDate=${week}`),
-        fetch(`/api/doctors/${doctorId}/earnings?startDate=${month}`),
-        fetch(`/api/doctors/${doctorId}/earnings?startDate=${year}`),
-      ]);
-
-      const [t, w, m, y] = await Promise.all([
-        todayRes.json(), weekRes.json(), monthRes.json(), yearRes.json()
-      ]);
-
-      setSummaryData({
-        today: t.total || 0,
-        week: w.total || 0,
-        month: m.total || 0,
-        year: y.total || 0,
-      });
-    } catch (e) {
-      console.error("Failed to fetch earnings summary", e);
+      const res = await fetch(`/api/doctors/${doctorId}/earnings?${params.toString()}`);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) setData(json);
+      else showToast.error(json.error || "Failed to fetch earnings");
+    } catch {
+      showToast.error("We could not reach the server. Check your connection and try again.");
     } finally {
-      setLoadingSummary(false);
+      setLoading(false);
     }
   };
 
@@ -164,14 +92,6 @@ export default function DoctorEarnings() {
       if (response.ok) {
         const data = await response.json();
         setBankDetails(data);
-        if (data.bankAccountNumber) {
-          setBankForm({
-            bankAccountNumber: data.bankAccountNumber,
-            bankIFSC: data.bankIFSC || "",
-            bankAccountHolderName: data.bankAccountHolderName || "",
-            bankName: data.bankName || "",
-          });
-        }
       }
     } catch (error) {
       console.error('Failed to fetch bank details:', error);
@@ -199,40 +119,6 @@ export default function DoctorEarnings() {
     }
   };
 
-  // Save bank details
-  const handleSaveBankDetails = async () => {
-    if (!doctorId) return;
-    
-    if (!bankForm.bankAccountNumber || !bankForm.bankIFSC || !bankForm.bankAccountHolderName || !bankForm.bankName) {
-      showToast.warning('Please fill all bank details');
-      return;
-    }
-
-    try {
-      setSavingBankDetails(true);
-      const response = await fetch(`/api/doctors/${doctorId}/bank-details`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(bankForm),
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || 'Failed to save bank details');
-      }
-
-      showToast.success('Bank details saved successfully');
-      setShowBankForm(false);
-      await fetchBankDetails();
-    } catch (error: unknown) {
-      const errorMessage = error instanceof Error ? error.message : 'Failed to save bank details';
-      showToast.error(errorMessage);
-    } finally {
-      setSavingBankDetails(false);
-    }
-  };
-
   // Create withdrawal
   const handleCreateWithdrawal = async () => {
     if (!doctorId) return;
@@ -245,6 +131,11 @@ export default function DoctorEarnings() {
 
     if (amount < 100) {
       showToast.warning('Minimum withdrawal amount is ₹100');
+      return;
+    }
+
+    if (balance !== null && amount > balance) {
+      showToast.warning(`You can withdraw up to ${formatRupees(balance)}`);
       return;
     }
 
@@ -287,182 +178,46 @@ export default function DoctorEarnings() {
     fetchBalance();
     fetchBankDetails();
     fetchWithdrawals();
-    fetchEarningsSummary();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [doctorId]);
 
+  const startWithdrawal = () => {
+    if (!bankDetails?.bankAccountNumber) {
+      setShowBankForm(true);
+      showToast.warning('Please add bank details first');
+    } else {
+      setShowWithdrawalForm(true);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild className="gap-1.5">
-          <Link href="/doctor">
-            <ArrowLeft className="w-4 h-4" /> Back to Dashboard
-          </Link>
-        </Button>
-      </div>
+      <PageHeader title="Earnings" description="What you have earned, what you can withdraw, and where it goes." />
 
-      <div>
-        <h1 className="text-2xl leading-tight text-foreground sm:text-3xl">Earnings</h1>
-        <p className="text-sm text-muted-foreground">What you have earned, what you can withdraw, and where it goes.</p>
-      </div>
+      <EarningsSummaryCards summaryData={summary.summary} loadingSummary={summary.loading} />
 
-      <EarningsSummaryCards summaryData={summaryData} loadingSummary={loadingSummary} />
-
-      {/* Balance Card */}
-      <Card className="border">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Wallet className="w-5 h-5" />
+            <Wallet className="size-5" aria-hidden="true" />
             Current Balance
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           {loadingBalance ? (
             <Skeleton className="h-12 w-48" />
           ) : (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div>
-                <p className="text-3xl sm:text-4xl font-bold text-success">
-                  {formatRupees(balance)}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Available for withdrawal
-                </p>
+                <p className="text-3xl font-semibold tabular-nums text-foreground sm:text-4xl">{formatRupees(balance)}</p>
+                <p className="mt-1 text-sm text-muted-foreground">Available for withdrawal (minimum ₹100)</p>
               </div>
-              <Button
-                onClick={() => {
-                  if (!bankDetails?.bankAccountNumber) {
-                    setShowBankForm(true);
-                    showToast.warning('Please add bank details first');
-                  } else {
-                    setShowWithdrawalForm(true);
-                  }
-                }}
-                disabled={!balance || balance < 100}
-                className="bg-success hover:bg-success/90 w-full sm:w-auto"
-              >
-                <ArrowDownCircle className="w-4 h-4 mr-2" />
+              <Button onClick={startWithdrawal} disabled={!balance || balance < 100 || showWithdrawalForm} className="w-full sm:w-auto">
+                <ArrowDownCircle aria-hidden="true" />
                 Withdraw
               </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {/* Bank Details Card */}
-      <Card className="border">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5" />
-            Bank Details
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {loadingBankDetails ? (
-            <Skeleton className="h-32" />
-          ) : bankDetails?.bankAccountNumber ? (
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label className="text-xs text-muted-foreground">Account Holder</Label>
-                  <p className="font-medium">{bankDetails.bankAccountHolderName}</p>
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground">Account Number</Label>
-                  <p className="font-medium">****{bankDetails.bankAccountNumber.slice(-4)}</p>
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground">IFSC Code</Label>
-                  <p className="font-medium">{bankDetails.bankIFSC}</p>
-                </div>
-                <div>
-                  <Label className="text-xs text-muted-foreground">Bank Name</Label>
-                  <p className="font-medium">{bankDetails.bankName}</p>
-                </div>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => setShowBankForm(true)}
-                className="mt-4"
-              >
-                Update Bank Details
-              </Button>
-            </div>
-          ) : (
-            <div>
-              <p className="text-sm text-muted-foreground mb-4">
-                Add your bank details to enable withdrawals
-              </p>
-              <Button onClick={() => setShowBankForm(true)}>
-                Add Bank Details
-              </Button>
-            </div>
-          )}
-
-          {/* Bank Details Form */}
-          {showBankForm && (
-            <div className="mt-4 p-4 border rounded-lg space-y-4 bg-muted">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="bankName">Bank Name *</Label>
-                  <Input
-                    id="bankName"
-                    value={bankForm.bankName}
-                    onChange={(e) => setBankForm({ ...bankForm, bankName: e.target.value })}
-                    placeholder="e.g., State Bank of India"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="accountHolder">Account Holder Name *</Label>
-                  <Input
-                    id="accountHolder"
-                    value={bankForm.bankAccountHolderName}
-                    onChange={(e) => setBankForm({ ...bankForm, bankAccountHolderName: e.target.value })}
-                    placeholder="Account holder name"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="accountNumber">Account Number *</Label>
-                  <Input
-                    id="accountNumber"
-                    value={bankForm.bankAccountNumber}
-                    onChange={(e) => setBankForm({ ...bankForm, bankAccountNumber: e.target.value })}
-                    placeholder="Account number"
-                    type="text"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="ifsc">IFSC Code *</Label>
-                  <Input
-                    id="ifsc"
-                    value={bankForm.bankIFSC}
-                    onChange={(e) => setBankForm({ ...bankForm, bankIFSC: e.target.value.toUpperCase() })}
-                    placeholder="e.g., SBIN0001234"
-                    maxLength={11}
-                  />
-                </div>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  onClick={handleSaveBankDetails}
-                  disabled={savingBankDetails}
-                  className="flex-1"
-                >
-                  {savingBankDetails ? 'Saving...' : 'Save Bank Details'}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowBankForm(false);
-                    fetchBankDetails();
-                  }}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </div>
-          )}
-
           {showWithdrawalForm && (
             <WithdrawalForm
               withdrawalAmount={withdrawalAmount}
@@ -478,74 +233,19 @@ export default function DoctorEarnings() {
         </CardContent>
       </Card>
 
+      <BankDetailsCard
+        doctorId={doctorId}
+        details={bankDetails}
+        loading={loadingBankDetails}
+        formOpen={showBankForm}
+        onFormOpenChange={setShowBankForm}
+        onSaved={fetchBankDetails}
+      />
+
       <PayoutHistory withdrawals={withdrawals} loadingWithdrawals={loadingWithdrawals} />
 
-      {/* Filters */}
-      <Card className="border">
-        <CardHeader>
-          <CardTitle>Filter Earnings</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
-            {/* Start Date */}
-            <div className="space-y-2">
-              <Label htmlFor="startDate">Start Date</Label>
-              <Input
-                id="startDate"
-                type="date"
-                value={filters.startDate || ""}
-                onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-              />
-            </div>
+      <EarningsFilterCard filters={filters} onChange={setFilters} onApply={fetchEarnings} loading={loading} />
 
-            {/* End Date */}
-            <div className="space-y-2">
-              <Label htmlFor="endDate">End Date</Label>
-              <Input
-                id="endDate"
-                type="date"
-                value={filters.endDate || ""}
-                onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-              />
-            </div>
-
-            {/* Start Time */}
-            <div className="space-y-2">
-              <Label htmlFor="startTime">Start Time</Label>
-              <Input
-                id="startTime"
-                type="time"
-                value={filters.startTime || ""}
-                onChange={(e) => setFilters({ ...filters, startTime: e.target.value })}
-              />
-            </div>
-
-            {/* End Time */}
-            <div className="space-y-2">
-              <Label htmlFor="endTime">End Time</Label>
-              <Input
-                id="endTime"
-                type="time"
-                value={filters.endTime || ""}
-                onChange={(e) => setFilters({ ...filters, endTime: e.target.value })}
-              />
-            </div>
-
-            {/* Filter Button */}
-            <div className="flex items-end">
-              <Button
-                onClick={fetchEarnings}
-                disabled={loading}
-                className="w-full"
-              >
-                {loading ? "Loading..." : "Filter"}
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Results */}
       {loading && (
         <div className="space-y-6">
           <EnhancedSkeleton variant="card" />
@@ -553,7 +253,6 @@ export default function DoctorEarnings() {
         </div>
       )}
 
-      {/* No Results */}
       {!loading && data?.count === 0 && (
         <EmptyState
           icon={Wallet}
@@ -562,29 +261,27 @@ export default function DoctorEarnings() {
         />
       )}
 
-      {/* Stats and Charts */}
       {!loading && data && data.count > 0 && (
         <div className="space-y-6">
-          <Card className="border">
+          <Card>
             <CardHeader>
               <CardTitle>Earnings Summary</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="text-center space-y-2">
-                <p className="text-lg text-muted-foreground">
-                  Total Appointments: <span className="font-semibold text-foreground">{data.count}</span>
-                </p>
-                <p className="text-3xl font-semibold text-foreground">
-                  Total Earnings: ₹{data.total.toLocaleString()}
-                </p>
-              </div>
+            <CardContent>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <dt className="text-sm text-muted-foreground">Appointments</dt>
+                  <dd className="text-2xl font-semibold tabular-nums text-foreground">{data.count}</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-muted-foreground">Total earned</dt>
+                  <dd className="text-2xl font-semibold tabular-nums text-foreground">{formatRupees(data.total)}</dd>
+                </div>
+              </dl>
             </CardContent>
           </Card>
 
-          {/* Charts */}
-          {data.earnings && data.earnings.length > 0 && (
-            <EarningsChart data={{ earnings: data.earnings }} />
-          )}
+          {data.earnings && data.earnings.length > 0 && <EarningsChart data={{ earnings: data.earnings }} />}
         </div>
       )}
     </div>
