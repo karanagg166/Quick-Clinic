@@ -1,286 +1,26 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Send, Loader, Wifi, WifiOff, AlertCircle, RefreshCw, CalendarDays, MessageCircle, CheckCheck } from 'lucide-react';
+import { Send, Loader, Wifi, WifiOff, AlertCircle, RefreshCw, MessageCircle } from 'lucide-react';
 import { io, Socket } from 'socket.io-client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { showToast } from '@/lib/toast';
-import Link from 'next/link';
 
 import { useUserStore } from '@/store/userStore';
 
-export interface Message {
-  id: string;
-  text: string;
-  senderId: string;
-  senderName?: string;
-  senderRole?: string;
-  createdAt: string;
-  status?: 'pending' | 'sent' | 'failed';
-  clientMessageId?: string;
-  isRead?: boolean;
-}
+import type { Message } from '@/components/chat/messages';
+import { createOptimisticMessage, reconcileMessages } from '@/components/chat/messages';
+import MessageBubble from '@/components/chat/MessageBubble';
+
+export type { Message } from '@/components/chat/messages';
+export { createOptimisticMessage, reconcileMessages } from '@/components/chat/messages';
+
 
 interface ChatBarProps {
   doctorPatientRelationId: string;
   userId: string;
-}
-
-export function reconcileMessages(prev: Message[], incoming: Message[]): Message[] {
-  const result = [...prev];
-
-  for (const msg of incoming) {
-    const existingIdx = result.findIndex(
-      (m) =>
-        m.id === msg.id ||
-        (msg.clientMessageId && m.clientMessageId === msg.clientMessageId) ||
-        (msg.clientMessageId && m.id === msg.clientMessageId) ||
-        (m.clientMessageId && m.clientMessageId === msg.id)
-    );
-
-    if (existingIdx !== -1) {
-      const existing = result[existingIdx];
-      const preferredId =
-        msg.status === 'sent' && msg.id
-          ? msg.id
-          : existing.status === 'sent' && existing.id
-          ? existing.id
-          : msg.id || existing.id;
-
-      result[existingIdx] = {
-        ...existing,
-        ...msg,
-        id: preferredId,
-        clientMessageId: msg.clientMessageId || existing.clientMessageId,
-        status:
-          msg.status === 'failed' || existing.status === 'failed'
-            ? msg.status === 'sent' || existing.status === 'sent'
-              ? 'sent'
-              : 'failed'
-            : msg.status || 'sent',
-      };
-    } else {
-      result.push({
-        ...msg,
-        status: msg.status || 'sent',
-      });
-    }
-  }
-
-  // Deduplicate in case prev already had partial duplicates
-  const deduplicated: Message[] = [];
-  for (const msg of result) {
-    const dupIdx = deduplicated.findIndex(
-      (m) =>
-        m.id === msg.id ||
-        (msg.clientMessageId && m.clientMessageId === msg.clientMessageId) ||
-        (msg.clientMessageId && m.id === msg.clientMessageId) ||
-        (m.clientMessageId && m.clientMessageId === msg.id)
-    );
-
-    if (dupIdx !== -1) {
-      const existing = deduplicated[dupIdx];
-      const preferredId =
-        msg.status === 'sent' && msg.id
-          ? msg.id
-          : existing.status === 'sent' && existing.id
-          ? existing.id
-          : msg.id || existing.id;
-      deduplicated[dupIdx] = {
-        ...existing,
-        ...msg,
-        id: preferredId,
-        clientMessageId: msg.clientMessageId || existing.clientMessageId,
-        status:
-          msg.status === 'sent' || existing.status === 'sent'
-            ? 'sent'
-            : msg.status || existing.status || 'sent',
-      };
-    } else {
-      deduplicated.push(msg);
-    }
-  }
-
-  return deduplicated.sort(
-    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-  );
-}
-
-function sanitizeChatLinkUrl(raw: string): { href: string; isInternal: boolean } | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  if (/^\/(?!\/)/.test(trimmed)) {
-    return { href: trimmed, isInternal: true };
-  }
-  if (/^https?:\/\//i.test(trimmed)) {
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        return { href: parsed.href, isInternal: false };
-      }
-    } catch {
-      return null;
-    }
-  }
-  return null;
-}
-
-function renderFormattedMessage(text: string, isMe: boolean, currentRole?: string) {
-  const pattern = /\[([^\]]+)\]\(([^)]+)\)|(https?:\/\/[^\s]+)|(\/(?:patient|doctor)\/[a-zA-Z0-9\-_/]+)/g;
-
-  const elements: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match;
-
-  while ((match = pattern.exec(text)) !== null) {
-    if (match.index > lastIndex) {
-      elements.push(text.slice(lastIndex, match.index));
-    }
-
-    if (match[1] && match[2]) {
-      const label = match[1];
-      const safe = sanitizeChatLinkUrl(match[2]);
-      if (!safe) {
-        elements.push(label);
-        lastIndex = pattern.lastIndex;
-        continue;
-      }
-      let url = safe.href;
-      const isInternal = safe.isInternal;
-
-      if (currentRole === 'DOCTOR' && url.startsWith('/patient/appointments/')) {
-        url = url.replace('/patient/appointments/', '/doctor/appointments/');
-      } else if (currentRole === 'PATIENT' && url.startsWith('/doctor/appointments/')) {
-        url = url.replace('/doctor/appointments/', '/patient/appointments/');
-      }
-
-      const isCancelAction = /cancel/i.test(label) || /cancel/i.test(url);
-      const isReviewAction = /review|rate/i.test(label) || /rating|review/i.test(url);
-      const isFindOrBookAction = /find|select|book|doctor|slot/i.test(label) || /findDoctors|doctor\//i.test(url);
-      const isManageAction = /manage|view|appointment/i.test(label);
-
-      if (isInternal && (isCancelAction || isReviewAction || isFindOrBookAction || isManageAction)) {
-        // Cancel reads as a quiet destructive action; everything else is a plain link-button.
-        // On the sender's own (green) bubble, buttons sit on a light card so they stay readable.
-        const buttonVariant: 'destructive-outline' | 'outline' | 'secondary' =
-          isCancelAction ? 'destructive-outline' : isMe ? 'secondary' : 'outline';
-        void isReviewAction;
-        void isFindOrBookAction;
-
-        elements.push(
-          <span key={match.index} className="my-2 block">
-            <Button asChild variant={buttonVariant} size="sm">
-              <Link href={url}>{label}</Link>
-            </Button>
-          </span>
-        );
-      } else if (isInternal) {
-        elements.push(
-          <Link
-            key={match.index}
-            href={url}
-            className={`font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity ${
-              isMe ? 'text-primary-foreground' : 'text-primary'
-            }`}
-          >
-            {label}
-          </Link>
-        );
-      } else {
-        elements.push(
-          <a
-            key={match.index}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`font-semibold underline underline-offset-2 hover:opacity-80 transition-opacity ${
-              isMe ? 'text-primary-foreground' : 'text-primary'
-            }`}
-          >
-            {label}
-          </a>
-        );
-      }
-    } else if (match[3]) {
-      const url = match[3];
-      elements.push(
-        <a
-          key={match.index}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`font-semibold underline underline-offset-2 break-all hover:opacity-80 transition-opacity ${
-            isMe ? 'text-primary-foreground' : 'text-primary'
-          }`}
-        >
-          {url}
-        </a>
-      );
-    } else if (match[4]) {
-      let route = match[4];
-      if (currentRole === 'DOCTOR' && route.startsWith('/patient/appointments')) {
-        route = route.replace('/patient/appointments', '/doctor/appointments');
-      } else if (currentRole === 'PATIENT' && route.startsWith('/doctor/appointments')) {
-        route = route.replace('/doctor/appointments', '/patient/appointments');
-      }
-
-      const isAppointmentsRoute = route.includes('/appointments');
-      if (isAppointmentsRoute) {
-        elements.push(
-          <span key={match.index} className="my-1.5 block">
-            <Button asChild variant={isMe ? 'secondary' : 'outline'} size="sm">
-              <Link href={route}>
-                <CalendarDays aria-hidden="true" /> View Appointments
-              </Link>
-            </Button>
-          </span>
-        );
-      } else {
-        elements.push(
-          <Link
-            key={match.index}
-            href={route}
-            className={`inline-flex items-center gap-1 font-semibold underline underline-offset-2 px-1.5 py-0.5 rounded text-xs transition-colors ${
-              isMe
-                ? 'bg-primary-foreground/15 text-primary-foreground hover:bg-primary-foreground/25'
-                : 'bg-accent text-accent-foreground hover:bg-accent/80'
-            }`}
-          >
-            {route}
-          </Link>
-        );
-      }
-    }
-
-    lastIndex = pattern.lastIndex;
-  }
-
-  if (lastIndex < text.length) {
-    elements.push(text.slice(lastIndex));
-  }
-
-  return elements;
-}
-
-export function createOptimisticMessage(
-  text: string,
-  userId: string,
-  userName?: string,
-  userRole?: string
-): Message {
-  const clientMessageId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
-  return {
-    id: clientMessageId,
-    clientMessageId,
-    text,
-    senderId: userId,
-    senderName: userName || 'Me',
-    senderRole: userRole,
-    createdAt: new Date().toISOString(),
-    status: 'pending',
-  };
 }
 
 export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProps) {
@@ -873,81 +613,15 @@ export default function ChatBar({ doctorPatientRelationId, userId }: ChatBarProp
             </div>
           </div>
         ) : (
-          messages.map((message) => {
-            const isMe = message.senderId === userId;
-            return (
-              <div
-                key={message.id}
-                className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-[80%] rounded-2xl px-3.5 py-2 transition-opacity sm:max-w-[70%] ${
-                    message.status === 'pending' ? 'opacity-70' : ''
-                  } ${
-                    message.status === 'failed' ? 'border border-danger-line bg-danger-soft' : ''
-                  } ${
-                    isMe && message.status !== 'failed'
-                      ? 'bg-primary text-primary-foreground rounded-br-md'
-                      : !isMe
-                      ? 'border bg-card text-foreground rounded-bl-md'
-                      : 'text-foreground rounded-br-md'
-                  }`}
-                >
-                  {message.senderName && (
-                    <p
-                      className={`text-[11px] font-semibold mb-0.5 ${
-                        isMe && message.status !== 'failed'
-                          ? 'text-primary-foreground/80'
-                          : 'text-muted-foreground'
-                      }`}
-                    >
-                      {message.senderName}
-                    </p>
-                  )}
-                  <div className="text-sm whitespace-pre-wrap break-words leading-relaxed">
-                    {renderFormattedMessage(message.text, isMe, currentRole)}
-                  </div>
-                  <div
-                    className={`mt-1 flex items-center justify-end gap-1.5 text-[11px] tabular-nums ${
-                      isMe && message.status !== 'failed'
-                        ? 'text-primary-foreground/70'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    {message.status === 'pending' && (
-                      <span className="flex items-center gap-1 text-warning">
-                        <Loader className="w-3 h-3 animate-spin" /> Sending...
-                      </span>
-                    )}
-                    {message.status === 'failed' && (
-                      <button
-                        type="button"
-                        onClick={() => handleRetry(message)}
-                        className="flex items-center gap-1 text-danger font-semibold hover:underline cursor-pointer"
-                      >
-                        <AlertCircle className="w-3 h-3" aria-hidden="true" /> Not sent. Tap to retry
-                      </button>
-                    )}
-                    {(!message.status || message.status === 'sent') && (
-                      <span className="flex items-center gap-1">
-                        <span>
-                          {new Date(message.createdAt).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                        {isMe && message.isRead && (
-                          <span className="ml-0.5 inline-flex items-center gap-0.5 font-medium text-primary-foreground/90">
-                            <CheckCheck className="size-3" aria-hidden="true" /> Read
-                          </span>
-                        )}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })
+          messages.map((message) => (
+            <MessageBubble
+              key={message.id}
+              message={message}
+              isMe={message.senderId === userId}
+              currentRole={currentRole}
+              onRetry={handleRetry}
+            />
+          ))
         )}
 
         {/* Typing Indicator */}
