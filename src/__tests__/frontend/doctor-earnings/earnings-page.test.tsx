@@ -5,9 +5,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import DoctorEarnings from "@/app/(protected)/doctor/earnings/page";
 import { summaryStartDates } from "@/hooks/useEarningsSummary";
 import { showToast } from "@/lib/toast";
+import type { getClinicDateParts } from "@/lib/dateUtils";
 
 vi.mock("@/store/userStore", () => ({
-  useUserStore: (selector?: (s: any) => unknown) => {
+  useUserStore: (selector?: (s: { doctorId: string }) => unknown) => {
     const state = { doctorId: "doc_1" };
     return selector ? selector(state) : state;
   },
@@ -91,7 +92,7 @@ describe("doctor earnings page", () => {
 
 describe("summaryStartDates", () => {
   it("counts the week from Sunday and the month and year from day one", () => {
-    expect(summaryStartDates("2026-12-10", { year: 2026, month: 12, dayOfWeek: 3 } as any)).toEqual({
+    expect(summaryStartDates("2026-12-10", { year: 2026, month: 12, dayOfWeek: 3 } as ReturnType<typeof getClinicDateParts>)).toEqual({
       today: "2026-12-10",
       week: "2026-12-07",
       month: "2026-12-01",
