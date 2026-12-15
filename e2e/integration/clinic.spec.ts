@@ -1,15 +1,20 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { loginPatient } from '../helpers/browser-login';
 
-async function login(page: Page) {
-  await page.goto('/auth/login', { waitUntil: 'domcontentloaded' });
-  await page.getByLabel('Email', { exact: true }).fill('browser@example.test');
-  await page.getByLabel('Password', { exact: true }).fill('browser-test-password');
-  const response = page.waitForResponse(r => r.url().endsWith('/api/user/login') && r.request().method() === 'POST');
-  await page.getByRole('button', { name: 'Login', exact: true }).click();
-  expect((await response).status()).toBe(200);
-  await expect(page).toHaveURL(/\/patient$/);
-}
+test('protected page requests enforce session and role before rendering', async ({ page, request }) => {
+  for (const path of ['/admin/logs', '/doctor/earnings', '/patient/medical-documents?sort=date', '/user']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    const destination = new URL(response.headers().location, response.url());
+    expect(destination.pathname).toBe('/auth/login');
+    expect(destination.searchParams.get('next')).toBe(path);
+  }
+
+  await loginPatient(page);
+  await page.goto('/doctor/earnings');
+  await expect(page).toHaveURL(/\/unauthorized$/);
+});
 
 test('unauthenticated browser cannot read patient documents through the frontend proxy', async ({ request }) => {
   const response = await request.get('/api/patients/me/medical-documents');
@@ -41,7 +46,7 @@ test('login form meets WCAG A accessibility rules and supports password visibili
 });
 
 test('patient logs in and uploads, downloads, filters and deletes a private document', async ({ page, context }) => {
-  await login(page);
+  await loginPatient(page);
   const token = (await context.cookies()).find(cookie => cookie.name === 'token');
   expect(token?.httpOnly).toBe(true);
   await page.goto('/patient/medical-documents/upload', { waitUntil: 'domcontentloaded' });

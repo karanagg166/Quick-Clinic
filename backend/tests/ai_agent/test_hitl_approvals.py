@@ -184,7 +184,9 @@ class _FakeModel:
 async def test_langgraph_interrupt_and_resume_executes_leave(db):
     actor = await _seed_doctor(db, user_id="u_doc_lg", doctor_id="doc_lg", email="doclg@example.com")
     thread = await create_or_get_thread(db, actor=actor, thread_id="thread_lg_1")
-    turn = await append_turn(db, thread_id=thread["id"], original_query="Apply leave for Dec 10-11")
+    start = utcnow().date() + timedelta(days=7)
+    end = start + timedelta(days=1)
+    turn = await append_turn(db, thread_id=thread["id"], original_query=f"Apply leave for {start} to {end}")
 
     model = _FakeModel(
         [
@@ -194,11 +196,11 @@ async def test_langgraph_interrupt_and_resume_executes_leave(db):
                     {
                         "id": "call_leave_1",
                         "name": "apply_leave",
-                        "args": {"start_date": "2026-12-10", "end_date": "2026-12-11", "reason": "CME"},
+                        "args": {"start_date": start.isoformat(), "end_date": end.isoformat(), "reason": "CME"},
                     }
                 ],
             ),
-            AIMessage(content="Your leave for Dec 10-11 has been applied."),
+            AIMessage(content=f"Your leave for {start} to {end} has been applied."),
         ]
     )
     tools = build_doctor_mutating_tools()

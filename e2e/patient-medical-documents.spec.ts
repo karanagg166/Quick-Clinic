@@ -1,6 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { loginPatient } from './helpers/browser-login';
 
 test.describe('Patient Medical Documents Flow', () => {
+  test.beforeEach(async ({ page }) => {
+    await loginPatient(page);
+  });
+
   test('Medical Documents listing page renders correctly with filters and empty state', async ({ page }) => {
     // Mock the medical documents API to return an empty list initially
     await page.route('/api/patients/me/medical-documents*', async (route) => {
@@ -20,12 +25,12 @@ test.describe('Patient Medical Documents Flow', () => {
     ).toBeVisible();
 
     // Verify "Upload Document" button exists
-    const uploadBtn = page.getByRole('link', { name: /upload document/i }).first();
+    const uploadBtn = page.getByRole('link', { name: /^upload document$/i }).first();
     await expect(uploadBtn).toBeVisible();
     await expect(uploadBtn).toHaveAttribute('href', '/patient/medical-documents/upload');
 
     // Verify filters exist
-    const searchInput = page.getByPlaceholder(/search by document name/i).first();
+    const searchInput = page.getByRole('textbox', { name: 'Search documents' });
     await expect(searchInput).toBeVisible();
   });
 
@@ -44,7 +49,7 @@ test.describe('Patient Medical Documents Flow', () => {
     await expect(backLink).toHaveAttribute('href', '/patient/medical-documents');
 
     // Verify submit button
-    const submitBtn = page.getByRole('button', { name: /upload document/i });
+    const submitBtn = page.getByRole('button', { name: /^upload document$/i });
     await expect(submitBtn).toBeVisible();
   });
 
@@ -74,7 +79,7 @@ test.describe('Patient Medical Documents Flow', () => {
     });
 
     await page.goto('/patient/medical-documents');
-    await expect(page.getByText('Annual Blood Work 2026')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Annual Blood Work 2026' })).toBeVisible();
     await expect(page.getByText('Apollo Diagnostics')).toBeVisible();
   });
 });
