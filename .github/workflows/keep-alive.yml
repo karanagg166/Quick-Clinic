@@ -1,8 +1,7 @@
 name: Quick-Clinic 24/7 backend health monitor
 on:
   schedule:
-    # Standard POSIX intervals to ensure Render never spins down (15-min idle timeout)
-    - cron: '*/10 * * * *'
+    # Single schedule under Render's 15-min free-tier idle timeout to avoid duplicate bursts.
     - cron: '*/14 * * * *'
   workflow_dispatch:
 permissions:
