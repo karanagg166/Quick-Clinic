@@ -2,7 +2,8 @@ name: Scheduled Payment Reconciliation
 
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    # Offset from keep-alive and top-of-minute cron bursts to avoid edge 429s.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 7
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Wait for Render readiness and reconcile once
         working-directory: backend
         env:

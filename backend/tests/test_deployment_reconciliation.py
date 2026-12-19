@@ -41,7 +41,43 @@ def test_reconciliation_waits_through_cold_start(origin, monkeypatch):
     )
 
 
-@pytest.mark.parametrize("state", [keep_alive.STATE_DATABASE_UNAVAILABLE, keep_alive.STATE_DEPLOYMENT_UNAVAILABLE])
+def test_reconciliation_retries_429_during_health_probe_and_posts_once(origin, monkeypatch):
+    responses = [
+        (429, {"retry-after": "2"}, None),
+        (200, {}, {"status": "ok", "service": "quick-clinic-backend"}),
+        (200, {}, {"status": "ready", "database": "connected"}),
+    ]
+    calls = []
+
+    def probe(url, timeout):
+        calls.append(("GET", url))
+        return responses.pop(0)
+
+    def reconcile_once(url, timeout, *, method, headers):
+        calls.append((method, url))
+        return 200, {}, {"ok": True}
+
+    monkeypatch.setattr(keep_alive.time, "sleep", lambda _: None)
+    monkeypatch.setattr(keep_alive, "fetch_json", probe)
+    monkeypatch.setattr(reconcile, "fetch_json", reconcile_once)
+
+    assert reconcile.main() == 0
+    assert calls == [
+        ("GET", origin + "/api/health"),
+        ("GET", origin + "/api/health"),
+        ("GET", origin + "/api/ready"),
+        ("POST", origin + "/api/cron/reconcile-payments"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "state",
+    [
+        keep_alive.STATE_DATABASE_UNAVAILABLE,
+        keep_alive.STATE_DEPLOYMENT_UNAVAILABLE,
+        keep_alive.STATE_RATE_LIMITED,
+    ],
+)
 def test_readiness_failure_prevents_reconciliation(origin, state, monkeypatch):
     monkeypatch.setattr(reconcile, "wait_for_backend", lambda _: state)
     monkeypatch.setattr(reconcile, "fetch_json", lambda *a, **kw: pytest.fail("unexpected request"))
@@ -56,6 +92,7 @@ def test_unsafe_destination_prevents_all_requests(origin, monkeypatch):
 
 @pytest.mark.parametrize(("status", "body", "expected"), [
     (None, None, 1),
+    (429, {"error": "Too many requests"}, 1),
     (504, None, 1),
     (401, {"error": "synthetic private detail"}, 1),
     (409, {"skipped": True}, 0),
